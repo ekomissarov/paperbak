@@ -2,11 +2,12 @@
 use super::*;
 use flate2::{Compression, write::ZlibEncoder};
 use std::fmt::Write as _;
+use std::io::Write as _;
 const FONT: &[u8] = include_bytes!("../../../fonts/LiberationMono-Regular.ttf");
 const PT: f64 = 72. / 25.4;
 struct Sheet<'a> {
     content: String,
-    face: &'a ttf_parser::Face<'a>,
+    face: &'a skrifa::charmap::Charmap<'a>,
     cmap: &'a mut BTreeMap<u16, char>,
 }
 impl Sheet<'_> {
@@ -23,9 +24,10 @@ impl Sheet<'_> {
         for c in s.chars() {
             let id = self
                 .face
-                .glyph_index(c)
-                .unwrap_or_else(|| self.face.glyph_index('?').unwrap())
-                .0;
+                .map(c)
+                .or_else(|| self.face.map('?'))
+                .unwrap_or_default()
+                .to_u32() as u16;
             self.cmap.insert(id, c);
             write!(self.content, "{id:04X}").unwrap();
         }
@@ -249,7 +251,8 @@ fn compressed(data: &[u8], attrs: &str) -> Result<Vec<u8>> {
 }
 
 pub(in crate::archive) fn document(a: &Archive, data: &[u8], l: Layout) -> Result<Vec<u8>> {
-    let face = ttf_parser::Face::parse(FONT, 0).map_err(|_| "invalid embedded font")?;
+    let font = skrifa::FontRef::new(FONT).map_err(|_| "invalid embedded font")?;
+    let face = skrifa::charmap::Charmap::new(&font);
     let mut cmap = BTreeMap::new();
     let mut objects=vec![
  b"<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /PrintScaling /None >> >>".to_vec(),

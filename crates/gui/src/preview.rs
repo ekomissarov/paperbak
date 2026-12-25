@@ -1,6 +1,5 @@
 use eframe::egui::ColorImage;
 unsafe extern "C" {
-    fn pdf_pages(data: *const u8, len: usize) -> usize;
     fn render_page(
         data: *const u8,
         len: usize,
@@ -26,51 +25,90 @@ pub fn raster(pdf: &[u8], page: usize) -> paperbak_core::Result<ColorImage> {
     Ok(ColorImage::from_rgba_unmultiplied([w, h], &pixels))
 }
 
-fn read_pdf(path: &std::path::Path) -> paperbak_core::Result<Vec<u8>> {
-    use std::io::Read;
-    const MAX: u64 = 128 * 1024 * 1024;
-    let file = std::fs::File::open(path)?;
-    let mut bytes = Vec::new();
-    file.take(MAX + 1).read_to_end(&mut bytes)?;
-    if bytes.len() as u64 > MAX {
-        return Err(tr!("PDF больше 128 МиБ", "PDF exceeds 128 MiB").into());
-    }
-    Ok(bytes)
-}
+use paperbak_core::{Result, regular};
+use std::{
+    io::{Read, Write},
+    os::unix::{io::OwnedFd, net::UnixStream},
+    path::Path,
+    process::{Child, Command, Stdio},
+    time::Duration,
+};
 
-pub fn count(path: &std::path::Path) -> paperbak_core::Result<usize> {
-    let pdf = read_pdf(path)?;
-    // SAFETY: the provider borrows the slice only during the call.
-    let n = unsafe { pdf_pages(pdf.as_ptr(), pdf.len()) };
-    match n {
-        0 => Err(tr!("PDF повреждён или закрыт паролем", "Invalid or locked PDF").into()),
-        1..=255 => Ok(n),
-        _ => Err(tr!("В PDF больше 255 страниц", "PDF exceeds 255 pages").into()),
+// Untrusted documents are parsed out of process. One worker serves the
+// current PDF. No raster cache or decoded file is written to disk.
+pub struct Worker {
+    child: Child,
+    stream: UnixStream,
+    pub count: usize,
+}
+impl Drop for Worker {
+    fn drop(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
     }
 }
-
-pub fn page_image(path: &std::path::Path, page: usize) -> paperbak_core::Result<image::GrayImage> {
-    let pdf = read_pdf(path)?;
-    let (w, h) = (4960, 7016);
-    let mut img = image::GrayImage::new(w, h);
-    // SAFETY: gray mode writes one byte per pixel and retains no borrowed storage.
-    if unsafe {
-        render_page(
-            pdf.as_ptr(),
-            pdf.len(),
-            page,
-            img.as_mut_ptr(),
-            w as usize,
-            h as usize,
-            1,
-        )
-    } == 0
-    {
-        return Err(tr!(
-            "Не удалось прочитать страницу PDF",
-            "Could not read PDF page"
-        )
-        .into());
+impl Worker {
+    pub fn open(path: &Path) -> Result<Self> {
+        const MAX: u64 = 128 * 1024 * 1024;
+        let mut file = regular(path)?;
+        let len = file.metadata()?.len();
+        if len == 0 || len > MAX {
+            return Err(tr!(
+                "Недопустимый PDF (до 128 МиБ)",
+                "Expected PDF up to 128 MiB"
+            )
+            .into());
+        }
+        let exe = std::env::current_exe()?;
+        let helper = if exe.parent().and_then(Path::file_name) == Some("MacOS".as_ref()) {
+            exe.with_file_name("paperbak-render")
+        } else {
+            Path::new(env!("OUT_DIR")).join("paperbak-render")
+        };
+        let (stream, peer) = UnixStream::pair()?;
+        let timeout = Some(Duration::from_secs(20));
+        stream.set_read_timeout(timeout)?;
+        stream.set_write_timeout(timeout)?;
+        let child = Command::new(helper)
+            .env_clear()
+            .stdin(Stdio::from(OwnedFd::from(peer.try_clone()?)))
+            .stdout(Stdio::from(OwnedFd::from(peer)))
+            .stderr(Stdio::null())
+            .spawn()?;
+        let mut worker = Self {
+            child,
+            stream,
+            count: 0,
+        };
+        worker.stream.write_all(&(len as u32).to_ne_bytes())?;
+        if std::io::copy(&mut (&mut file).take(len), &mut worker.stream)? != len {
+            return Err("PDF changed while reading".into());
+        }
+        let mut count = [0];
+        worker.stream.read_exact(&mut count).map_err(|_| {
+            tr!(
+                "Ошибка PDF, пароль или более 255 стр.",
+                "Invalid, locked or oversized PDF"
+            )
+        })?;
+        worker.count = count[0] as usize;
+        if worker.count == 0 {
+            return Err("empty PDF".into());
+        }
+        Ok(worker)
     }
-    paperbak_core::rectify(&img)
+    pub fn page(&mut self, n: usize) -> Result<image::GrayImage> {
+        if !(1..=self.count).contains(&n) {
+            return Err("invalid PDF page".into());
+        }
+        self.stream.write_all(&[n as u8])?;
+        let mut img = image::GrayImage::new(4960, 7016);
+        self.stream.read_exact(&mut img).map_err(|_| {
+            tr!(
+                "Не удалось прочитать страницу PDF",
+                "Could not read PDF page"
+            )
+        })?;
+        paperbak_core::rectify(&img)
+    }
 }

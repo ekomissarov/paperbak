@@ -80,13 +80,25 @@ impl Protection {
             .encrypt_in_place((&self.fields[16..40]).into(), &self.aad(id), buf)
             .map_err(|_| "encryption failed".into())
     }
-    pub fn open(
+    #[cfg(test)]
+    fn open(
+        &self,
+        id: &[u8; 16],
+        buf: Vec<u8>,
+        prompt: impl FnOnce() -> Result<Password>,
+    ) -> Result<Vec<u8>> {
+        self.open_limited(id, buf, prompt, MAX_SIZE)
+    }
+    pub fn open_limited(
         &self,
         id: &[u8; 16],
         mut buf: Vec<u8>,
         prompt: impl FnOnce() -> Result<Password>,
+        limit: usize,
     ) -> Result<Vec<u8>> {
         if self.encrypted() {
+            let kib = u32::from_be_bytes(self.fields[40..44].try_into()?);
+            eprintln!("Argon2id memory: {} MiB", kib.div_ceil(1024));
             let password = prompt()?;
             self.cipher(&password)?
                 .decrypt_in_place((&self.fields[16..40]).into(), &self.aad(id), &mut buf)
@@ -95,13 +107,17 @@ impl Protection {
         if self.flags == 0 {
             return Ok(buf);
         }
-        decompress(&buf)
+        decompress_limited(&Zeroizing::new(buf), limit)
     }
 }
 
 // Read metadata first so that even a malformed stream is limited by
 // the declared file size, independently of the zstd frame size.
+#[cfg(test)]
 fn decompress(buf: &[u8]) -> Result<Vec<u8>> {
+    decompress_limited(buf, MAX_SIZE)
+}
+fn decompress_limited(buf: &[u8], limit: usize) -> Result<Vec<u8>> {
     let mut z = zstd::stream::read::Decoder::with_buffer(buf)?.single_frame();
     z.window_log_max(27)?;
     let mut prefix = [0; 2];
@@ -117,6 +133,10 @@ fn decompress(buf: &[u8]) -> Result<Vec<u8>> {
     if size > MAX_SIZE as u64 {
         return Err("file exceeds 1 GiB".into());
     }
+    if size > limit as u64 {
+        return Err("large file: confirm unpacking".into());
+    }
+    out.try_reserve_exact(size as usize + 33)?;
     let count = z.by_ref().take(size + 33).read_to_end(&mut out)?;
     if count as u64 != size + 32 || !z.finish().is_empty() {
         return Err("invalid zstd length or trailing bytes".into());
@@ -139,6 +159,11 @@ mod tests {
         let compressed = zstd::stream::encode_all(data.as_slice(), 19).unwrap();
         assert!(compressed.len() < data.len());
         compressed
+    }
+    #[test]
+    fn background_unpack_limit() {
+        assert!(decompress_limited(&compressed(), 4095).is_err());
+        assert!(decompress_limited(&compressed(), 4096).is_ok());
     }
     #[test]
     fn authenticated_roundtrip() {

@@ -4,7 +4,14 @@ cd "$(dirname "$0")/.."
 export MACOSX_DEPLOYMENT_TARGET=13.0
 cargo build --locked --release -p paperbak-gui
 app="dist/PaperBak.app"
+sign=(--force --sign "${PAPERBAK_SIGN_IDENTITY:--}")
+if [[ -n "${PAPERBAK_SIGN_IDENTITY:-}" ]]; then
+    sign+=(--options runtime --timestamp)
+fi
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+xcrun clang -O2 -DPAPERBAK_WORKER crates/gui/src/preview.c -framework CoreGraphics -framework CoreFoundation -o "$app/Contents/MacOS/paperbak-render.new"
+codesign "${sign[@]}" --identifier local.paperbak.desktop.render "$app/Contents/MacOS/paperbak-render.new"
+mv -f "$app/Contents/MacOS/paperbak-render.new" "$app/Contents/MacOS/paperbak-render"
 cp crates/gui/PaperBak.icns "$app/Contents/Resources/PaperBak.icns"
 cp target/release/paperbak-gui "$app/Contents/MacOS/PaperBak.new"
 mv -f "$app/Contents/MacOS/PaperBak.new" "$app/Contents/MacOS/PaperBak"
@@ -29,6 +36,6 @@ cat > "$app/Contents/Info.plist" <<'PLIST'
 </plist>
 PLIST
 plutil -lint "$app/Contents/Info.plist"
-codesign --force --sign - "$app"
-codesign --verify --strict "$app"
+codesign "${sign[@]}" "$app"
+codesign --verify --strict --deep "$app"
 echo "$PWD/$app"

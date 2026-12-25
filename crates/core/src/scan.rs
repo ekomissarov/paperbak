@@ -1,6 +1,7 @@
 use super::*;
+use image::{DynamicImage, ImageDecoder};
 use image::{GrayImage, ImageReader, Luma};
-use std::{fs, path::Path};
+use std::{io::BufReader, path::Path};
 
 type Point = (f64, f64);
 fn mix(a: Point, b: Point, t: f64) -> Point {
@@ -81,6 +82,9 @@ fn sample(img: &GrayImage, x: f64, y: f64) -> f64 {
 }
 
 pub fn rectify(img: &GrayImage) -> Result<GrayImage> {
+    if img.width().min(img.height()) < 2400 || img.len() > 200_000_000 {
+        return Err("invalid scan dimensions".into());
+    }
     let mut levels = [0usize; 256];
     for &v in img.as_raw().iter().step_by(97) {
         levels[v as usize] += 1;
@@ -469,16 +473,22 @@ fn measure(
     stats.record(&errors);
 }
 fn load(path: &Path) -> Result<GrayImage> {
-    let reader = ImageReader::open(path)?.with_guessed_format()?;
-    let (w, h) = reader.into_dimensions()?;
-    if w.min(h) < 2400 || u64::from(w) * u64::from(h) > 200_000_000 {
-        return Err("expected a full scan up to 200 MP".into());
-    }
-    let mut reader = ImageReader::open(path)?.with_guessed_format()?;
+    let mut reader = ImageReader::new(BufReader::new(regular(path)?)).with_guessed_format()?;
     let mut limits = image::Limits::default();
     limits.max_alloc = Some(1024 * 1024 * 1024);
-    reader.limits(limits);
-    let img = reader.decode()?.into_luma8();
+    reader.limits(limits.clone());
+    let decoder = reader.into_decoder()?;
+    let dims = decoder.dimensions();
+    if dims.0.min(dims.1) < 2400
+        || u64::from(dims.0) * u64::from(dims.1) > 200_000_000
+        || decoder.total_bytes() > limits.max_alloc.unwrap()
+    {
+        return Err("expected a full scan up to 200 MP".into());
+    }
+    let img = DynamicImage::from_decoder(decoder)?.into_luma8();
+    if img.dimensions() != dims {
+        return Err("image dimensions changed".into());
+    }
     Ok(img)
 }
 pub(super) fn load_page(path: &Path) -> Result<GrayImage> {
@@ -525,11 +535,17 @@ pub fn calibration(path: &Path, out: &Path) -> Result<Vec<Measurement>> {
             "full"
         }
     );
-    fs::create_dir_all(out)?;
-    aligned.save(out.join("aligned.png"))?;
-    marks.save(out.join("markers.png"))?;
-    map.save(out.join("errors.png"))?;
-    fs::write(out.join("report.json"), &report)?;
+    private_dir(out)?;
+    for (name, img) in [
+        ("aligned.png", &aligned),
+        ("markers.png", &marks),
+        ("errors.png", &map),
+    ] {
+        storage::publish(&out.join(name), |file| {
+            Ok(img.write_to(file, image::ImageFormat::Png)?)
+        })?;
+    }
+    storage::save(&out.join("report.json"), report.as_bytes())?;
     print!("{report}");
     Ok(stats
         .into_iter()

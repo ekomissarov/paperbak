@@ -17,8 +17,10 @@ fn file() -> Option<PathBuf> {
     )
 }
 pub fn load() {
+    use std::io::Read;
     let en = file()
-        .and_then(|p| std::fs::read_to_string(p).ok())
+        .and_then(|p| paperbak_core::regular(&p).ok())
+        .and_then(|f| std::io::read_to_string(f.take(3)).ok())
         .as_deref()
         == Some("en");
     ENGLISH.store(en, Ordering::Relaxed);
@@ -26,8 +28,12 @@ pub fn load() {
 pub fn select(en: bool) -> std::io::Result<()> {
     ENGLISH.store(en, Ordering::Relaxed);
     if let Some(p) = file() {
-        std::fs::create_dir_all(p.parent().unwrap())?;
-        std::fs::write(p, if en { "en" } else { "ru" })?;
+        use std::io::Write;
+        let parent = p.parent().unwrap();
+        paperbak_core::private_dir(parent)?;
+        let mut tmp = tempfile::NamedTempFile::new_in(parent)?;
+        tmp.write_all(if en { b"en" } else { b"ru" })?;
+        tmp.persist(p).map_err(|e| e.error)?;
     }
     Ok(())
 }

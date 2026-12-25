@@ -30,6 +30,9 @@ enum Command {
     },
     /// Restore one file from unordered PNG or TIFF scans
     Decode {
+        /// Use this visible file name instead of the archived name (no path)
+        #[arg(long)]
+        name: Option<String>,
         /// Assign a printed page number to a simple scan missing both headers
         #[arg(long,value_name="N=SCAN",value_parser=parse_hint)]
         page: Vec<(usize, PathBuf)>,
@@ -117,6 +120,7 @@ fn main() -> paperbak_core::Result<()> {
         }
         Command::Decode {
             mut scans,
+            name,
             output,
             page,
         } => {
@@ -125,7 +129,8 @@ fn main() -> paperbak_core::Result<()> {
                     scans.push(path.clone())
                 }
             }
-            paperbak_core::decode_with_pages(&scans, &output, &page, read_password)
+            paperbak_core::restore_named(&scans, &output, &page, name.as_deref(), read_password)
+                .map(|_| println!("File restored"))
         }
         Command::Verify { scans, original } => {
             paperbak_core::verify(&scans, &original, read_password)
@@ -149,6 +154,15 @@ fn read_password() -> Result<Password> {
 use paperbak_core::phrase;
 fn new_password(own: bool, n: u8) -> Result<Password> {
     use std::io::Write;
+    // On compatible terminals keep the generated phrase off the normal
+    // scrollback, restoring the screen on success, mismatch, or I/O error.
+    struct Screen(std::fs::File);
+    impl Drop for Screen {
+        fn drop(&mut self) {
+            let _ = self.0.write_all(b"\x1b[2J\x1b[?1049l");
+        }
+    }
+    let mut screen = None;
     let pass = if own {
         let p = read_password()?;
         if p.chars().count() < 12 || p.chars().all(|v| p.starts_with(v)) {
@@ -158,6 +172,10 @@ fn new_password(own: bool, n: u8) -> Result<Password> {
     } else {
         let p = phrase(n)?;
         let mut tty = std::fs::OpenOptions::new().write(true).open("/dev/tty")?;
+        if std::env::var("TERM").is_ok_and(|term| term != "dumb" && !term.is_empty()) {
+            screen = Some(Screen(tty.try_clone()?));
+            tty.write_all(b"\x1b[?1049h\x1b[2J\x1b[H")?;
+        }
         writeln!(
             tty,
             "Store this passphrase separately. It cannot be recovered.\n{}",
@@ -166,6 +184,7 @@ fn new_password(own: bool, n: u8) -> Result<Password> {
         p
     };
     let check = Password::new(rpassword::prompt_password("Repeat password: ")?);
+    drop(screen);
     if check != pass {
         return Err("passwords do not match".into());
     }

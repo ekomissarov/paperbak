@@ -10,7 +10,7 @@ fn bilingual_sheet_forecast() {
             events,
             ..Default::default()
         };
-        let out = ctx.run(input, |ctx| {
+        let out = ctx.run_ui(input, |ctx| {
             CentralPanel::default().frame(Frame::NONE).show(ctx, |ui| {
                 app.nav(ui, 710.);
                 app.create(ui, rect(230., 27., 788., 613.));
@@ -67,7 +67,7 @@ fn bilingual_sheet_forecast() {
     let pdf = data.render(6, 32, None, None).unwrap();
     assert_eq!((pdf.pages, pdf.extra), (2, 1));
     let im = preview::raster(&pdf.bytes, 3).unwrap();
-    assert!(im.pixels.iter().any(|v| v.r() < 128));
+    assert!(im.pixels().iter().any(|v| v.r() < 128));
 }
 
 #[test]
@@ -144,7 +144,7 @@ fn restore_screen(app: &mut App, ctx: &Context, events: Vec<eframe::egui::Event>
         events,
         ..Default::default()
     };
-    let out = ctx.run(input, |ctx| {
+    let out = ctx.run_ui(input, |ctx| {
         CentralPanel::default().frame(Frame::NONE).show(ctx, |ui| {
             app.restore(ui, rect(230., 27., 788., 613.));
         });
@@ -225,4 +225,164 @@ fn encrypted_file_preview() {
     std::fs::remove_file(saved).unwrap();
     std::fs::remove_file(path).unwrap();
     std::fs::remove_dir(dir).unwrap();
+}
+
+#[test]
+fn passwords_do_not_survive_undo_or_session_changes() {
+    use eframe::egui::Event as E;
+    let ctx = Context::default();
+    let frame = |time: f64, session: u64, value: &mut String, events| {
+        let _ = ctx.run_ui(
+            RawInput {
+                time: Some(time),
+                events,
+                ..Default::default()
+            },
+            |ui| {
+                ui.add(password_field(value, session, "restore", "", 250.))
+                    .request_focus();
+            },
+        );
+    };
+    let mut value = String::new();
+    frame(0., 1, &mut value, vec![]);
+    frame(1., 1, &mut value, vec![E::Text("synthetic-test".into())]);
+    frame(3., 1, &mut value, vec![]);
+    assert_eq!(value, "synthetic-test");
+    value = String::new();
+    for session in 1..=2 {
+        let t = session as f64 * 5.;
+        frame(t, session, &mut value, vec![]);
+        for (i, modifiers) in [Modifiers::COMMAND, Modifiers::COMMAND | Modifiers::SHIFT]
+            .into_iter()
+            .enumerate()
+        {
+            frame(
+                t + 1. + i as f64,
+                session,
+                &mut value,
+                vec![E::Key {
+                    key: Key::Z,
+                    physical_key: None,
+                    pressed: true,
+                    repeat: false,
+                    modifiers,
+                }],
+            );
+            assert!(value.is_empty());
+        }
+    }
+}
+#[test]
+fn stale_secrets_expire() {
+    let ctx = Context::default();
+    let mut app = App {
+        password: core::Password::new("temporary".into()),
+        secret: Some(Secret::default()),
+        last_activity: Some(std::time::Instant::now() - std::time::Duration::from_secs(301)),
+        ..Default::default()
+    };
+    app.expire(&ctx);
+    assert!(app.password.is_empty() && app.secret.is_none());
+}
+#[test]
+fn simple_preview_is_a_snapshot_and_readding_refreshes_it() {
+    let ctx = Context::default();
+    let mut app = App::default();
+    let demo = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../demo");
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("copy.pdf");
+    std::fs::copy(demo.join("simple.pdf"), &path).unwrap();
+    app.add_scans(&ctx, vec![path.clone()]);
+    wait_for_job(&mut app, &ctx);
+    std::fs::copy(demo.join("paperbak-test.pdf"), &path).unwrap();
+    restore_screen(&mut app, &ctx, vec![]);
+    wait_for_job(&mut app, &ctx);
+    let file = app.recovered.as_ref().unwrap();
+    assert_eq!(file.filename(), "пример.txt");
+    file.compare(&demo.join("пример.txt")).unwrap();
+    app.add_scans(&ctx, vec![path]);
+    assert!(app.recovered.is_none());
+    wait_for_job(&mut app, &ctx);
+    restore_screen(&mut app, &ctx, vec![]);
+    wait_for_job(&mut app, &ctx);
+    assert_eq!(app.recovered.as_ref().unwrap().filename(), "julia.png");
+}
+#[test]
+fn pdf_limits_and_queue_cancellation() {
+    let dir = tempfile::tempdir().unwrap();
+    let p = dir.path().join("invalid.pdf");
+    std::fs::write(&p, b"not a document").unwrap();
+    assert!(preview::Worker::open(&p).is_err());
+    std::fs::File::create(&p)
+        .unwrap()
+        .set_len(128 * 1024 * 1024 + 1)
+        .unwrap();
+    assert!(preview::Worker::open(&p).is_err());
+    let ctx = Context::default();
+    let mut app = App::default();
+    app.add_scans(
+        &ctx,
+        vec![PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../demo/parity-test.pdf")],
+    );
+    let task = app.task.as_mut().unwrap();
+    assert!(task.scanning);
+    task.cancel = true;
+    wait_for_job(&mut app, &ctx);
+    assert!(app.scans.is_empty());
+}
+
+#[test]
+fn desktop_frame_displays_verified_details() {
+    use eframe::App as _;
+    let ctx = Context::default();
+    let mut app = App {
+        tab: 1,
+        ..Default::default()
+    };
+    let mut frame = eframe::Frame::_new_kittest();
+    let demo = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../demo");
+    app.add_scans(&ctx, vec![demo.join("simple.pdf")]);
+    let mut text = String::new();
+    for _ in 0..3 {
+        wait_for_job(&mut app, &ctx);
+        let output = ctx.run_ui(
+            RawInput {
+                screen_rect: Some(rect(0., 0., 1050., 710.)),
+                ..Default::default()
+            },
+            |root| {
+                app.logic(root.ctx(), &mut frame);
+                app.ui(root, &mut frame);
+            },
+        );
+        text = output
+            .shapes
+            .iter()
+            .filter_map(|s| match &s.shape {
+                epaint::Shape::Text(t) => Some(t.galley.text()),
+                _ => None,
+            })
+            .collect::<Vec<_>>()
+            .join("|");
+    }
+    assert!(text.contains("пример.txt") && text.contains("64"), "{text}");
+}
+
+#[test]
+fn mixed_headers_rejected_before_restore() {
+    let ctx = Context::default();
+    let mut app = App::default();
+    let demo = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../demo");
+    app.add_scans(
+        &ctx,
+        vec![demo.join("simple.pdf"), demo.join("paperbak-test.pdf")],
+    );
+    wait_for_job(&mut app, &ctx);
+    let screen = restore_screen(&mut app, &ctx, vec![]);
+    assert!(
+        screen.contains("Mixed archives") || screen.contains("Разные архивы"),
+        "{screen}"
+    );
+    assert!(app.task.is_none() && app.recovered.is_none());
 }

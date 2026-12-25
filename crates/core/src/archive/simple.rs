@@ -141,6 +141,7 @@ impl Layout {
 fn sample(img: &GrayImage, x: f64, y: f64) -> f64 {
     img.get_pixel(x as u32, y as u32)[0] as f64
 }
+#[derive(Clone)]
 pub(super) struct Readout {
     pub data: Vec<u8>,
     pub suspect: Vec<bool>,
@@ -205,14 +206,15 @@ pub(super) fn partial(
         }
     }
     let name = a.simple_name.as_deref().unwrap();
-    fs::create_dir_all(dir)?;
+    private_dir(dir)?;
     let path = dir.join(format!("{name}.partial"));
     let map = dir.join(format!("{name}.partial.json"));
-    if path.try_exists()? || map.try_exists()? {
-        return Err("partial output already exists".into());
-    }
-    save(&path, &out)?;
-    save(&map, format!("[{}]\n", ranges.join(",\n")).as_bytes())?;
+    storage::partial(
+        &path,
+        &out,
+        &map,
+        format!("[{}]\n", ranges.join(",\n")).as_bytes(),
+    )?;
     Err(format!(
         "incomplete recovery: {} and {}",
         path.display(),

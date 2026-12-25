@@ -1,12 +1,14 @@
 //! PaperBak archive and optical calibration.
+mod storage;
+pub use storage::{private_dir, regular};
 mod parity;
 mod protection;
 pub use protection::Password;
 mod archive;
 pub use archive::{
     Document, PageSource, Prepared, Recovered, ScanInfo, decode, decode_with_pages, encode,
-    encode_simple, info, inspect, inspect_source, recover, restore_file, sheet_capacity, verify,
-    verify_with_pages,
+    encode_simple, info, inspect, inspect_source, preview_file, recover, restore_file,
+    restore_named, safe_output_name, sheet_capacity, verify, verify_with_pages, visible_name,
 };
 mod print;
 mod scan;

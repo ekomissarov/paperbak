@@ -20,13 +20,15 @@ enum Event {
     Input(Arc<core::Prepared>),
     Pdf(Arc<core::Document>, ColorImage),
     Page(usize, ColorImage),
-    Pages(usize, usize),
+    Pages(usize, preview::Worker),
     Recovered(Arc<core::Recovered>),
-    Scan(usize, std::result::Result<core::ScanInfo, String>),
+    Scan(usize, std::result::Result<Arc<core::ScanInfo>, String>),
     Saved(String, PathBuf),
     Report(Vec<core::Measurement>, PathBuf),
 }
 struct Task {
+    scanning: bool,
+    cancel: bool,
     title: String,
     rx: mpsc::Receiver<std::result::Result<Event, String>>,
 }
@@ -96,7 +98,7 @@ struct Secret {
 }
 struct Scan {
     source: restore::Source,
-    result: Option<std::result::Result<core::ScanInfo, String>>,
+    result: Option<std::result::Result<Arc<core::ScanInfo>, String>>,
     hint: usize,
 }
 #[derive(Default)]
@@ -108,6 +110,8 @@ struct App {
     attempted: bool,
     secret: Option<Secret>,
     password: core::Password,
+    session: u64,
+    last_activity: Option<std::time::Instant>,
     task: Option<Task>,
     message: Option<(String, bool)>,
     last_path: Option<PathBuf>,
@@ -291,7 +295,7 @@ fn main() -> eframe::Result {
         Box::new(|cc| {
             let ctx = &cc.egui_ctx;
             ctx.set_visuals(Visuals::light());
-            ctx.style_mut(|s| {
+            ctx.global_style_mut(|s| {
                 s.visuals.window_fill = WHITE;
                 s.visuals.window_corner_radius = 16.into();
                 s.visuals.selection.bg_fill = MINT;
@@ -315,11 +319,47 @@ fn main() -> eframe::Result {
     )
 }
 impl App {
+    fn expire(&mut self, ctx: &Context) {
+        use std::time::{Duration, Instant};
+        let timeout = Duration::from_secs(300);
+        let unlocked = self.recovered.is_some()
+            && self.scans.iter().any(|s| {
+                s.result
+                    .as_ref()
+                    .and_then(|r| r.as_ref().ok())
+                    .is_some_and(|info| info.encrypted)
+            });
+        if !unlocked && self.password.is_empty() && self.secret.is_none() {
+            self.last_activity = None;
+            return;
+        }
+        let last = self.last_activity.get_or_insert_with(Instant::now);
+        if last.elapsed() >= timeout {
+            self.reset_recovery();
+            self.secret = None;
+            self.last_activity = None;
+            self.clear();
+            return;
+        }
+
+        ctx.request_repaint_after(timeout.saturating_sub(last.elapsed()));
+    }
     fn clear(&mut self) {
         self.message = None;
         self.last_path = None;
     }
     fn error(&mut self, s: impl ToString) {
+        if s.to_string().contains("large file: confirm unpacking") {
+            self.message = Some((
+                tr!(
+                    "Файл больше 128 МиБ. Нажмите «Открыть» для распаковки (до 1 ГиБ).",
+                    "Over 128 MiB. Click Open to unpack up to 1 GiB."
+                )
+                .into(),
+                true,
+            ));
+            return;
+        }
         self.message = Some((readable(&s.to_string()), true));
         self.last_path = None;
     }
@@ -336,6 +376,8 @@ impl App {
         let (tx, rx) = mpsc::channel();
         let ctx = ctx.clone();
         self.task = Some(Task {
+            scanning: false,
+            cancel: false,
             title: title.to_string(),
             rx,
         });
@@ -349,9 +391,31 @@ impl App {
     }
     fn poll(&mut self, ctx: &Context) {
         let Some(t) = &self.task else { return };
-        let Ok(res) = t.rx.try_recv() else { return };
+        let scanning = t.scanning;
+        let res = match t.rx.try_recv() {
+            Ok(value) => value,
+            Err(mpsc::TryRecvError::Empty) => return,
+            Err(mpsc::TryRecvError::Disconnected) => Err("Worker stopped".into()),
+        };
+        if t.cancel {
+            self.task = None;
+            self.scans.retain(|s| s.result.is_some());
+            for scan in &self.scans {
+                scan.source.finish();
+            }
+            self.reset_recovery();
+            self.clear();
+            return;
+        }
         self.task = None;
         match res {
+            Err(s) if scanning => {
+                if let Some(scan) = self.scans.iter_mut().find(|scan| scan.result.is_none()) {
+                    scan.source.finish();
+                    scan.result = Some(Err(s));
+                }
+                self.next_scan(ctx);
+            }
             Err(s) => self.error(s),
             Ok(Event::Input(data)) => self.draft.data = Some(data),
             Ok(Event::Pdf(pdf, img)) => {
@@ -359,7 +423,10 @@ impl App {
                 self.preview(ctx, 1, img);
             }
             Ok(Event::Page(i, img)) => self.preview(ctx, i, img),
-            Ok(Event::Recovered(file)) => self.recovered = Some(file),
+            Ok(Event::Recovered(file)) => {
+                self.recovered = Some(file);
+                self.last_activity = None;
+            }
             Ok(Event::Pages(i, count)) => self.expand_pdf(ctx, i, count),
             Ok(Event::Scan(i, scan)) => {
                 self.scans[i].result = Some(scan);
@@ -437,7 +504,19 @@ impl App {
     }
     fn footer(&mut self, ui: &mut Ui, r: Rect) {
         line(ui, r.left_top(), r.right_top(), LINE, 1.);
-        if let Some(task) = &self.task {
+        if let Some(task) = &mut self.task {
+            if task.scanning
+                && button(
+                    ui,
+                    rect(r.right() - 130., r.top() + 8., 130., 34.),
+                    tr!("Отмена", "Cancel"),
+                    false,
+                    !task.cancel,
+                )
+            {
+                task.cancel = true;
+                task.title = tr!("Останавливаю очередь…", "Stopping queue…").into();
+            }
             ui.put(
                 rect(r.left(), r.top() + 14., 22., 22.),
                 Spinner::new().color(ACC),
@@ -538,7 +617,7 @@ impl App {
                                 "Preparing calibration sheets…"
                             ),
                             move || {
-                                std::fs::create_dir(&path)?;
+                                core::private_dir(&path)?;
                                 core::generate(&path)?;
                                 Ok(Event::Saved(
                                     tr!(
@@ -654,7 +733,7 @@ impl App {
                     "Analyzing calibration scan…"
                 ),
                 move || {
-                    std::fs::create_dir(&out)?;
+                    core::private_dir(&out)?;
                     Ok(Event::Report(core::calibration(&file, &out)?, out))
                 },
             );
@@ -694,15 +773,36 @@ fn scan_dialog() -> FileDialog {
     FileDialog::new().add_filter(tr!("Сканы", "Scans"), &["png", "tiff", "tif"])
 }
 impl eframe::App for App {
-    fn update(&mut self, ctx: &Context, _: &mut eframe::Frame) {
+    fn logic(&mut self, ctx: &Context, _: &mut eframe::Frame) {
         self.poll(ctx);
+        self.expire(ctx);
+    }
+    fn ui(&mut self, root: &mut Ui, _: &mut eframe::Frame) {
+        let ctx = &root.ctx().clone();
+        self.poll(ctx);
+        if self.last_activity.is_some()
+            && ctx.input(|i| {
+                i.events.iter().any(|e| {
+                    matches!(
+                        e,
+                        eframe::egui::Event::PointerButton { .. }
+                            | eframe::egui::Event::Key { .. }
+                            | eframe::egui::Event::Text(_)
+                            | eframe::egui::Event::Paste(_)
+                            | eframe::egui::Event::PointerMoved(_)
+                    )
+                })
+            })
+        {
+            self.last_activity = Some(std::time::Instant::now());
+        }
         self.hover = ctx.input(|i| !i.raw.hovered_files.is_empty());
         if self.task.is_none() && self.secret.is_none() && !self.draft.zoom {
             let files: Vec<_> = ctx.input(|i| {
                 i.raw
                     .dropped_files
                     .iter()
-                    .filter_map(|f| f.path.clone())
+                    .map(|f| f.path().to_owned())
                     .collect()
             });
             if !files.is_empty() {
@@ -717,20 +817,19 @@ impl eframe::App for App {
         }
         CentralPanel::default()
             .frame(Frame::NONE.fill(WHITE))
-            .show(ctx, |ui| {
+            .show(root, |ui| {
                 let w = ui.max_rect().width();
                 let h = ui.max_rect().height();
-                if self.task.is_some() {
-                    ui.disable();
-                }
-                self.nav(ui, h);
-                let body = rect(230., 27., w - 262., h - 97.);
-                match self.tab {
-                    0 => self.create(ui, body),
-                    1 => self.restore(ui, body),
-                    2 => self.calibration(ui, body),
-                    _ => self.help(ui, body),
-                }
+                ui.add_enabled_ui(self.task.is_none(), |ui| {
+                    self.nav(ui, h);
+                    let body = rect(230., 27., w - 262., h - 97.);
+                    match self.tab {
+                        0 => self.create(ui, body),
+                        1 => self.restore(ui, body),
+                        2 => self.calibration(ui, body),
+                        _ => self.help(ui, body),
+                    }
+                });
                 self.footer(ui, rect(230., h - 53., w - 262., 53.));
             });
         if self.secret.is_some() {

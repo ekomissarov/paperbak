@@ -1,136 +1,180 @@
 # PaperBak
 
-PaperBak записывает один файл на листы A4 и восстанавливает его по сканам. Реализован [формат v1, protected и simple](FORMAT.md) из [спецификации](paperbak-spec.md). Для сборки консольной версии выполните `cargo build --release -p paperbak`.
+PaperBak turns a file into a grid of black and white cells on A4 paper. Scan the sheets later and PaperBak restores the file byte for byte under its archived name. It runs locally on macOS and includes both a desktop app and a command-line tool.
 
-## Приложение для macOS
+Use it to keep an extra offline copy of a small file alongside physical records. For example, you could store a device configuration with its printed maintenance manual, or archive a short text file that someone could read back by hand. Keep an independent digital backup and test the printed copy before relying on it.
 
-Для локальной сборки нужны macOS 13 или новее, Rust и Xcode Command Line Tools.
+```mermaid
+flowchart LR
+    A[File] --> B[PaperBak PDF]
+    B --> C[Print on A4]
+    C --> D[Scan at 600 dpi]
+    D --> E[Restore file]
+    B -. Direct import in the Mac app .-> E
+    E --> F[Verify bytes]
+```
+
+[Install](#install-on-macos) · [Try the demo](#try-it-without-a-printer) · [Print a backup](#make-and-test-a-paper-backup) · [Use the CLI](#command-line)
+
+## Choose a mode
+
+| | Compact (default) | Simple |
+|---|---|---|
+| Best for | Images, documents and other small binary files | Short notes or data you may need to transcribe by hand |
+| CLI mode | `protected` | `simple` |
+| Compression | zstd | None |
+| Encryption | On by default, optional | None. Anyone with a sheet can read the name and data. |
+| Default capacity per data sheet | 117,298 bytes of compressed archive data | 2,016 original file bytes |
+| Recovery | PaperBak reconstructs and checks the whole file | PaperBak or manual transcription using the printed instructions |
+
+Both modes use **error correction** to repair damaged cells on a sheet. **Recovery sheets** cover a different problem. If you add two, you can lose any two sheets as long as the rest are readable. Automatic mode adds one recovery sheet for two or more data sheets and none for a single data sheet. An archive can contain up to 255 sheets in total.
+
+## Install on macOS
+
+Build the app from source on macOS 13 or later. You need Apple's Command Line Tools and a current stable [Rust toolchain](https://www.rust-lang.org/tools/install) with Cargo. If the Apple tools are missing, run `xcode-select --install` and finish the installer first.
 
 ```sh
+git clone https://github.com/ekomissarov/paperbak.git
+cd paperbak
 ./scripts/build-macos.sh
 open dist/PaperBak.app
 ```
 
-Язык «Русский / English» переключается под «Справкой». Выбор сохраняется в `~/Library/Application Support/PaperBak/language`.
+The script builds and locally signs `dist/PaperBak.app`. You can drag it into Applications. The first build may download dependencies. Encoding and recovery work offline. To switch from Russian to English, select **English** at the bottom of the sidebar, below Help. The app remembers your choice.
 
-На экране «Сохранить» меняйте размер клетки и уровень коррекции. Ёмкость одного листа показана над предпросмотром ещё до выбора файла (1 КБ = 1000 байт). Перетащите файл в окно, чтобы увидеть общее число листов и разбивку на данные и резерв. Компактный режим учитывает результат сжатия и накладные расходы шифрования. Простой режим считает исходные байты. Кнопка «Подготовить PDF» создаёт предпросмотр, после чего можно сохранить PDF. Печатайте в масштабе 100 %.
+## Try it without a printer
 
-На экране «Восстановить» выберите или перетащите исходный PDF PaperBak (до 255 страниц, 128 МиБ) или сканы PNG и TIFF. Можно смешивать страницы PDF и сканы одного архива. Перед сохранением под списком листов появятся имя и размер исходного файла. Для зашифрованного архива введите парольную фразу и нажмите «Открыть». В простом режиме размер берётся из заголовка и относится к полному файлу, даже если доступно только частичное восстановление. В разделе «Калибровка» можно подготовить тестовые листы и проверить их сканы.
+The repository includes an unencrypted [three-sheet demo](demo/parity-test.pdf) containing [julia.png](demo/julia.png). Two sheets hold data and the third provides recovery.
 
-## Создание архива protected
+1. Open **Restore** and drag `demo/parity-test.pdf` into the window. Each PDF page appears as a separate row.
+2. Remove the row for **page 2** using **×**. This leaves data sheet 1 and recovery sheet 3. The PDF on disk stays intact.
+3. Check that the app identifies **julia.png** and reports a size of **111,175 bytes**. Choose **Compare with original…** and select `demo/julia.png` to check every byte without saving a copy.
+4. To keep the result, choose **Restore to folder…** and select an empty folder.
+
+You can also try the [single-sheet archive](demo/paperbak-test.pdf) or the [Simple text example](demo/simple.pdf). Direct PDF recovery tests the archive. To check your printer and scanner, repeat the test with physical sheets.
+
+## Make and test a paper backup
+
+1. **Choose a file.** In **Save**, drop one file into the window. For a first test, use `demo/julia.png`. The app shows capacity per sheet, the data and recovery sheet counts, and the total before you export. For several files, first bundle them into one archive.
+2. **Choose the settings.** Start with Compact, 5 dots and Medium correction. With the sample image, this takes one sheet. At 6 dots it takes two data sheets plus one automatic recovery sheet. Larger cells are easier to scan but hold fewer bytes.
+3. **Prepare the PDF.** Click **Prepare PDF**, record and confirm the passphrase, review the pages, then click **Save PDF…**. Store the passphrase separately from the sheets. **A lost passphrase cannot be recovered.**
+4. **Print and scan.** Print single-sided on A4 at 100% scale and 600 dpi. Turn off fit-to-page, ink saving and image enhancement. Scan each full page, including all four corner marks, in 8-bit grayscale at 600 or 1200 dpi. Save one PNG or TIFF per sheet. Disable automatic cropping and corrections.
+5. **Verify the paper copy.** In **Restore**, add only the scans for this test, in any order. For an encrypted archive, enter the passphrase and click **Unlock / Open**. Check the file name and original size, then use **Compare with original…**. A successful comparison confirms that the scans reproduce the original bytes.
+
+For later recovery, the Mac app can combine scans and PDF pages from the same archive. It counts duplicate sheets once. A PaperBak PDF can contain up to 255 pages and be up to 128 MiB. The app supports PaperBak's own encryption but cannot open a PDF locked with a separate document password. Choose **Cancel** during import to stop after the current task. Already checked sheets remain available.
+
+### Recovery safeguards
+
+- The Mac app keeps decoded page blocks in memory. Saving a verified file uses the same bytes you previewed. To replace a scan, add its path again. Headerless pages are checked against their original aligned image before reuse.
+- Password fields discard undo and redo history. The app clears password dialogs and unlocked encrypted results after five minutes of inactivity. Leaving Restore also clears the unlocked result. Keep your passphrase separately.
+- Automatic decompression stops at 128 MiB. To continue with a larger archive, click **Unlock / Open**. The full output limit is 1 GiB. Check the Argon2 memory requirement before opening an encrypted archive.
+- Imported PDFs are rendered by a separate local process with a 120-second CPU budget per document, a 20-second socket inactivity timeout and a 1 GiB resident memory watchdog. This limits failures but does not provide an OS sandbox. Keep macOS up to date. A successful byte check does not establish who created an archive.
+- On macOS new output files are owner-only (0600), and newly created output directories are private (0700). Existing directories keep their permissions. Output files are published only after a successful write and sync, without replacing existing files.
+- The app prompts for a new name if a stored name is hidden or ambiguous. The CLI accepts a single visible file name, for example `./target/release/paperbak decode scans/p1.png scans/p3.png -o restored/copy --name recovered.png`. File contents and archive format stay unchanged.
+
+### Capacity and limits
+
+Compact capacity depends on cell size and the amount of error correction. Each value below is the number of payload bytes on one A4 data sheet at 600 dpi.
+
+| Cell size | Low | Medium | High |
+|---|---:|---:|---:|
+| 4 dots | 196,458 | 183,306 | 157,002 |
+| 5 dots | 125,714 | **117,298** | 100,466 |
+| 6 dots | 87,235 | 81,395 | 69,715 |
+
+The app uses decimal KB (1,000 bytes). Compact counts the compressed file and metadata, plus a 16-byte authentication tag when encrypted. Already compressed files may grow slightly. The input limit is 1 GiB, but the processed archive still has to fit within 255 sheets including recovery sheets. Encryption uses XChaCha20-Poly1305 with Argon2id, which uses 1 GiB of memory by default.
+
+Simple uses Medium correction and stores bytes in their original order. File names longer than 64 UTF-8 bytes are shortened. The app shows the name that will appear on paper.
+
+| Cell size | Data bytes per row | Bytes per sheet |
+|---|---:|---:|
+| 1.0 mm (default) | 16 | 2,016 |
+| 0.7 mm | 24 | 4,368 |
+| 0.5 mm | 32 | 8,192 |
+
+## Command line
+
+Build the CLI separately from the repository root. The commands below use the local release binary.
 
 ```sh
+cargo build --locked --release -p paperbak
+./target/release/paperbak --help
 ./target/release/paperbak encode demo/julia.png -o sample.pdf
 ```
 
-По умолчанию включены сжатие zstd и шифрование XChaCha20-Poly1305. Программа показывает пять случайных слов в терминале и просит повторить их перед экспортом. Запишите фразу отдельно от архива, сохраняя порядок и пробелы. При потере пароля расшифровать данные средствами программы нельзя. Фраза может остаться в истории вывода терминала.
+The default command displays five random words from the bundled [EFF word list](https://www.eff.org/files/2016/07/18/eff_large_wordlist.txt) and asks you to repeat them. On compatible terminals the CLI uses the alternate screen. Terminal logging and screen capture may still record the phrase. Password prompts require an interactive terminal.
 
-- `--words 7` генерирует семь слов. Допустимо от 5 до 32. [Список EFF](https://www.eff.org/files/2016/07/18/eff_large_wordlist.txt) включён в программу, соединение с интернетом для работы не требуется.
-- `--own-password` запрашивает ваш пароль дважды. Пароль вводится в терминале без отображения. Декодирование зашифрованного архива также требует терминала.
-- `--no-encrypt` отключает шифрование. Содержимое такого архива доступно каждому получателю. Сжатие остаётся включённым.
-- `--parity-pages 2` добавляет два резервных листа. Тогда можно потерять любые два листа из комплекта. Автоматически добавляется один резервный лист при двух и более листах данных, для одного листа данных резерв по умолчанию отсутствует. Значение 0 отключает резерв. Всего допускается до 255 листов.
-- `--module 5 --ecc medium` задаёт стандартный профиль. ECC исправляет повреждения внутри листа. Резервные листы заменяют отсутствующие или целиком нечитаемые страницы.
+| Option | Effect |
+|---|---|
+| `--words 7` | Generate a seven-word passphrase. The allowed range is 5–32. |
+| `--own-password` | Prompt for your own password twice. |
+| `--no-encrypt` | Keep compression but let anyone with the archive read it. |
+| `--module 5 --ecc medium` | Use the default Compact settings. Other sizes are 4 and 6 dots. Other correction levels are `low` and `high`. |
+| `--parity-pages 2` | Add two recovery sheets. Use 0 to disable recovery sheets. |
 
-Сжатие применяется перед шифрованием. Размер исходного файла ограничен 1 ГиБ, число листов зависит от объёма после обработки. Уже сжатые файлы могут немного увеличиться. Argon2id по умолчанию использует 1 ГиБ памяти. Перед хранением проверьте сканы с помощью `verify` и сохраните оригинал отдельно.
+The CLI reads **PNG or TIFF scans**. Use the Mac app for direct PDF import. To reproduce the missing-page demo on paper, print pages 1 and 3 of [parity-test.pdf](demo/parity-test.pdf) and save the scans as `scans/p1.png` and `scans/p3.png`.
 
-## Ручное восстановление в режиме simple
+```sh
+./target/release/paperbak info scans/p1.png
+./target/release/paperbak verify scans/p3.png scans/p1.png --original demo/julia.png
+./target/release/paperbak decode scans/p3.png scans/p1.png -o restored/parity
+```
 
-**Файл и его имя открыты.** На листе байты идут в исходном порядке без сжатия, шифрования, перемешивания и маски. Инструкция напечатана по-русски и по-английски. Кириллица выводится встроенным шрифтом [Liberation Mono](crates/core/fonts/LICENSE_LIBERATION). Используйте simple для небольших файлов, которые при необходимости можно переписать с бумаги.
+`info` reads one sheet's header. `verify` compares the decoded bytes without writing a file. `decode` writes to a directory. Archive export and recovery refuse to overwrite existing files. Treat files recovered from unfamiliar sources with care.
 
-| Размер клетки | Байт в строке без XOR | Байт на листе |
-|---|---:|---:|
-| 1.0 мм (по умолчанию) | 16 | 2016 |
-| 0.7 мм | 24 | 4368 |
-| 0.5 мм | 32 | 8192 |
+## Read a Simple sheet by hand
+
+The [Simple demo](demo/simple.pdf) encodes a [64-byte UTF-8 text file](demo/пример.txt). Each sheet carries instructions in English and Russian. You can generate a fresh copy with the following command.
 
 ```sh
 ./target/release/paperbak encode --mode simple --module 1.0mm demo/пример.txt -o manual.pdf
-./target/release/paperbak decode scans/manual.png -o restored/manual
-./target/release/paperbak verify scans/manual.png --original demo/пример.txt
 ```
 
-### Как прочитать [тестовый лист](demo/simple.pdf) без PaperBak
+1. Start at row 001 of the DATA block. Each group of eight cells represents one byte. From left to right the weights are 128, 64, 32, 16, 8, 4, 2 and 1. Add the weights of the black cells.
+2. In the first group, cells two and four are black. The result is `01010000`, or 64 + 16 = 80, hexadecimal `50`, the letter **P**. The next group gives `41`, the letter **A**.
+3. Write each byte as two hex digits, including `00` for an empty group. Read left to right, then top to bottom. The rightmost XOR group checks the row. XOR of all groups including that check byte should give zero. Leave the check byte out of the file.
+4. The first row should read `50 41 50 45 52 42 41 4B 20 53 49 4D 50 4C 45 0A`. Four rows of 16 bytes complete this example. Preserve the original UTF-8 bytes.
+5. For larger files, read DATA sheets in order. Skip the Reed–Solomon blocks and PARITY sheets. Stop at the printed file length. To turn your hex pairs into a file, run `xxd -r -p bytes.hex > manual-copy.txt`. Compare its BLAKE3 hash with the printed value.
 
-1. Начните с верхней левой группы в строке 001 блока DATA. В группе восемь клеток с весами 128, 64, 32, 16, 8, 4, 2, 1 слева направо. Сложите веса чёрных клеток. Белые дают ноль.
-2. В первом байте чёрные клетки вторая и четвёртая. Получается `01010000` = 64 + 16 = 80 = `50` в шестнадцатеричной записи. Это латинская P. Следующий байт `01000001` даёт A.
-3. Записывайте каждый байт двумя шестнадцатеричными цифрами. Читайте слева направо, затем переходите к следующей строке. Пустая группа внутри файла означает `00`. Крайняя правая группа XOR позволяет проверить строку и в файл не входит. XOR всех групп вместе с проверочной должен дать 0.
-4. У [оригинала](demo/пример.txt) 64 байта, поэтому нужны ровно четыре строки по 16 байт. Первая должна дать `50 41 50 45 52 42 41 4B 20 53 49 4D 50 4C 45 0A`. Последний байт — перевод строки. Для кириллицы сохраняйте исходные байты UTF-8.
-5. На многостраничном архиве читайте только листы DATA по номерам. Пропускайте нижние блоки Reed–Solomon и листы PARITY. Остановитесь на указанной длине файла. Если доступен компьютер, из переписанных в `bytes.hex` пар цифр можно получить файл командой `xxd -r -p bytes.hex > manual-copy.txt`. Для контроля сравните BLAKE3 файла с напечатанным.
+### Incomplete Simple archives
 
-### Повреждения и недостающие листы
-
-В simple всегда используется medium. Правила резервирования те же, что в protected. Имя длиннее 64 байт UTF-8 сокращается с предупреждением. Если у одного скана утрачены обе копии заголовка, декодер может определить единственную отсутствующую позицию по другим сканам. При нескольких позициях укажите напечатанный номер, например `paperbak decode p1.png p3.png --page 2=p2.png -o restored/set`. Нужен хотя бы один читаемый заголовок архива.
-
-Если восстановление по резервным листам невозможно, команда decode возвращает ошибку и сохраняет доступное в `имя.partial`. Читайте файл только вместе с `имя.partial.json`. Для отсутствующих листов записаны нули, для сомнительных байтов оставлены прочитанные значения. verify частичных файлов не создаёт.
-
-## Проверка резервирования на бумаге
-
-В [тестовом PDF](demo/parity-test.pdf) два листа данных и один резервный. Профиль 6 точек, medium, без шифрования. Для проверки утраты листа № 2 распечатайте только страницы 1 и 3 при масштабе 100%. Отсканируйте каждую целиком при 600 dpi в оттенках серого. Имена файлов в примере условные.
+If both header copies on a sheet are unreadable, PaperBak needs at least one valid header elsewhere in the archive. It can infer a single missing position. For ambiguous cases, enter the printed page number in the app or use `--page` with `decode`.
 
 ```sh
-./target/release/paperbak decode scans/p3.png scans/p1.png -o restored/parity
-./target/release/paperbak verify scans/p3.png scans/p1.png --original demo/julia.png
+./target/release/paperbak decode p1.png p3.png --page 2=p2.png -o restored/set
 ```
 
-## Проверка совместимости с первым форматом
+If recovery sheets cannot cover the missing data, Simple can save a file ending in `.partial` and a matching `.partial.json` map while reporting an error. Missing ranges contain zeros and uncertain ranges contain unverified bytes. Always keep the map with the file. The map is written first. If only a map remains after an interruption, retry in a new directory. The displayed size is the full original length. Compact only returns a complete, verified file.
 
-Распечатайте [одностраничный тест](demo/paperbak-test.pdf) на A4 при 100% без подгонки. В нём записан [оригинал julia.png](demo/julia.png) размером 111 175 байт. Отсканируйте весь лист с четырьмя углами в PNG или TIFF, оттенки серого, 600 dpi. Сохраните его в scans/. Ниже приведён пример с именем test.png.
+## Calibrate your printer and scanner
 
-```sh
-cargo build --release
-./target/release/paperbak info scans/test.png
-./target/release/paperbak decode scans/test.png -o restored
-./target/release/paperbak verify scans/test.png --original demo/julia.png
-```
-
-Команда verify сравнивает все байты без записи файла.
-
-Параметры --module 4|5|6 и --ecc low|medium|high необязательны. По умолчанию выбраны 5 точек и medium. Для нескольких листов передайте пути через пробел в любом порядке. Используйте только сканы одного архива. Существующие файлы при encode и decode не заменяются. Не открывайте неизвестные восстановленные файлы без проверки источника.
-
-## Оптическая калибровка
-
-Из корня проекта с установленным Rust stable выполните
+Open **Calibration** in the app or run the following commands. The second command checks the analyzer against a reference image without printing anything.
 
 ```sh
-cargo build --release
 ./target/release/paperbak generate -o calibration
-```
-
-В каталоге calibration появятся четырёхстраничный PDF и четыре эталонных PNG. Подписи добавляются только в PDF. Для проверки без принтера выполните
-
-```sh
 ./target/release/paperbak analyze calibration/quick.png -o report/reference
 ```
 
-## Печать и сканирование
-
-1. Откройте [calibration.pdf](calibration/calibration.pdf). Для начала достаточно страниц 1 и 3. Первая сравнивает три размера в разных местах листа. Страницы 2–4 проверяют всю площадь для модулей 4, 5 и 6 точек соответственно.
-2. Печатайте на A4 с одной стороны при 600 dpi и масштабе 100%. Отключите подгонку, экономию тонера и улучшение изображения.
-3. Сканируйте лист целиком со всеми угловыми метками, без автокадрирования и коррекции, в 8-битных оттенках серого. Подходят PNG и одностраничный TIFF при 600 или 1200 dpi.
-4. Запустите анализ отдельно для каждого файла, например
+Open the generated `calibration/calibration.pdf`. Page 1 compares three cell sizes. Pages 2–4 test 4, 5 and 6 dots across a whole page. Start with pages 1 and 3. Scan each separately and use a fresh report directory for each run. Both calibration commands refuse to overwrite existing outputs.
 
 ```sh
-./target/release/paperbak analyze ~/Downloads/scan.png -o report/scan-01
+./target/release/paperbak analyze scans/calibration.png -o report/scan-01
 ```
 
-Выбирайте отдельный каталог для каждого замера. При повторном использовании каталога одноимённые результаты заменяются.
+- `report.json` records error rates, detected markers and error counts per 255-byte codeword. `max_errors` is the worst count. `margin` is 16 minus that count. `over_limit` and `over_limit_high` count words exceeding 16 and 32 errors respectively.
+- `markers.png` shows detected and missing synchronization marks. `aligned.png` shows the aligned grayscale scan. `errors.png` marks incorrect bits in black.
 
-## Результаты
+If the margin is near zero, try larger cells or stronger correction. Repeat the full-page test. On the project's Epson L3210, 5 dots with Medium correction worked well at 600 dpi. Check your own hardware before choosing a denser setting.
 
-- `report.json` и стандартный вывод содержат статистику по размерам модуля. Доли ошибок заданы от 0 до 1. На быстром листе суммируются три поля каждого размера. Старые тестовые листы, включая образцы на 3 точки, поддерживаются только для анализа ранее полученных сканов.
-- `markers.png` показывает найденные (+) и пропущенные (×) метки синхронизации.
-- `aligned.png` показывает скан после выравнивания по углам и нормализации контраста. Локальные поправки применяются при чтении модулей.
-- `errors.png` отмечает чёрным ошибочные биты в координатах эталона. Белый лист означает отсутствие ошибок в измеренных битах.
-
-Для ECC medium предельное число ошибочных байтов на слово из 255 байтов равно 16. Поле `max_errors` показывает худшее слово, `margin` равно 16 минус этот максимум, `over_limit` считает слова за пределом коррекции. При нулевом запасе имеет смысл проверить более крупный модуль. Сравнивайте полноразмерные листы в нескольких прогонах.
-
-Оптический тест воспроизводит поток битов с фиксированным seed SplitMix64. Для подсчёта ошибок применяется перестановка из § 6.3 отдельно для каждого поля. Остаток после целых кодовых слов в статистику не входит. При калибровке оценивается запас RS. При восстановлении архива выполняется исправление RS. Полоски из пяти квадратов служат только для распознавания тестового листа. Изображения нормализуются к сетке 600 dpi. Если хотя бы одна угловая метка не читается, потребуется повторный скан.
-
-## Проверки
+## Development and references
 
 ```sh
-cargo test --release
-cargo clippy --release --all-targets -- -D warnings
+cargo test --locked --release --workspace
+cargo clippy --locked --release --workspace --all-targets -- -D warnings
 ```
 
-Поле `over_limit_high` показывает число слов с более чем 32 ошибочными байтами при оценке ECC high. Кодовые слова той же длины, полезная ёмкость уменьшается до 191 байта на слово. Анализатор отслеживает границы модулей по перепадам яркости в двух направлениях и уточняет положение по меткам. Порог выбирается по распределению яркости в каждом поле до сравнения с эталоном.
+The [security workflow](.github/workflows/security.yml) checks the macOS build and RustSec advisories on pushes, pull requests and a weekly schedule. Run `cargo audit --deny warnings` locally with cargo-audit installed.
+
+The build script defaults to local ad hoc signing. For distribution, set `PAPERBAK_SIGN_IDENTITY` to a Developer ID Application identity. The script signs the helper and app. Distribution outside the Mac App Store also requires a separate notarization step before publication.
+
+Tests that require local Epson scans are skipped by default. The [project specification](paperbak-spec.md) lists the required files. The [v1 format reference](FORMAT.md) includes the layout and test vectors. Both documents are in Russian. Simple sheets use [Liberation Mono](crates/core/fonts/LICENSE_LIBERATION) for Cyrillic text.

@@ -316,3 +316,26 @@ pub fn sheet(ui: &Ui, r: Rect, texture: Option<&TextureHandle>, simple: bool) {
         }
     }
 }
+
+// TextEdit masks the display but its default undo stack contains plain strings.
+// Give each session its own id and discard undo/redo after every widget pass.
+pub fn password_field<'a>(
+    password: &'a mut String,
+    session: u64,
+    role: &'static str,
+    hint: &'a str,
+    width: f32,
+) -> impl Widget + 'a {
+    move |ui: &mut Ui| {
+        let id = ui.make_persistent_id((role, session));
+        let mut out = TextEdit::singleline(password)
+            .id(id)
+            .password(true)
+            .hint_text(hint)
+            .desired_width(width)
+            .show(ui);
+        out.state.clear_undoer();
+        out.state.store(ui.ctx(), id);
+        out.response.response
+    }
+}

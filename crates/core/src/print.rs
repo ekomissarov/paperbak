@@ -1,10 +1,6 @@
 use super::*;
 use flate2::{Compression, write::ZlibEncoder};
-use std::{
-    fs::{self, File},
-    io::{BufWriter, Write},
-    path::Path,
-};
+use std::{io::Write, path::Path};
 
 fn ink(page: &mut [u8], x: usize, y: usize, w: usize, h: usize) {
     for j in y..y + h {
@@ -72,7 +68,7 @@ pub(crate) fn stream(dict: &str, data: &[u8]) -> Vec<u8> {
 }
 
 pub fn generate(dir: &Path) -> Result<()> {
-    fs::create_dir_all(dir)?;
+    private_dir(dir)?;
     let pdf = pdf(TARGETS
         .into_iter()
         .enumerate()
@@ -83,20 +79,19 @@ pub fn generate(dir: &Path) -> Result<()> {
             } else {
                 format!("{id}dots")
             };
-            let mut png = png::Encoder::new(
-                BufWriter::new(File::create(dir.join(format!("{label}.png")))?),
-                WIDTH as u32,
-                HEIGHT as u32,
-            );
-            png.set_depth(png::BitDepth::One);
-            png.set_pixel_dims(Some(png::PixelDimensions {
-                xppu: 23622,
-                yppu: 23622,
-                unit: png::Unit::Meter,
-            }));
-            let mut writer = png.write_header()?;
-            writer.write_image_data(&raster)?;
-            writer.finish()?;
+            storage::publish(&dir.join(format!("{label}.png")), |file| {
+                let mut png = png::Encoder::new(file, WIDTH as u32, HEIGHT as u32);
+                png.set_depth(png::BitDepth::One);
+                png.set_pixel_dims(Some(png::PixelDimensions {
+                    xppu: 23622,
+                    yppu: 23622,
+                    unit: png::Unit::Meter,
+                }));
+                let mut writer = png.write_header()?;
+                writer.write_image_data(&raster)?;
+                writer.finish()?;
+                Ok(())
+            })?;
             let mut content = String::new();
             let mut text = |x: f64, y: f64, size: u8, s: &str| {
                 content.push_str(&format!("BT /F {size} Tf {x} {y} Td ({s}) Tj ET\n"));
@@ -130,7 +125,7 @@ pub fn generate(dir: &Path) -> Result<()> {
             }
             Ok((raster, content))
         }))?;
-    fs::write(dir.join("calibration.pdf"), pdf)?;
+    storage::save(&dir.join("calibration.pdf"), &pdf)?;
     Ok(())
 }
 

@@ -351,6 +351,7 @@ impl App {
             } else if encrypted {
                 match core::phrase(5) {
                     Ok(p) => {
+                        self.session += 1;
                         self.secret = Some(Secret {
                             first: p,
                             words: 5,
@@ -491,9 +492,9 @@ impl App {
     }
     pub fn enlarge(&mut self, ctx: &Context) {
         let mut close = false;
-        let response = Modal::new("zoom".into()).show(ctx, |ui| {
+        let response = Modal::new(Id::unique("zoom")).show(ctx, |ui| {
             if let Some(tex) = &self.draft.texture {
-                let size = ctx.screen_rect().size() - vec2(100., 140.);
+                let size = ctx.content_rect().size() - vec2(100., 140.);
                 ui.add(Image::new(tex).fit_to_exact_size(vec2(
                     (size.y / 1.414).min(size.x),
                     size.y.min(size.x * 1.414),
@@ -509,9 +510,13 @@ impl App {
         let mut close = false;
         let mut confirmed = false;
         let secret = self.secret.as_mut().unwrap();
-        let response = Modal::new("password".into()).show(ctx, |ui| {
+        let response = Modal::new(Id::unique("password")).show(ctx, |ui| {
             ui.set_width(434.);
             ui.heading(tr!("Пароль архива", "Archive password"));
+            ui.small(tr!(
+                "Argon2id использует 1 ГиБ памяти.",
+                "Argon2id uses 1 GiB of memory."
+            ));
             ui.horizontal(|ui| {
                 for (i, title) in [
                     tr!("Случайная фраза", "Random passphrase"),
@@ -522,6 +527,7 @@ impl App {
                 {
                     if ui.selectable_label(secret.own == i, *title).clicked() && secret.own != i {
                         secret.own = i;
+                        self.session += 1;
                         secret.confirm = Default::default();
                         secret.err.clear();
                         secret.first = if i == 0 {
@@ -544,6 +550,7 @@ impl App {
                         .changed();
                     if ui.button(tr!("Другая фраза", "New phrase")).clicked() || changed
                     {
+                        self.session += 1;
                         secret.first = core::phrase(secret.words).unwrap_or_default();
                         secret.confirm = Default::default();
                     }
@@ -556,12 +563,13 @@ impl App {
                         ui.label(RichText::new(secret.first.as_str()).size(18.).color(ACC));
                     });
             } else {
-                ui.add(
-                    TextEdit::singleline(&mut *secret.first)
-                        .password(true)
-                        .desired_width(410.)
-                        .hint_text(tr!("Введите пароль", "Enter password")),
-                );
+                ui.add(password_field(
+                    &mut secret.first,
+                    self.session,
+                    "first",
+                    tr!("Введите пароль", "Enter password"),
+                    410.,
+                ));
                 if secret.first.chars().count() < 12
                     || secret.first.chars().all(|v| secret.first.starts_with(v))
                 {
@@ -574,12 +582,13 @@ impl App {
                     );
                 }
             }
-            ui.add(
-                TextEdit::singleline(&mut *secret.confirm)
-                    .password(true)
-                    .desired_width(410.)
-                    .hint_text(tr!("Повторите пароль", "Repeat password")),
-            );
+            ui.add(password_field(
+                &mut secret.confirm,
+                self.session,
+                "confirm",
+                tr!("Повторите пароль", "Repeat password"),
+                410.,
+            ));
             if !secret.err.is_empty() {
                 ui.colored_label(WARN, &secret.err);
             }

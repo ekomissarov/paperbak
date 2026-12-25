@@ -1,15 +1,18 @@
 //! Version 1, protected layout, legacy and compressed profiles.
 mod simple;
 use super::*;
+use crate::storage::save;
 use image::GrayImage;
 use protection::Protection;
 use reed_solomon::{Decoder, Encoder};
+#[cfg(test)]
+use std::fs;
 use std::{
     collections::BTreeMap,
-    fs,
-    io::{Read, Write},
+    io::Read,
     path::{Path, PathBuf},
 };
+use zeroize::Zeroizing;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Archive {
@@ -252,6 +255,36 @@ fn read_header(img: &GrayImage) -> Result<Option<Header>> {
         _ => Ok(None),
     }
 }
+// Old v1 names remain readable. Apply the stricter policy only at export.
+fn invisible(c: char) -> bool {
+    c.is_control()
+        || matches!(c as u32,0xad|0x34f|0x61c|0x115f|0x1160|0x17b4..=0x17b5|
+    0x180b..=0x180f|0x200b..=0x200f|0x2028..=0x202e|0x2060..=0x206f|0x2800|0x3164|0xfeff|0xffa0|0xfff9..=0xfffb|0xe0000..=0xe007f)
+}
+pub fn visible_name(name: &str) -> String {
+    let mut out = String::new();
+    for c in name.chars() {
+        if invisible(c) {
+            out.push_str(&format!("[U+{:04X}]", c as u32));
+        } else {
+            out.push(c);
+        }
+    }
+    out
+}
+pub fn safe_output_name(name: &str) -> bool {
+    check_name(name).is_ok()
+        && !name.starts_with('.')
+        && !name.ends_with('.')
+        && name.trim() == name
+        && !name.chars().any(invisible)
+}
+fn output_name(name: &str) -> Result<&str> {
+    if !safe_output_name(name) {
+        return Err("unsafe output name; choose a visible name with --name".into());
+    }
+    Ok(name)
+}
 fn check_name(name: &str) -> Result<()> {
     if name.is_empty()
         || name.len() > 255
@@ -291,12 +324,6 @@ fn unpack(payload: &[u8]) -> Result<(&str, &[u8])> {
     }
     Ok((name, data))
 }
-fn save(path: &Path, data: &[u8]) -> Result<()> {
-    let mut file = fs::File::create_new(path)?;
-    file.write_all(data)?;
-    file.sync_all()?;
-    Ok(())
-}
 fn plan(len: usize, cap: usize, requested: Option<u8>) -> Result<(usize, usize)> {
     let d = len.div_ceil(cap).max(1);
     let r = requested.unwrap_or(u8::from(d >= 2)) as usize;
@@ -309,7 +336,7 @@ fn plan(len: usize, cap: usize, requested: Option<u8>) -> Result<(usize, usize)>
 /// Immutable input snapshot used by both the page estimate and PDF generation.
 pub struct Prepared {
     name: String,
-    bytes: Vec<u8>,
+    bytes: Zeroizing<Vec<u8>>,
     simple: bool,
     pub original_len: usize,
 }
@@ -356,8 +383,8 @@ impl Prepared {
         } else {
             protection::MAX_SIZE
         };
-        let mut data = Vec::new();
-        fs::File::open(input)?
+        let mut data = Zeroizing::new(Vec::new());
+        regular(input)?
             .take(limit as u64 + 1)
             .read_to_end(&mut data)?;
         if data.len() > limit {
@@ -367,9 +394,9 @@ impl Prepared {
         let bytes = if simple {
             data
         } else {
-            let plain = container(name, &data)?;
+            let plain = Zeroizing::new(container(name, &data)?);
             drop(data);
-            zstd::stream::encode_all(plain.as_slice(), 19)?
+            Zeroizing::new(zstd::stream::encode_all(plain.as_slice(), 19)?)
         };
         let short = if simple {
             simple::short_name(name)
@@ -377,7 +404,7 @@ impl Prepared {
             name.to_owned()
         };
         if short != name {
-            eprintln!("Name shortened to {short}");
+            eprintln!("Name shortened to {}", visible_name(&short));
         }
         Ok(Self {
             name: short,
@@ -515,6 +542,9 @@ pub fn encode(
 #[derive(Clone)]
 pub struct ScanInfo {
     pub id: String,
+    identity: Archive,
+    block: Option<Zeroizing<Vec<u8>>>,
+    damaged: Option<simple::Readout>,
     pub page: usize,
     pub pages: usize,
     pub extra: usize,
@@ -523,11 +553,22 @@ pub struct ScanInfo {
     pub simple_file: Option<(String, usize)>,
     pub corrected: Option<usize>,
 }
+impl ScanInfo {
+    pub fn same_archive(&self, other: &Self) -> bool {
+        self.identity == other.identity
+    }
+    pub fn memory_kib(&self) -> u32 {
+        u32::from_be_bytes(self.identity.protection.fields[40..44].try_into().unwrap())
+    }
+}
 pub fn inspect(path: &Path) -> Result<ScanInfo> {
     inspect_source(&path.to_owned())
 }
 
 pub trait PageSource: Eq {
+    fn cached(&self) -> Option<&ScanInfo> {
+        None
+    }
     fn image(&self) -> Result<GrayImage>;
     fn label(&self) -> String;
 }
@@ -542,17 +583,33 @@ impl PageSource for PathBuf {
 pub fn inspect_source(source: &impl PageSource) -> Result<ScanInfo> {
     let img = source.image()?;
     let h = header(&img)?;
+    Ok(inspect_image(&img, &h))
+}
+fn inspect_image(img: &GrayImage, h: &Header) -> ScanInfo {
     let a = &h.archive;
     let simple = a.simple_name.is_some();
-    let corrected = if simple {
-        let read = simple::Layout::new(a.module)?.read(&img);
-        (short_hash(&read.data) == h.hash).then_some(read.corrected)
+    let mut damaged = None;
+    let valid = if simple {
+        let mut read = simple::Layout::new(a.module)
+            .expect("validated layout")
+            .read(img);
+        if short_hash(&read.data) == h.hash {
+            Some((read.data, read.corrected))
+        } else {
+            if !read.suspect.contains(&true) {
+                read.suspect.fill(true);
+            }
+            damaged = Some(read);
+            None
+        }
     } else {
-        h.recover(&scan::extract(&img, &grid(a.module)))
-            .ok()
-            .map(|(_, count)| count)
+        h.recover(&scan::extract(img, &grid(a.module))).ok()
     };
-    Ok(ScanInfo {
+    let corrected = valid.as_ref().map(|(_, n)| *n);
+    ScanInfo {
+        block: valid.map(|(data, _)| Zeroizing::new(data)),
+        damaged,
+        identity: a.clone(),
         id: hex(&a.id),
         page: h.index + 1,
         pages: a.pages,
@@ -561,12 +618,13 @@ pub fn inspect_source(source: &impl PageSource) -> Result<ScanInfo> {
         simple,
         simple_file: a.simple_name.clone().map(|name| (name, a.len)),
         corrected,
-    })
+    }
 }
 pub fn info(path: &Path) -> Result<()> {
     let h = header(&scan::load_page(path)?)?;
     let a = h.archive;
     if let Some(name) = &a.simple_name {
+        let name = visible_name(name);
         println!(
             "PaperBak v1 SIMPLE, UNENCRYPTED, {name}, {} bytes, page {}/{} ({} data + {} parity), {}, ID {}, BLAKE3 {}",
             a.len,
@@ -599,7 +657,8 @@ pub fn info(path: &Path) -> Result<()> {
 
 fn assemble<S: PageSource>(
     scans: &[S],
-    out: Option<&Path>,
+    out: Option<(&Path, Option<&str>)>,
+    limit: usize,
     hints: &[(usize, S)],
     prompt: impl FnOnce() -> Result<Password>,
 ) -> Result<Vec<u8>> {
@@ -616,64 +675,62 @@ fn assemble<S: PageSource>(
         }
     }
     for path in scans {
-        let img = match path.image() {
-            Ok(img) => img,
-            Err(e) => {
-                eprintln!("{}: {e}", path.label());
-                continue;
+        let fresh;
+        let info = if let Some(cached) = path.cached() {
+            cached
+        } else {
+            let img = match path.image() {
+                Ok(img) => img,
+                Err(e) => {
+                    eprintln!("{}: {e}", path.label());
+                    continue;
+                }
+            };
+            match read_header(&img) {
+                Ok(Some(h)) => fresh = inspect_image(&img, &h),
+                Ok(None) => {
+                    unidentified.push(path);
+                    continue;
+                }
+                Err(e) => {
+                    eprintln!("{}: {e}", path.label());
+                    continue;
+                }
             }
+            &fresh
         };
-        let h = match read_header(&img) {
-            Ok(Some(h)) => h,
-            Ok(None) => {
-                unidentified.push(path);
-                continue;
-            }
-            Err(e) => {
-                eprintln!("{}: {e}", path.label());
-                continue;
-            }
-        };
-        if archive.get_or_insert_with(|| h.archive.clone()) != &h.archive {
+        if archive.get_or_insert_with(|| info.identity.clone()) != &info.identity {
             return Err("scans belong to different archives".into());
         }
+        let index = info
+            .page
+            .checked_sub(1)
+            .filter(|&n| n < info.identity.pages + info.identity.extra)
+            .ok_or("invalid page number")?;
         if let Some((num, _)) = hints.iter().find(|(_, p)| p == path)
-            && *num != h.index + 1
+            && *num != index + 1
         {
             return Err("--page conflicts with valid header".into());
         }
-        let result = if h.archive.simple_name.is_some() {
-            let mut read = simple::Layout::new(h.archive.module)?.read(&img);
-            if short_hash(&read.data) == h.hash {
-                Ok((read.data, read.corrected))
-            } else {
-                if !read.suspect.contains(&true) {
-                    read.suspect.fill(true);
-                }
-                if damaged.get(&h.index).is_none_or(|r| {
-                    r.suspect.iter().filter(|&&x| x).count()
-                        > read.suspect.iter().filter(|&&x| x).count()
-                }) {
-                    damaged.insert(h.index, read);
-                }
-                Err("simple page hash mismatch".into())
+        if let (Some(block), Some(errors)) = (&info.block, info.corrected) {
+            eprintln!(
+                "page {}/{}, corrected {errors} bytes, page hash OK",
+                index + 1,
+                info.pages + info.extra
+            );
+            if pages.get(&index).is_none_or(|&(n, _)| errors < n) {
+                pages.insert(index, (errors, block.to_vec()));
             }
         } else {
-            h.recover(&scan::extract(&img, &grid(h.archive.module)))
-        };
-        match result {
-            Ok((block, errors)) => {
-                eprintln!(
-                    "{}: page {}/{}, corrected {errors} bytes, page hash OK",
-                    path.label(),
-                    h.index + 1,
-                    h.archive.pages + h.archive.extra
-                );
-                if pages.get(&h.index).is_none_or(|&(n, _)| errors < n) {
-                    pages.insert(h.index, (errors, block));
-                }
+            if let Some(read) = &info.damaged
+                && damaged.get(&index).is_none_or(|r| {
+                    r.suspect.iter().filter(|&&x| x).count()
+                        > read.suspect.iter().filter(|&&x| x).count()
+                })
+            {
+                damaged.insert(index, read.clone());
             }
-            Err(e) => eprintln!("{}: {e}", path.label()),
+            eprintln!("page {} failed verification", index + 1);
         }
     }
     let a = archive.ok_or("no valid archive headers")?;
@@ -736,7 +793,7 @@ fn assemble<S: PageSource>(
     }
     if pages.len() < a.pages
         && a.simple_name.is_some()
-        && let Some(dir) = out
+        && let Some((dir, rename)) = out
     {
         for i in provisional {
             let (corrected, data) = pages.remove(&i).unwrap();
@@ -749,6 +806,9 @@ fn assemble<S: PageSource>(
                 },
             );
         }
+        let mut a = a.clone();
+        a.simple_name =
+            Some(output_name(rename.unwrap_or(a.simple_name.as_deref().unwrap()))?.to_owned());
         simple::partial(&a, &pages, &damaged, dir)?;
     }
     let restored = parity::restore(&mut pages, a.pages)?;
@@ -769,7 +829,7 @@ fn assemble<S: PageSource>(
     if let Some(name) = a.simple_name {
         return container(&name, &payload);
     }
-    a.protection.open(&a.id, payload, prompt)
+    a.protection.open_limited(&a.id, payload, prompt, limit)
 }
 pub fn decode(
     scans: &[PathBuf],
@@ -792,7 +852,23 @@ pub fn restore_file<S: PageSource>(
     hints: &[(usize, S)],
     prompt: impl FnOnce() -> Result<Password>,
 ) -> Result<PathBuf> {
-    Recovered::new(assemble(scans, Some(dir), hints, prompt)?)?.save_to(dir)
+    restore_named(scans, dir, hints, None, prompt)
+}
+pub fn restore_named<S: PageSource>(
+    scans: &[S],
+    dir: &Path,
+    hints: &[(usize, S)],
+    rename: Option<&str>,
+    prompt: impl FnOnce() -> Result<Password>,
+) -> Result<PathBuf> {
+    let file = Recovered::new(assemble(
+        scans,
+        Some((dir, rename)),
+        protection::MAX_SIZE,
+        hints,
+        prompt,
+    )?)?;
+    file.save_as(dir, rename.unwrap_or(file.filename()))
 }
 
 /// A verified file, kept in memory until the user chooses a destination.
@@ -802,12 +878,18 @@ pub struct Recovered {
     offset: usize,
 }
 
+/// Background preview is limited to 128 MiB and never prompts for passwords.
+pub fn preview_file<S: PageSource>(scans: &[S]) -> Result<Recovered> {
+    Recovered::new(assemble(scans, None, 128 << 20, &[], || {
+        Err("password required".into())
+    })?)
+}
 pub fn recover<S: PageSource>(
     scans: &[S],
     hints: &[(usize, S)],
     prompt: impl FnOnce() -> Result<Password>,
 ) -> Result<Recovered> {
-    Recovered::new(assemble(scans, None, hints, prompt)?)
+    Recovered::new(assemble(scans, None, protection::MAX_SIZE, hints, prompt)?)
 }
 
 impl Recovered {
@@ -827,29 +909,33 @@ impl Recovered {
         self.payload.len() - self.offset
     }
     pub fn save_to(&self, dir: &Path) -> Result<PathBuf> {
-        let name = self.filename();
+        self.save_as(dir, self.filename())
+    }
+    pub fn save_as(&self, dir: &Path, name: &str) -> Result<PathBuf> {
+        let name = output_name(name)?;
         let data = &self.payload[self.offset..];
-        fs::create_dir_all(dir)?;
+        private_dir(dir)?;
         let path = dir.join(name);
         save(&path, data)?;
-        println!(
-            "Restored {} ({} bytes), BLAKE3 {}",
-            path.display(),
-            data.len(),
-            blake3::hash(data)
-        );
         Ok(path)
     }
     pub fn compare(&self, original: &Path) -> Result<()> {
         let data = &self.payload[self.offset..];
-        let mut reference = Vec::new();
-        fs::File::open(original)?
-            .take(data.len() as u64 + 1)
-            .read_to_end(&mut reference)?;
-        if reference != data {
+        let mut reference = regular(original)?;
+        if reference.metadata()?.len() != data.len() as u64 {
             return Err("original differs".into());
         }
-        println!("Byte-for-byte match, BLAKE3 {}", blake3::hash(data));
+        let mut buf = Zeroizing::new([0u8; 65536]);
+        for chunk in data.chunks(buf.len()) {
+            reference.read_exact(&mut buf[..chunk.len()])?;
+            if &buf[..chunk.len()] != chunk {
+                return Err("original differs".into());
+            }
+        }
+        if reference.read(&mut buf[..1])? != 0 {
+            return Err("original differs".into());
+        }
+        println!("Byte-for-byte match");
         Ok(())
     }
 }
@@ -1091,7 +1177,7 @@ mod tests {
         fs::create_dir(&root)?;
         let input = vec![42; 500_000];
         let plain = container("data.bin", &input)?;
-        let mut payload = zstd::stream::encode_all(plain.as_slice(), 19)?;
+        let mut payload = Zeroizing::new(zstd::stream::encode_all(plain.as_slice(), 19)?);
         let mut protection = Protection::new(true)?;
         // Keep this fixture inexpensive. Production uses the full 1 GiB.
         protection.fields[40..44].copy_from_slice(&64u32.to_be_bytes());
@@ -1130,6 +1216,30 @@ mod tests {
         decode(&scans, &dir, || Ok(Password::new("test phrase".into())))?;
         assert_eq!(fs::read(dir.join("data.bin"))?, input);
         fs::remove_dir_all(root)?;
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod export_tests {
+    use super::*;
+    #[test]
+    fn ambiguous_v1_names_are_readable_but_require_rename() -> Result<()> {
+        let root = tempfile::tempdir()?;
+        for name in [".hidden", "abc\u{202e}txt.exe", "a\u{200b}b", "trailing."] {
+            let file = Recovered::new(container(name, b"sample")?)?;
+            assert_eq!(file.filename(), name);
+            assert!(file.save_to(root.path()).is_err());
+            assert!(!root.path().join(name).exists());
+            assert!(file.save_as(root.path(), "../outside").is_err());
+            assert!(file.save_as(root.path(), "a/b").is_err());
+            let dir = tempfile::tempdir()?;
+            let path = file.save_as(dir.path(), "safe.bin")?;
+            file.compare(&path)?;
+            std::fs::write(&path, b"edited")?;
+            assert!(file.compare(&path).is_err());
+        }
+        assert_eq!(visible_name("x\u{202e}.txt"), "x[U+202E].txt");
         Ok(())
     }
 }
