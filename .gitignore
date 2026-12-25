@@ -1,0 +1,18 @@
+# Build and macOS packaging
+/target/
+/dist/
+.DS_Store
+
+# Local calibration, reports and scans
+/calibration/
+/report/
+/scans/*
+!/scans/.gitkeep
+
+# Recovered files and partial recovery maps
+/restored/
+*.partial
+*.partial.json
+
+# Local PDF exports (keep demo PDFs)
+/*.pdf
