@@ -14,7 +14,7 @@ flowchart LR
     E --> F[Verify bytes]
 ```
 
-[Install](#install-on-macos) · [Try the demo](#try-it-without-a-printer) · [Print a backup](#make-and-test-a-paper-backup) · [Use the CLI](#command-line)
+[Choose recovery sheets](#how-many-recovery-sheets-do-i-need) · [Install](#install-on-macos) · [Try the demo](#try-it-without-a-printer) · [Print a backup](#make-and-test-a-paper-backup) · [Use the CLI](#command-line)
 
 ## Choose a mode
 
@@ -27,7 +27,23 @@ flowchart LR
 | Default capacity per data sheet | 117,298 bytes of compressed archive data | 2,016 original file bytes |
 | Recovery | PaperBak reconstructs and checks the whole file | PaperBak or manual transcription using the printed instructions |
 
-Both modes use **error correction** to repair damaged cells on a sheet. **Recovery sheets** cover a different problem. If you add two, you can lose any two sheets as long as the rest are readable. Automatic mode adds one recovery sheet for two or more data sheets and none for a single data sheet. An archive can contain up to 255 sheets in total.
+## How many recovery sheets do I need?
+
+**Add one recovery sheet for each sheet you want to be able to lose.** With 10 data sheets and 2 recovery sheets, PaperBak can restore the file from **any 10 of the 12**. You can lose two data sheets, one of each kind, or both recovery sheets. If you lose three, the remaining nine are insufficient for a full recovery.
+
+Each recovery sheet combines information from all the data sheets. In both Compact and Simple, **error correction** repairs damaged cells within a sheet. If a sheet is still unreadable after correction, it counts as missing. **Recovery sheets** let PaperBak reconstruct missing data from the distinct, readable sheets that remain. Scanning the same sheet twice still counts as one sheet.
+
+If your file takes 10 data sheets, each recovery sheet adds 10% to the print job.
+
+| Sheets you can lose | Recovery sheets to add | Total sheets | Extra paper |
+|---|---:|---:|---:|
+| None | 0 | 10 | 0% |
+| Any 1 | 1 | 11 | 10% |
+| Any 2 | 2 | 12 | 20% |
+| Any 3 | 3 | 13 | 30% |
+| Any 5 | 5 | 15 | 50% |
+
+**Auto** adds no recovery sheets for a single data sheet and exactly one for any larger set. It uses a fixed count regardless of archive size. For the 10 + 2 example, select **2** manually or pass `--parity-pages 2` on the command line. The archive must fit within 255 sheets including recovery sheets.
 
 ## Install on macOS
 
