@@ -193,13 +193,13 @@ The [security workflow](.github/workflows/security.yml) checks the macOS build a
 
 The build script defaults to local ad hoc signing. For distribution, set `PAPERBAK_SIGN_IDENTITY` to a Developer ID Application identity. The script signs the helper and app. Distribution outside the Mac App Store also requires a separate notarization step before publication.
 
-Tests that require local Epson scans are skipped by default. The [project specification](paperbak-spec.md) lists the required files. The [v1 format reference](FORMAT.md) includes the layout and test vectors. Both documents are in Russian. Simple sheets use [Liberation Mono](crates/core/fonts/LICENSE_LIBERATION) for Cyrillic text.
+Tests that require local Epson scans are skipped by default. The project specification ([English](paperbak-spec.en.md) · [Русский](paperbak-spec.md)) lists the required files. The v1 format reference ([English](FORMAT.en.md) · [Русский](FORMAT.md)) includes the layout and test vectors. Simple sheets use [Liberation Mono](crates/core/fonts/LICENSE_LIBERATION) for Cyrillic text.
 
 ## Licensing
 
 PaperBak is free and open source. The source code is available under the [MIT License](LICENSE).
 
-The [archive format specification](FORMAT.md), including its test vectors, is dedicated to the public domain under [CC0 1.0 Universal](LICENSE-CC0). You can use it to build and test an independent decoder without relying on the PaperBak app.
+The [archive format specification](FORMAT.en.md), including its test vectors, is dedicated to the public domain under [CC0 1.0 Universal](LICENSE-CC0). You can use it to build and test an independent decoder without relying on the PaperBak app.
 
 Third-party components retain their own licenses. The bundled Liberation Mono font is distributed under the [SIL Open Font License 1.1](crates/core/fonts/LICENSE_LIBERATION).
 

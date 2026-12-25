@@ -1,31 +1,28 @@
-# PaperBak: I printed two pages of a three-page backup and recovered the whole file
+# PaperBak and the hundred-year backup
 
-The printer only saw pages 1 and 3. I put them through the scanner on my Epson L3210, saved two grayscale PNGs, and asked a program I’d been building to recover a third PNG, called `julia.png`.
+Imagine someone opening a folder of family papers in 2126. There’s a photograph, a handwritten list of names, and a sheet of A4 covered in tiny black squares. The caption says the sheet contains the original image file.
 
-Here’s what the program reported when I ran it again on those scans:
+What would it take for that person to get the file back?
 
-```text
-page 1/3, corrected 28 bytes, page hash OK
-page 3/3, corrected 31 bytes, page hash OK
-Recovered data page 2 from parity
-File restored
-```
+That question is why I built [PaperBak](https://github.com/ekomissarov/paperbak). I’m interested in the few small files that would be very hard to replace. A calibration file for an instrument that will outlive its manufacturer. A recovery key for an encrypted archive. A record whose exact contents matter, down to the last byte.
 
-I compared the recovered file with the original. All 111,175 bytes matched.
+A recovery key is the case I keep coming back to. A family might carefully copy terabytes of photos from one drive to the next for decades and still lose access to everything because a few dozen bytes went missing.
 
-That program is [PaperBak](https://github.com/ekomissarov/paperbak), an open-source Mac app and command-line tool written in Rust. It turns a file into a printable A4 PDF. Each sheet holds a grid of black and white cells encoding the file’s bytes. If you printed the image itself, you’d get a picture to look at. Print the PaperBak archive and you can get back the original PNG, right down to its metadata.
+I wanted an extra copy of those bytes that could sit in a folder, disconnected from any account, without anyone remembering to plug it in. PaperBak is the result. It’s an open-source Mac app and command-line tool written in Rust. It turns a file into a printable grid of black and white cells and reconstructs the file from scans.
 
-## What would I actually put on paper?
+## Can a sheet of office paper last a hundred years?
 
-Imagine opening a binder next to a piece of equipment that’s been running for ten years. The maintenance manual is there. The laptop used to configure the equipment is long gone. Somewhere on that laptop was a small configuration file.
+Some paper can last much longer. The [Library of Congress describes permanent paper](https://loc.gov/preservation/resources/rt/perm/pp_x4.html) as paper designed to remain usable for several centuries under normal conditions. You can buy paper suitable for everyday office printing that meets a permanence standard. I’d look for that designation on the ream. The fact that a sheet is white, dry and fresh out of a printer tells me very little about how it will age.
 
-That’s the kind of file I’d like to keep in the binder. A technician could scan the sheet, recover the file, and load it into the replacement device without retyping a single setting.
+Then there’s the ink. A sheet can stay strong enough to handle long after the marks on it have faded. The Library’s [guidance on printing and preservation](https://www.loc.gov/preservation/about/faqs/paper.html) recommends pairing pigment-based inkjet inks with a suitable paper specified by the manufacturer for better image stability.
 
-Paper is a poor place to keep a photo library. For a small file that belongs with a physical object, though, it has one useful property. You can put the backup exactly where someone will go looking for it.
+For PaperBak, even a legible page could be a failed backup. I might still be able to read the heading while a scanner struggles to tell two neighboring cells apart. That makes the smallest marks on the page the ones I care about most.
 
-## How much fits on a sheet?
+**A century is the design question.** My experiments so far cover freshly printed sheets. I can measure how much damage the decoder can handle today. I can’t turn that measurement into a lifespan for a particular print.
 
-At 600 dpi, making each cell just one printer dot wider can change how many pages come out of the printer. Here’s what I measured on full-page calibration scans from the Epson, alongside the capacity of each setting in **Compact** mode with **Medium** error correction.
+## How much room should I leave for errors?
+
+At 600 dpi, making each cell just one printer dot wider can change how many pages come out of the printer. Here’s what I measured on full-page calibration scans from my Epson L3210, alongside the capacity of each setting in **Compact** mode with **Medium** error correction.
 
 | Cell width | Archive capacity per A4 data sheet | Most incorrect bytes in any 255-byte block |
 |---|---:|---:|
@@ -39,7 +36,18 @@ Six dots gave the cleanest scan, but the sample image crossed a threshold. At fi
 
 These numbers came from one printer and scanner, and the first calibration run came out at about 92% scale. PaperBak includes a calibration tool so you can measure your own setup. I’d start at 100% scale. The app shows the estimated page count as you change settings, before you spend any ink.
 
-## Why pages 1 and 3 were enough
+## The page I never printed
+
+I tried the three-sheet version with an image called `julia.png`. I printed only pages 1 and 3, scanned them on the Epson at 600 dpi in grayscale, and ran the decoder on the two scans.
+
+```text
+page 1/3, corrected 28 bytes, page hash OK
+page 3/3, corrected 31 bytes, page hash OK
+Recovered data page 2 from parity
+File restored
+```
+
+I compared the recovered file with the original. All 111,175 bytes matched.
 
 The first two lines of the recovery log describe damage **within** each sheet. Reed–Solomon error correction repaired 28 bytes on one page and 31 on the other. Both totals are higher than 16, which sounds odd until you remember that each page contains many independently protected blocks. The errors were spread across them.
 
@@ -51,7 +59,11 @@ There’s a practical consequence for storage. If you keep all three sheets in t
 
 ## What if the software disappears?
 
-Compact mode compresses the file with zstd and encrypts it by default. That’s useful for a configuration file containing credentials. It also means you need a compatible decoder and the passphrase. Keep the passphrase separately. There’s no reset button.
+I can put a sheet in a folder today. I have no idea whether anyone opening that folder in 2126 will have a machine that runs today’s macOS. Even the link to this project may be dead.
+
+That’s why the [PaperBak source code](https://github.com/ekomissarov/paperbak) is available under the MIT License and the v1 format specification and test vectors are available under CC0. You can read the specification in [English](https://github.com/ekomissarov/paperbak/blob/main/FORMAT.en.md) or [Russian](https://github.com/ekomissarov/paperbak/blob/main/FORMAT.md). For a long-lived archive, I’d keep a printed copy of it with the sheets. The test vectors give someone writing a new decoder a way to check their work.
+
+**Compact** mode compresses the file with zstd and encrypts it by default. Anyone recovering an encrypted file needs the passphrase as well as a compatible decoder. If I used Compact to store a recovery key, I’d need a separate plan for passing on that passphrase. Keeping its only copy inside the archive it unlocks would be an easy way to lose everything.
 
 For a short note, I wanted a way to read the sheet with a pencil. That became **Simple** mode. It holds 2,016 file bytes per sheet at the default settings and prints the reading instructions alongside the data.
 
@@ -76,6 +88,18 @@ You can repeat the missing-page experiment without a printer. Follow the [macOS 
 
 That checks the recovery math. To test the paper, print just pages 1 and 3 on A4 at actual size. Scan each full sheet at 600 dpi in grayscale, keeping all four corner marks visible. Start a fresh recovery using only the two scans and run the comparison again.
 
-The [PaperBak source code](https://github.com/ekomissarov/paperbak) is available under the MIT License. I’ve also released the [v1 format specification and test vectors](https://github.com/ekomissarov/paperbak/blob/main/FORMAT.md) under CC0. The specification is currently in Russian. I want someone who finds a sheet years from now to have enough information to write a new decoder, even if they’ve never used a Mac.
+## What I’d put in the folder
 
-If you try PaperBak on another printer, I’d love to hear which cell size worked for you. Along with the printer model, please include the worst error count from the calibration report (`max_errors`).
+I’d start with a cover sheet in plain language. Here’s what I’d write for the experiment above.
+
+> **Original image file · PaperBak v1 · Compact · Unencrypted**<br>
+> Created in 2026. The file is called `julia.png` and contains 111,175 bytes.<br>
+> There are three sheets. Any two readable sheets will do.<br>
+> Scan the entire page in grayscale at 600 dpi. Keep all four corner marks.<br>
+> The format description follows the data sheets.
+
+For a real archive, I’d add why the file matters and what to do with it once it’s recovered. A key needs a reference to the archive it opens. A calibration file needs the instrument model and instructions for loading it. For sensitive material, I’d limit who can access the folder and keep any passphrase separately.
+
+I’d verify the physical copy against the original before filing it, then follow the [Library of Congress storage guidance](https://ask.loc.gov/preservation/faq/445765). I’d use an acid-free, lignin-free folder in a cool, dark place with stable humidity, away from pipes, attics and damp basements. I’d keep another copy elsewhere and periodically repeat the scan while I still had a good original to print from.
+
+There’s one last test I’d like to run. I’d hand the folder to someone who has never used PaperBak, leave the room, and see if they can recover the file. Every question they have to ask me is something I forgot to put in the folder.
