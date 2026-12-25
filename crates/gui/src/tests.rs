@@ -246,9 +246,10 @@ fn passwords_do_not_survive_undo_or_session_changes() {
     };
     let mut value = String::new();
     frame(0., 1, &mut value, vec![]);
-    frame(1., 1, &mut value, vec![E::Text("synthetic-test".into())]);
+    frame(1., 1, &mut value, vec![E::Text("synthetic-".into())]);
+    frame(2., 1, &mut value, vec![E::Paste("тест 42".into())]);
     frame(3., 1, &mut value, vec![]);
-    assert_eq!(value, "synthetic-test");
+    assert_eq!(value, "synthetic-тест 42");
     value = String::new();
     for session in 1..=2 {
         let t = session as f64 * 5.;
