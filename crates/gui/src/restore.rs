@@ -183,10 +183,17 @@ impl App {
             ui,
             rect(x, y, w, 116.),
             tr!("Добавить PDF или сканы", "Add PDF or scans"),
-            tr!(
-                "Перетащите сюда файлы PDF, PNG или TIFF",
-                "Drop PDF, PNG or TIFF files here"
-            ),
+            if uses_wayland() {
+                tr!(
+                    "Выберите файлы PDF, PNG или TIFF",
+                    "Select PDF, PNG or TIFF files"
+                )
+            } else {
+                tr!(
+                    "Перетащите сюда файлы PDF, PNG или TIFF",
+                    "Drop PDF, PNG or TIFF files here"
+                )
+            },
             self.hover,
         ) && let Some(paths) = FileDialog::new()
             .add_filter(

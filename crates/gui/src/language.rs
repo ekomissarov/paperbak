@@ -11,6 +11,15 @@ fn file() -> Option<PathBuf> {
     if cfg!(test) {
         return None;
     }
+    #[cfg(target_os = "linux")]
+    {
+        let base = std::env::var_os("XDG_CONFIG_HOME")
+            .map(PathBuf::from)
+            .filter(|p| p.is_absolute())
+            .or_else(|| Some(PathBuf::from(std::env::var_os("HOME")?).join(".config")))?;
+        Some(base.join("paperbak/language"))
+    }
+    #[cfg(target_os = "macos")]
     Some(
         PathBuf::from(std::env::var_os("HOME")?)
             .join("Library/Application Support/PaperBak/language"),

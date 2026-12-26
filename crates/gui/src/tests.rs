@@ -120,22 +120,50 @@ fn mixed_pdf_and_scan() {
 }
 
 #[test]
-#[ignore = "requires local Epson scans"]
+#[ignore = "requires local Epson scans p1.png and p3.png"]
 fn scan_file_preview() {
-    let scans = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../scans");
-    for (files, name, size) in [
-        (vec!["simple.png"], "пример.txt", "64"),
-        (vec!["p1.png", "p3.png"], "julia.png", "111175"),
-    ] {
-        let ctx = Context::default();
-        let mut app = App::default();
-        app.add_scans(&ctx, files.into_iter().map(|f| scans.join(f)).collect());
-        wait_for_job(&mut app, &ctx);
-        restore_screen(&mut app, &ctx, vec![]);
-        wait_for_job(&mut app, &ctx);
-        let screen = restore_screen(&mut app, &ctx, vec![]);
-        assert!(screen.contains(name) && screen.contains(size), "{screen}");
+    check_scan_preview(&["p1.png", "p3.png"], "julia.png", "111175");
+}
+
+#[test]
+#[ignore = "requires local Epson scan simple.png"]
+fn simple_scan_file_preview() {
+    check_scan_preview(&["simple.png"], "пример.txt", "64");
+}
+
+fn check_scan_preview(files: &[&str], name: &str, size: &str) {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let ctx = Context::default();
+    let mut app = App::default();
+    app.add_scans(
+        &ctx,
+        files.iter().map(|f| root.join("scans").join(f)).collect(),
+    );
+    wait_for_job(&mut app, &ctx);
+    restore_screen(&mut app, &ctx, vec![]);
+    wait_for_job(&mut app, &ctx);
+    let screen = restore_screen(&mut app, &ctx, vec![]);
+    assert!(screen.contains(name) && screen.contains(size), "{screen}");
+    let sources: Vec<_> = app.scans.iter().map(|s| s.source.clone()).collect();
+    core::verify_with_pages(&sources, &root.join("demo").join(name), &[], || panic!()).unwrap();
+}
+
+#[test]
+fn pdf_worker_rejects_invalid_indices_and_recovers_from_parity() {
+    let demo = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../demo");
+    let mut worker = preview::Worker::open(&demo.join("parity-test.pdf")).unwrap();
+    assert_eq!(worker.count, 3);
+    for n in [0, 4, 257] {
+        assert!(worker.page(n).is_err());
     }
+    let dir = tempfile::tempdir().unwrap();
+    let mut scans = Vec::new();
+    for n in [3, 1] {
+        let path = dir.path().join(format!("page{n}.png"));
+        worker.page(n).unwrap().save(&path).unwrap();
+        scans.push(path);
+    }
+    core::verify(&scans, &demo.join("julia.png"), || panic!()).unwrap();
 }
 
 fn restore_screen(app: &mut App, ctx: &Context, events: Vec<eframe::egui::Event>) -> String {

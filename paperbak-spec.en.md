@@ -1,10 +1,10 @@
-# PaperBak — project specification v0.5
+# PaperBak — project specification v0.6
 
 English · [Русский](paperbak-spec.md)
 
-PaperBak stores one file in a PDF of A4 sheets. It can recover the file from scans of printed sheets. The macOS app also accepts the original PaperBak PDF.
+PaperBak stores one file in a PDF of A4 sheets. It can recover the file from scans of printed sheets. The desktop app for macOS and Ubuntu also accepts the original PaperBak PDF.
 
-This document describes implementation 0.1.0 after stage 9. The archive format remains **v1**. See the [format specification](FORMAT.en.md) for exact encoding rules, coordinates and test vectors, and the [README](README.md) for build instructions and examples. Sections 13–14 cover outstanding tests and future decisions.
+This document describes implementation 0.1.0 at stage 10. The archive format remains **v1**. See the [format specification](FORMAT.en.md) for exact encoding rules, coordinates and test vectors, and the [README](README.md) for build instructions and examples. Sections 13–14 cover outstanding tests and future decisions.
 
 ## 1. Goals and scope
 
@@ -173,7 +173,7 @@ Each sheet includes brief instructions in Russian and English.
 
 ## 8. Decoder
 
-1. Convert the source to grayscale. For PDFs the GUI uses CoreGraphics to process each page separately in memory at 4960 × 7016 pixels. It writes no intermediate PNGs to disk.
+1. Convert the source to grayscale. For PDFs the GUI uses CoreGraphics on macOS and Poppler/Cairo on Ubuntu to process each page separately in memory at 4960 × 7016 pixels. It writes no intermediate PNGs to disk.
 2. Normalize contrast, determine orientation from the corner markers and align the sheet. Read both header copies as described in section 3.
 3. In protected, refine synchronization marker locations, interpolate offsets and determine a threshold from the distribution of sample brightness. Remove the mask, reverse the permutation and correct RS errors. In simple, track ticks on both sides, read bytes by row, check the XOR and correct logical RS codewords.
 4. Verify sheet hashes. Accept sheets from a single archive in any order and count duplicates once. Abort assembly if archive parameters conflict. Where possible, include headerless sheets before recovering missing blocks from parity.
@@ -192,9 +192,9 @@ Protected supports only complete recovery. In simple, if a header is known but t
 - Among duplicates with a valid `page_hash`, select the copy with the fewest corrected bytes.
 - The zstd decoder reads one frame with a window of at most 128 MiB, verifies the declared size and rejects files larger than 1 GiB.
 - Output filenames must be path-free UTF-8 strings of 1 to 255 bytes. Reject `.`, `..`, path separators, colons and control characters. Simple applies the additional truncation rule in section 4.
-- PDF export, recovery and calibration write and sync a temporary file before publishing it without replacing an existing path. On macOS, permissions are restricted to 0600 for new files and 0700 for new directories. Write the map first for partial results. If interrupted with only the map present, retry in a new directory.
+- PDF export, recovery and calibration write and sync a temporary file before publishing it without replacing an existing path. On macOS and Ubuntu, permissions are restricted to 0600 for new files and 0700 for new directories. Write the map first for partial results. If interrupted with only the map present, retry in a new directory.
 - Hidden names, invisible bidirectional text controls and ambiguous filename endings require a safe replacement name before saving. Use `decode --name FILE_NAME` in the CLI or the rename dialog in the GUI. Legacy headers remain readable under the original rules.
-- A separate `paperbak-render` process handles input PDFs. Each document has a 120-second CPU budget. I/O times out after 20 seconds without progress. The helper periodically checks resident memory and exits above 1 GiB. A separate process does not provide full OS isolation.
+- A separate `paperbak-render` process handles input PDFs. Each document has a 120-second CPU budget. I/O times out after 20 seconds without progress. On macOS the helper checks resident memory periodically and exits above 1 GiB. On Linux the helper limits its address space to 1 GiB, disables core dumps and sets no_new_privs. Linux previews of generated PDFs use the same helper. A separate process does not provide full OS isolation.
 - Automatic decompression stops at 128 MiB. Explicitly choosing **Unlock / Open** allows decompression up to 1 GiB. For encrypted archives, the GUI displays Argon2id memory requirements before password entry.
 
 ## 9. CLI
@@ -215,13 +215,13 @@ paperbak analyze <SCAN> [-o <DIR>]
 - `info` reads a single sheet header. It reports the payload length in protected and also the filename and original size in simple. `verify` compares the recovered bytes with the original without saving a file.
 - `generate` creates a calibration set in `calibration` by default. `analyze` processes a single calibration scan and saves results in `report` by default. The long form of `-o` is `--output`.
 
-## 10. macOS app
+## 10. Desktop app for macOS and Ubuntu
 
-The **Русский / English** selector appears below **Help**. The app stores the choice in `~/Library/Application Support/PaperBak/language`. All processing is local. Reading, compression, PDF creation, page processing, recovery and Argon2id run in background tasks.
+The **Русский / English** selector appears below **Help**. The app stores the choice in `~/Library/Application Support/PaperBak/language` on macOS. On Linux it uses `$XDG_CONFIG_HOME/paperbak/language` or `~/.config/paperbak/language` by default. All processing is local. Reading, compression, PDF creation, page processing, recovery and Argon2id run in background tasks.
 
 ### 10.1. Save
 
-Select a file in the dialog, drag it into the window or launch the app with `--input <FILE>`. **Compact** corresponds to protected and **Simple** to simple. Before file selection, the app shows sheet capacity in KB above the preview. After loading, it shows the original size, archived size, total sheet count and breakdown into data and recovery sheets. If simple shortens the name, the app shows the printed name.
+Select a file in the dialog, drag it into the window on macOS or X11, or launch the app with `--input <FILE>`. **Compact** corresponds to protected and **Simple** to simple. Before file selection, the app shows sheet capacity in KB above the preview. After loading, it shows the original size, archived size, total sheet count and breakdown into data and recovery sheets. If simple shortens the name, the app shows the printed name.
 
 Changing cell size, correction level, recovery sheet count or encryption updates the estimate. Select recovery sheets automatically or manually. PDF preparation is disabled above 255 sheets. For example, with medium correction, encryption and automatic recovery, `demo/julia.png` takes one sheet at 5 dots and two data sheets plus one recovery sheet at 6 dots.
 
@@ -229,7 +229,7 @@ The preview shows a sample layout before PDF preparation. With encryption enable
 
 ### 10.2. Restore
 
-1. Add one or more files using the PDF and scan picker or drag and drop. Combine PDF, PNG and TIFF sources from the same archive. Each PDF page gets its own row showing its position in the document.
+1. Add one or more files using the PDF and scan picker or drag and drop on macOS or X11. Combine PDF, PNG and TIFF sources from the same archive. Each PDF page gets its own row showing its position in the document.
 2. The list shows each sheet’s archive number, role and corrected byte count or error. The summary shows the mode, distinct usable sheet count, required count and recovery allowance. Remove individual rows or clear the list. In simple, a sheet number field is available for scans with missing headers.
 3. The filename and original size appear below the list **before folder selection**. Hover to see a long name in full. For files of at least 1000 bytes, the exact byte count appears alongside KB or MB.
 4. **Compare with original…** checks byte-for-byte equality. **Restore to folder…** prompts for a destination. The recovered file stays off disk until this action.
@@ -263,7 +263,9 @@ paperbak/
 
 The [build-macos.sh](scripts/build-macos.sh) script builds a locally signed `dist/PaperBak.app` for macOS 13 or later. Optionally set `PAPERBAK_SIGN_IDENTITY` to a Developer ID identity. Notarization for distribution is a separate step. Build the CLI separately with `cargo build --release -p paperbak`.
 
-The core generates PDFs and uses `image` for scans and `reed-solomon` for within-sheet correction. [parity.rs](crates/core/src/parity.rs) implements cross-sheet recovery. The GUI uses `rfd` for file dialogs and CoreGraphics to display and read PDFs. [Cargo.lock](Cargo.lock) pins dependency versions.
+On Ubuntu, [build-ubuntu.sh](scripts/build-ubuntu.sh) builds a native AMD64 or ARM64 Debian package. It installs the CLI as `paperbak`, the GUI as `paperbak-gui`, a desktop launcher and the PDF worker under `/usr/lib/paperbak/`. The offline format reference is in `/usr/share/doc/paperbak/`. The GUI supports X11 and Wayland, XDG portal file dialogs and the system clipboard. Drag and drop is available on X11 and macOS. Use the file picker on native Wayland. See [Ubuntu installation](README.md#install-on-ubuntu).
+
+The core generates PDFs and uses `image` for scans and `reed-solomon` for within-sheet correction. [parity.rs](crates/core/src/parity.rs) implements cross-sheet recovery. The GUI uses `rfd` for file dialogs and platform-specific PDF rendering. [Cargo.lock](Cargo.lock) pins dependency versions.
 
 ## 13. Development stages
 
@@ -278,6 +280,7 @@ The core generates PDFs and uses `image` for scans and `reed-solomon` for within
 | 7 | Simple mode and manual recovery |
 | 8 | CLI, calibration and GUI |
 | 9 | Safe writes, password protection, separate PDF import process, compatibility tests and CI |
+| 10 | Ubuntu desktop and CLI, PDF worker, Debian packages and cross-platform v1 tests |
 
 **Paper acceptance test.** Print, scan and recover a 500 KB file byte for byte. This full run remains unconfirmed. The test plan also covers random incompressible data, an empty file, all-`0x00` and all-`0xFF` inputs, paper damage, duplicate scans, a wrong password and loss of any one sheet when `R ≥ 1`.
 
@@ -295,6 +298,7 @@ The set contains `calibration.pdf` and four reference PNGs. Analysis produces `r
 - Epson L3210 tests used grayscale PNGs at 600 dpi. On full calibration sheets, the worst codeword had 26 incorrect bytes at 4 dots, 7 at 5 dots and 2 at 6 dots. This series led to the choice of 5 dots and medium correction. The first calibration series had an effective scale of about 92%. Use 100% for new printouts. Archives no longer use the 3-dot profile. The analyzer still supports older calibration sheets.
 - Scans yielded `julia.png` (111,175 bytes), including recovery from sheets 1 and 3 with sheet 2 missing, and `пример.txt` (64 bytes) in simple. See [demo](demo/) for originals and PDFs.
 - Automated tests cover the format, recovery from PDFs and mixed PDF and scan inputs, sheet estimates, filename and size display, and correct and incorrect passwords. Run `cargo test --release --workspace` for the regular suite. Run `cargo test --release --workspace -- --include-ignored` to include Epson tests when `democode2.png`, `democode3.png`, `democode4.png`, `p1.png`, `p3.png` and `simple.png` are available locally in `scans/`.
+- Ubuntu 24.04 packages were installed and launched with X11 and Wayland in ARM64 and emulated AMD64 containers. Both read all three pages of the macOS demo PDF and recovered the original files from the Epson scans. macOS recovered `julia.png` from pages 1 and 3 of archives created by both Linux builds. The full encrypted preview test with a 1 GiB Argon2id allocation ran only on macOS due to limited Docker memory.
 
 ## 14. Open decisions
 

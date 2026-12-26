@@ -124,8 +124,21 @@ fn file_name(path: &Path) -> String {
         .to_string_lossy()
         .into_owned()
 }
+// winit 0.30 only delivers file drops on X11 and macOS.
+fn uses_wayland() -> bool {
+    cfg!(target_os = "linux")
+        && ["WAYLAND_DISPLAY", "WAYLAND_SOCKET"]
+            .iter()
+            .any(|key| std::env::var_os(key).is_some_and(|v| !v.is_empty()))
+}
 fn open(path: &Path) {
-    let _ = Command::new("/usr/bin/open").arg(path).spawn();
+    #[cfg(target_os = "macos")]
+    let opener = "/usr/bin/open";
+    #[cfg(target_os = "linux")]
+    let opener = "/usr/bin/xdg-open";
+    if let Ok(absolute) = std::path::absolute(path) {
+        let _ = Command::new(opener).arg(absolute).spawn();
+    }
 }
 fn readable(s: &str) -> String {
     for (k, v) in [
@@ -547,7 +560,7 @@ impl App {
                 ui,
                 r.left(),
                 r.top() + 25.,
-                tr!("Обработка на этом Mac", "Processed on this Mac"),
+                tr!("Локальная обработка", "Processed locally"),
                 13.,
                 SUB,
             );

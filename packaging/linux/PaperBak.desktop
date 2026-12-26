@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=PaperBak
+Comment=Back up files on paper and recover them from scans or PDFs
+Comment[ru]=Сохранение файлов на бумаге и восстановление из сканов или PDF
+Exec=paperbak-gui
+Icon=PaperBak
+Terminal=false
+Categories=Utility;Archiving;
+Keywords=backup;paper;scan;archive;
+StartupWMClass=PaperBak

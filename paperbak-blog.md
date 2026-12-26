@@ -8,7 +8,7 @@ That question is why I built [PaperBak](https://github.com/ekomissarov/paperbak)
 
 A recovery key is the case I keep coming back to. A family might carefully copy terabytes of photos from one drive to the next for decades and still lose access to everything because a few dozen bytes went missing.
 
-I wanted an extra copy of those bytes that could sit in a folder, disconnected from any account, without anyone remembering to plug it in. PaperBak is the result. It’s an open-source Mac app and command-line tool written in Rust. It turns a file into a printable grid of black and white cells and reconstructs the file from scans.
+I wanted an extra copy of those bytes that could sit in a folder, disconnected from any account, without anyone remembering to plug it in. PaperBak is the result. It’s an open-source desktop app and command-line tool written in Rust for macOS and Ubuntu. It turns a file into a printable grid of black and white cells and reconstructs the file from scans.
 
 ## Can a sheet of office paper last a hundred years?
 
@@ -59,7 +59,7 @@ There’s a practical consequence for storage. If you keep all three sheets in t
 
 ## What if the software disappears?
 
-I can put a sheet in a folder today. I have no idea whether anyone opening that folder in 2126 will have a machine that runs today’s macOS. Even the link to this project may be dead.
+I can put a sheet in a folder today. I have no idea whether anyone opening that folder in 2126 will have a machine that runs today’s macOS or Ubuntu. Even the link to this project may be dead.
 
 That’s why the [PaperBak source code](https://github.com/ekomissarov/paperbak) is available under the MIT License and the v1 format specification and test vectors are available under CC0. You can read the specification in [English](https://github.com/ekomissarov/paperbak/blob/main/FORMAT.en.md) or [Russian](https://github.com/ekomissarov/paperbak/blob/main/FORMAT.md). For a long-lived archive, I’d keep a printed copy of it with the sheets. The test vectors give someone writing a new decoder a way to check their work.
 
@@ -80,9 +80,9 @@ I also scanned that sheet and recovered the original 64-byte text file automatic
 
 ## Try losing a page yourself
 
-You can repeat the missing-page experiment without a printer. Follow the [macOS build instructions](https://github.com/ekomissarov/paperbak#install-on-macos), then open PaperBak.
+You can repeat the missing-page experiment without a printer. Follow the instructions for [macOS](https://github.com/ekomissarov/paperbak#install-on-macos) or [Ubuntu](https://github.com/ekomissarov/paperbak#install-on-ubuntu), then open PaperBak.
 
-1. Choose **Restore** and drop in [demo/parity-test.pdf](https://github.com/ekomissarov/paperbak/blob/main/demo/parity-test.pdf). This example is unencrypted.
+1. Choose **Restore**, click **Add PDF or scans**, and select [demo/parity-test.pdf](https://github.com/ekomissarov/paperbak/blob/main/demo/parity-test.pdf). This example is unencrypted.
 2. Click **×** next to page 2. This removes it from the recovery list and leaves the PDF untouched.
 3. Look for `julia.png` and **111,175 bytes** in the preview. Choose **Compare with original…** and select [demo/julia.png](https://github.com/ekomissarov/paperbak/blob/main/demo/julia.png).
 

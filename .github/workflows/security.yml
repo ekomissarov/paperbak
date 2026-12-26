@@ -25,6 +25,34 @@ jobs:
       - run: cargo +stable test --locked --release --workspace
       - run: RUSTUP_TOOLCHAIN=stable ./scripts/build-macos.sh
       - run: codesign --verify --strict --deep dist/PaperBak.app
+  ubuntu:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-22.04, ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install build and headless desktop dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libpoppler-glib-dev libwayland-dev libxkbcommon-dev libgl1-mesa-dri xvfb xauth xdotool weston desktop-file-utils dbus-x11
+          rustup toolchain install stable --profile minimal --component clippy
+      - run: cargo +stable clippy --locked --release --workspace --all-targets -- -D warnings
+      - run: cargo +stable test --locked --release --workspace -- --test-threads=1
+      - run: RUSTUP_TOOLCHAIN=stable ./scripts/build-ubuntu.sh
+      - name: Install and launch the package
+        run: |
+          sudo apt-get install -y ./dist/paperbak_*.deb
+          dbus-run-session -- ./scripts/test-ubuntu.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: paperbak-${{ matrix.runner }}
+          path: dist/paperbak_*.deb*
+          if-no-files-found: error
   rustsec:
     runs-on: ubuntu-latest
     timeout-minutes: 25

@@ -14,3 +14,7 @@ image = {version="0.25",default-features=false,features=["png"]}
 
 [build-dependencies]
 cc = "1"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+eframe = { version = "0.38.1", default-features = false, features = ["x11", "wayland"] }
+rfd = { version = "0.15.4", default-features = false, features = ["xdg-portal", "async-std"] }

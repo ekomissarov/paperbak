@@ -1,6 +1,8 @@
 # PaperBak
 
-PaperBak turns a file into a grid of black and white cells on A4 paper. Scan the sheets later and PaperBak restores the file byte for byte under its archived name. It runs locally on macOS and includes both a desktop app and a command-line tool.
+English · [Русский](README.ru.md)
+
+PaperBak turns a file into a grid of black and white cells on A4 paper. Scan the sheets later and PaperBak restores the file byte for byte under its archived name. The desktop app and command-line tool run locally on macOS and Ubuntu. Both platforms read and write the same v1 archives.
 
 Use it to keep an extra offline copy of a small file alongside physical records. For example, you could store a device configuration with its printed maintenance manual, or archive a short text file that someone could read back by hand. Keep an independent digital backup and test the printed copy before relying on it.
 
@@ -10,11 +12,11 @@ flowchart LR
     B --> C[Print on A4]
     C --> D[Scan at 600 dpi]
     D --> E[Restore file]
-    B -. Direct import in the Mac app .-> E
+    B -. Direct import in the desktop app .-> E
     E --> F[Verify bytes]
 ```
 
-[Choose recovery sheets](#how-many-recovery-sheets-do-i-need) · [Install](#install-on-macos) · [Try the demo](#try-it-without-a-printer) · [Print a backup](#make-and-test-a-paper-backup) · [Use the CLI](#command-line)
+[Choose recovery sheets](#how-many-recovery-sheets-do-i-need) · [macOS](#install-on-macos) · [Ubuntu](#install-on-ubuntu) · [Try the demo](#try-it-without-a-printer) · [Print a backup](#make-and-test-a-paper-backup) · [Use the CLI](#command-line)
 
 ## Choose a mode
 
@@ -58,11 +60,41 @@ open dist/PaperBak.app
 
 The script builds and locally signs `dist/PaperBak.app`. You can drag it into Applications. The first build may download dependencies. Encoding and recovery work offline. To switch from Russian to English, select **English** at the bottom of the sidebar, below Help. The app remembers your choice.
 
+## Install on Ubuntu
+
+The first Ubuntu packages were tested on Ubuntu 24.04 in containers on Apple Silicon (native ARM64 and emulated AMD64). The Ubuntu desktop package includes the GUI, the CLI, the Poppler PDF helper and an offline copy of the v1 format reference. Use a package built for your Ubuntu release. Check your CPU architecture with `dpkg --print-architecture` (`amd64` for Intel or AMD PCs, `arm64` for 64-bit ARM).
+
+After a successful [GitHub Actions build](https://github.com/ekomissarov/paperbak/actions/workflows/security.yml), download the artifact for your Ubuntu release and architecture and extract the ZIP. If no matching artifact is available, [build the package locally](#build-the-ubuntu-package). The local build writes both files to `dist/`.
+
+With the matching `.deb` and `.sha256` files in the current directory, use these commands. Continue only if the checksum passes.
+
+```sh
+pkg="paperbak_0.1.0_$(dpkg --print-architecture).deb"
+sha256sum -c "$pkg.sha256" && sudo apt install "./$pkg" && paperbak-gui
+```
+
+You can also start **PaperBak** from the applications menu. The terminal command `paperbak` runs the CLI. Both X11 and Wayland use the desktop file chooser portal. On native Wayland, use **Choose a file** or **Add PDF or scans**. Drag and drop is available on X11 and macOS. The language setting lives in `$XDG_CONFIG_HOME/paperbak/language`, defaulting to `~/.config/paperbak/language`. Use **Ctrl+V** to paste a password. The offline format reference is in `/usr/share/doc/paperbak/`.
+
+### Build the Ubuntu package
+
+Install a current stable [Rust toolchain](https://www.rust-lang.org/tools/install) with Cargo. On Ubuntu Desktop, run the following in a terminal. Build as your normal user.
+
+```sh
+sudo apt update
+sudo apt install git build-essential pkg-config python3 libpoppler-glib-dev libwayland-dev libxkbcommon-dev
+git clone https://github.com/ekomissarov/paperbak.git
+cd paperbak
+./scripts/build-ubuntu.sh
+sudo apt install "./dist/paperbak_0.1.0_$(dpkg --print-architecture).deb"
+```
+
+For development use `cargo run --locked --release -p paperbak-gui`. The GUI needs a working OpenGL/EGL driver and an XDG desktop portal with a file chooser backend. Allow memory for the desktop, PDF rendering and scans in addition to the default 1 GiB Argon2id allocation for encrypted archives. The package installs its helper under `/usr/lib/paperbak/`. Keep it with the GUI for PDF import and preview. Archives use the same v1 format on both platforms.
+
 ## Try it without a printer
 
 The repository includes an unencrypted [three-sheet demo](demo/parity-test.pdf) containing [julia.png](demo/julia.png). Two sheets hold data and the third provides recovery.
 
-1. Open **Restore** and drag `demo/parity-test.pdf` into the window. Each PDF page appears as a separate row.
+1. Open **Restore**, click **Add PDF or scans** and select `demo/parity-test.pdf`. Each PDF page appears as a separate row.
 2. Remove the row for **page 2** using **×**. This leaves data sheet 1 and recovery sheet 3. The PDF on disk stays intact.
 3. Check that the app identifies **julia.png** and reports a size of **111,175 bytes**. Choose **Compare with original…** and select `demo/julia.png` to check every byte without saving a copy.
 4. To keep the result, choose **Restore to folder…** and select an empty folder.
@@ -71,21 +103,21 @@ You can also try the [single-sheet archive](demo/paperbak-test.pdf) or the [Simp
 
 ## Make and test a paper backup
 
-1. **Choose a file.** In **Save**, drop one file into the window. For a first test, use `demo/julia.png`. The app shows capacity per sheet, the data and recovery sheet counts, and the total before you export. For several files, first bundle them into one archive.
+1. **Choose a file.** In **Save**, click **Choose a file**. For a first test, use `demo/julia.png`. The app shows capacity per sheet, the data and recovery sheet counts, and the total before you export. For several files, first bundle them into one archive.
 2. **Choose the settings.** Start with Compact, 5 dots and Medium correction. With the sample image, this takes one sheet. At 6 dots it takes two data sheets plus one automatic recovery sheet. Larger cells are easier to scan but hold fewer bytes.
 3. **Prepare the PDF.** Click **Prepare PDF**, record and confirm the passphrase, review the pages, then click **Save PDF…**. Store the passphrase separately from the sheets. **A lost passphrase cannot be recovered.**
 4. **Print and scan.** Print single-sided on A4 at 100% scale and 600 dpi. Turn off fit-to-page, ink saving and image enhancement. Scan each full page, including all four corner marks, in 8-bit grayscale at 600 or 1200 dpi. Save one PNG or TIFF per sheet. Disable automatic cropping and corrections.
 5. **Verify the paper copy.** In **Restore**, add only the scans for this test, in any order. For an encrypted archive, enter the passphrase and click **Unlock / Open**. Check the file name and original size, then use **Compare with original…**. A successful comparison confirms that the scans reproduce the original bytes.
 
-For later recovery, the Mac app can combine scans and PDF pages from the same archive. It counts duplicate sheets once. A PaperBak PDF can contain up to 255 pages and be up to 128 MiB. The app supports PaperBak's own encryption but cannot open a PDF locked with a separate document password. Choose **Cancel** during import to stop after the current task. Already checked sheets remain available.
+For later recovery, the desktop app can combine scans and PDF pages from the same archive. It counts duplicate sheets once. A PaperBak PDF can contain up to 255 pages and be up to 128 MiB. The app supports PaperBak's own encryption but cannot open a PDF locked with a separate document password. Choose **Cancel** during import to stop after the current task. Already checked sheets remain available.
 
 ### Recovery safeguards
 
-- The Mac app keeps decoded page blocks in memory. Saving a verified file uses the same bytes you previewed. To replace a scan, add its path again. Headerless pages are checked against their original aligned image before reuse.
+- The desktop app keeps decoded page blocks in memory. Saving a verified file uses the same bytes you previewed. To replace a scan, add its path again. Headerless pages are checked against their original aligned image before reuse.
 - Password fields discard undo and redo history. The app clears password dialogs and unlocked encrypted results after five minutes of inactivity. Leaving Restore also clears the unlocked result. Keep your passphrase separately.
 - Automatic decompression stops at 128 MiB. To continue with a larger archive, click **Unlock / Open**. The full output limit is 1 GiB. Check the Argon2 memory requirement before opening an encrypted archive.
-- Imported PDFs are rendered by a separate local process with a 120-second CPU budget per document, a 20-second socket inactivity timeout and a 1 GiB resident memory watchdog. This limits failures but does not provide an OS sandbox. Keep macOS up to date. A successful byte check does not establish who created an archive.
-- On macOS new output files are owner-only (0600), and newly created output directories are private (0700). Existing directories keep their permissions. Output files are published only after a successful write and sync, without replacing existing files.
+- Imported PDFs are rendered by a separate local process with a 120-second CPU budget per document, a 20-second socket inactivity timeout and a 1 GiB memory limit (resident memory watchdog on macOS, address space limit on Linux). This limits failures but does not provide an OS sandbox. Keep your OS and PDF libraries up to date. A successful byte check does not establish who created an archive.
+- On macOS and Ubuntu new output files are owner-only (0600), and newly created output directories are private (0700). Existing directories keep their permissions. Output files are published only after a successful write and sync, without replacing existing files.
 - The app prompts for a new name if a stored name is hidden or ambiguous. The CLI accepts a single visible file name, for example `./target/release/paperbak decode scans/p1.png scans/p3.png -o restored/copy --name recovered.png`. File contents and archive format stay unchanged.
 
 ### Capacity and limits
@@ -110,7 +142,7 @@ Simple uses Medium correction and stores bytes in their original order. File nam
 
 ## Command line
 
-Build the CLI separately from the repository root. The commands below use the local release binary.
+The Ubuntu package includes `paperbak`. If you installed it, skip the Cargo command and replace `./target/release/paperbak` with `paperbak` in all examples. For a source build, run these commands from the repository root.
 
 ```sh
 cargo build --locked --release -p paperbak
@@ -128,7 +160,7 @@ The default command displays five random words from the bundled [EFF word list](
 | `--module 5 --ecc medium` | Use the default Compact settings. Other sizes are 4 and 6 dots. Other correction levels are `low` and `high`. |
 | `--parity-pages 2` | Add two recovery sheets. Use 0 to disable recovery sheets. |
 
-The CLI reads **PNG or TIFF scans**. Use the Mac app for direct PDF import. To reproduce the missing-page demo on paper, print pages 1 and 3 of [parity-test.pdf](demo/parity-test.pdf) and save the scans as `scans/p1.png` and `scans/p3.png`.
+The CLI reads **PNG or TIFF scans**. Use the desktop app for direct PDF import. To reproduce the missing-page demo on paper, print pages 1 and 3 of [parity-test.pdf](demo/parity-test.pdf) and save the scans as `scans/p1.png` and `scans/p3.png`.
 
 ```sh
 ./target/release/paperbak info scans/p1.png
@@ -189,11 +221,13 @@ cargo test --locked --release --workspace
 cargo clippy --locked --release --workspace --all-targets -- -D warnings
 ```
 
-The [security workflow](.github/workflows/security.yml) checks the macOS build and RustSec advisories on pushes, pull requests and a weekly schedule. Run `cargo audit --deny warnings` locally with cargo-audit installed.
+The [security workflow](.github/workflows/security.yml) checks macOS and Ubuntu builds and RustSec advisories on pushes, pull requests and a weekly schedule. Run `cargo audit --deny warnings` locally with cargo-audit installed.
 
-The build script defaults to local ad hoc signing. For distribution, set `PAPERBAK_SIGN_IDENTITY` to a Developer ID Application identity. The script signs the helper and app. Distribution outside the Mac App Store also requires a separate notarization step before publication.
+The macOS build script defaults to local ad hoc signing. For distribution, set `PAPERBAK_SIGN_IDENTITY` to a Developer ID Application identity. The script signs the helper and app. Distribution outside the Mac App Store also requires a separate notarization step before publication.
 
-Tests that require local Epson scans are skipped by default. The project specification ([English](paperbak-spec.en.md) · [Русский](paperbak-spec.md)) lists the required files. The v1 format reference ([English](FORMAT.en.md) · [Русский](FORMAT.md)) includes the layout and test vectors. Simple sheets use [Liberation Mono](crates/core/fonts/LICENSE_LIBERATION) for Cyrillic text.
+Ubuntu CI builds native Debian packages, installs them and launches the GUI under Xvfb and headless Weston. After installing the package, reproduce this with `sudo apt install xvfb xauth xdotool weston desktop-file-utils dbus-x11 libgl1-mesa-dri` and `dbus-run-session -- ./scripts/test-ubuntu.sh`.
+
+Tests that require local Epson scans are skipped by default. Run `cargo test --locked --release --workspace -- --include-ignored` to include them when the scans are available. The project specification ([English](paperbak-spec.en.md) · [Русский](paperbak-spec.md)) lists the required files. The v1 format reference ([English](FORMAT.en.md) · [Русский](FORMAT.md)) includes the layout and test vectors. Simple sheets use [Liberation Mono](crates/core/fonts/LICENSE_LIBERATION) for Cyrillic text.
 
 ## Licensing
 

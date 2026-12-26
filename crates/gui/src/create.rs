@@ -147,7 +147,11 @@ impl App {
             ui,
             rect(x, y, w, 112.),
             tr!("Выбрать файл", "Choose a file"),
-            tr!("или перетащите его сюда", "or drop it here"),
+            if uses_wayland() {
+                tr!("Один файл на архив", "One file per archive")
+            } else {
+                tr!("или перетащите его сюда", "or drop it here")
+            },
             self.hover,
         ) && let Some(path) = FileDialog::new().pick_file()
         {
