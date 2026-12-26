@@ -4,7 +4,7 @@ English · [Русский](paperbak-spec.md)
 
 PaperBak stores one file in a PDF of A4 sheets. It can recover the file from scans of printed sheets. The desktop app for macOS and Ubuntu also accepts the original PaperBak PDF.
 
-This document describes implementation 0.1.0 at stage 10. The archive format remains **v1**. See the [format specification](FORMAT.en.md) for exact encoding rules, coordinates and test vectors, and the [README](README.md) for build instructions and examples. Sections 13–14 cover outstanding tests and future decisions.
+This document describes implementation 0.1.1 at stage 10. The archive format remains **v1**. See the [format specification](FORMAT.en.md) for exact encoding rules, coordinates and test vectors, and the [README](README.md) for build instructions and examples. Sections 13–14 cover outstanding tests and future decisions.
 
 ## 1. Goals and scope
 

@@ -1936,7 +1936,7 @@ dependencies = [
 
 [[package]]
 name = "paperbak"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "clap",
  "paperbak-core",
@@ -1945,7 +1945,7 @@ dependencies = [
 
 [[package]]
 name = "paperbak-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argon2",
  "blake3",
@@ -1966,7 +1966,7 @@ dependencies = [
 
 [[package]]
 name = "paperbak-gui"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "blake3",
  "cc",

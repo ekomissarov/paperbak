@@ -568,7 +568,7 @@ impl App {
                 ui,
                 r.right() - 118.,
                 r.top() + 25.,
-                "PaperBak  0.1.0",
+                concat!("PaperBak  ", env!("CARGO_PKG_VERSION")),
                 13.,
                 SUB,
             );
