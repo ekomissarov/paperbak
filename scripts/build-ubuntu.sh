@@ -81,7 +81,7 @@ Priority: optional
 Maintainer: PaperBak <ekomissarov@users.noreply.github.com>
 Homepage: https://github.com/ekomissarov/paperbak
 Installed-Size: $(du -sk "$root/usr" | cut -f1)
-Depends: ${deps#shlibs:Depends=}, libgl1, libegl1, libx11-6, libx11-xcb1, libxcursor1, libxi6, libxrandr2, libxkbcommon0, libxkbcommon-x11-0, libwayland-client0, libwayland-egl1, libwayland-cursor0, xdg-utils, xdg-desktop-portal, xdg-desktop-portal-gtk | xdg-desktop-portal-backend
+Depends: ${deps#shlibs:Depends=}, libgl1, libegl1, libx11-6, libx11-xcb1, libxcursor1, libxi6, libxrandr2, libxkbcommon0, libxkbcommon-x11-0, libwayland-client0, libwayland-egl1, libwayland-cursor0, libdbus-1-3, xdg-utils, xdg-desktop-portal, xdg-desktop-portal-gtk | xdg-desktop-portal-backend
 Description: Store files on A4 paper and recover them from scans
  Includes the desktop app, command-line tools, PDF renderer and
  the PaperBak v1 archive specification in English and Russian.
