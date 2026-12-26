@@ -1,6 +1,6 @@
 # PaperBak
 
-[English](README.md) · Русский
+[English](README.md) · Русский · [Скачать](#скачать-paperbak-010)
 
 PaperBak превращает файл в сетку из чёрных и белых клеток на листах A4. Отсканируйте листы, и программа восстановит исходные байты и имя файла из архива. Графическое приложение и утилита командной строки работают локально на macOS и Ubuntu. На обеих платформах используется один формат архивов v1.
 
@@ -17,6 +17,18 @@ flowchart LR
 ```
 
 [Резервные листы](#сколько-резервных-листов-нужно) · [macOS](#установка-в-macos) · [Ubuntu](#установка-в-ubuntu) · [Пример без принтера](#проверка-без-принтера) · [Печать](#создание-и-проверка-бумажной-копии) · [Командная строка](#командная-строка)
+
+## Скачать PaperBak 0.1.0
+
+Скачайте установочный пакет и файл контрольной суммы из одной строки таблицы. Сохраните оба файла в одну папку. Для установки готового пакета Rust не нужен.
+
+| Система | Пакет | Контрольная сумма | Установка |
+|---|---|---|---|
+| macOS 13+ · Apple Silicon | [PaperBak-0.1.0-macOS-arm64.dmg](https://github.com/ekomissarov/paperbak/releases/download/v0.1.0/PaperBak-0.1.0-macOS-arm64.dmg) | [SHA-256](https://github.com/ekomissarov/paperbak/releases/download/v0.1.0/PaperBak-0.1.0-macOS-arm64.dmg.sha256) | [macOS](#установка-в-macos) |
+| Ubuntu 24.04 · Intel / AMD (amd64) | [paperbak_0.1.0_amd64.deb](https://github.com/ekomissarov/paperbak/releases/download/v0.1.0/paperbak_0.1.0_amd64.deb) | [SHA-256](https://github.com/ekomissarov/paperbak/releases/download/v0.1.0/paperbak_0.1.0_amd64.deb.sha256) | [Ubuntu](#установка-в-ubuntu) |
+| Ubuntu 24.04 · ARM64 | [paperbak_0.1.0_arm64.deb](https://github.com/ekomissarov/paperbak/releases/download/v0.1.0/paperbak_0.1.0_arm64.deb) | [SHA-256](https://github.com/ekomissarov/paperbak/releases/download/v0.1.0/paperbak_0.1.0_arm64.deb.sha256) | [Ubuntu](#установка-в-ubuntu) |
+
+[Описание релиза и все файлы](https://github.com/ekomissarov/paperbak/releases/tag/v0.1.0)
 
 ## Выбор режима
 
@@ -49,6 +61,20 @@ flowchart LR
 
 ## Установка в macOS
 
+Образ DMG подходит только для Mac с чипом Apple. В Терминале откройте папку со скачанными файлами и проверьте образ.
+
+```sh
+shasum -a 256 -c PaperBak-0.1.0-macOS-arm64.dmg.sha256
+```
+
+1. Если проверка завершилась с результатом `OK`, откройте файл `.dmg`.
+2. Перетащите **PaperBak.app** в **Applications** («Программы»).
+3. Извлеките образ и запустите **PaperBak** из папки «Программы».
+
+У версии 0.1.0 локальная подпись. Приложение не проходило нотарификацию Apple. Если macOS не может проверить разработчика и вы доверяете источнику, после первой попытки запуска откройте **Системные настройки → Конфиденциальность и безопасность** и разрешите запуск PaperBak. Подробнее в [инструкции Apple](https://support.apple.com/ru-ru/102445).
+
+### Сборка приложения для macOS из исходников
+
 Для сборки на macOS 13 и новее нужны инструменты командной строки Apple и актуальная стабильная версия [Rust с Cargo](https://www.rust-lang.org/tools/install). Если инструменты Apple ещё не установлены, выполните `xcode-select --install` и дождитесь завершения установки.
 
 ```sh
@@ -62,18 +88,16 @@ open dist/PaperBak.app
 
 ## Установка в Ubuntu
 
-Первые пакеты проверены в контейнерах Ubuntu 24.04 на Apple Silicon. ARM64 запускалась напрямую, AMD64 — через эмуляцию. В пакет входят приложение, CLI, обработчик PDF на базе Poppler и локальная копия спецификации v1. Выберите пакет для своей версии Ubuntu. Архитектуру покажет команда `dpkg --print-architecture`. Для ПК с Intel или AMD это обычно `amd64`, для 64-разрядных ARM — `arm64`.
+Выполните `dpkg --print-architecture` и выберите строку с результатом `amd64` или `arm64` в [таблице загрузок](#скачать-paperbak-010). Для другой версии Ubuntu [соберите пакет локально](#сборка-пакета-ubuntu).
 
-После успешной [сборки в GitHub Actions](https://github.com/ekomissarov/paperbak/actions/workflows/security.yml) скачайте архив для своей версии Ubuntu и архитектуры и распакуйте ZIP. Если нужного архива нет, [соберите пакет локально](#сборка-пакета-ubuntu). Оба файла появятся в папке `dist/`.
-
-В каталоге с файлами `.deb` и `.sha256` выполните следующие команды. Установка начнётся, только если контрольная сумма совпадёт.
+Откройте терминал в папке с файлами `.deb` и `.sha256`. Команды проверят контрольную сумму и только при совпадении установят пакет и запустят приложение.
 
 ```sh
 pkg="paperbak_0.1.0_$(dpkg --print-architecture).deb"
 sha256sum -c "$pkg.sha256" && sudo apt install "./$pkg" && paperbak-gui
 ```
 
-Открыть **PaperBak** можно и через меню приложений. Команда `paperbak` запускает CLI. В X11 и Wayland программа использует системный диалог выбора файлов через XDG Portal. В Wayland нажмите «Выбрать файл» или «Добавить PDF или сканы». Перетаскивание доступно в X11 и macOS. Язык сохраняется в `$XDG_CONFIG_HOME/paperbak/language`, по умолчанию в `~/.config/paperbak/language`. Для вставки пароля нажмите **Ctrl+V**. Спецификация доступна в `/usr/share/doc/paperbak/`.
+В пакет входят приложение, CLI, обработчик PDF на базе Poppler и спецификация v1. Открыть **PaperBak** можно и через меню приложений. Команда `paperbak` запускает CLI. В X11 и Wayland программа использует системный диалог выбора файлов через XDG Portal. В Wayland нажмите «Выбрать файл» или «Добавить PDF или сканы». Перетаскивание доступно в X11 и macOS. Язык сохраняется в `$XDG_CONFIG_HOME/paperbak/language`, по умолчанию в `~/.config/paperbak/language`. Для вставки пароля нажмите **Ctrl+V**. Спецификация доступна в `/usr/share/doc/paperbak/`.
 
 ### Сборка пакета Ubuntu
 

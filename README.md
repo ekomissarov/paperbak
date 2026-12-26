@@ -1,6 +1,6 @@
 # PaperBak
 
-English · [Русский](README.ru.md)
+English · [Русский](README.ru.md) · [Download](#download-paperbak-010)
 
 PaperBak turns a file into a grid of black and white cells on A4 paper. Scan the sheets later and PaperBak restores the file byte for byte under its archived name. The desktop app and command-line tool run locally on macOS and Ubuntu. Both platforms read and write the same v1 archives.
 
@@ -17,6 +17,18 @@ flowchart LR
 ```
 
 [Choose recovery sheets](#how-many-recovery-sheets-do-i-need) · [macOS](#install-on-macos) · [Ubuntu](#install-on-ubuntu) · [Try the demo](#try-it-without-a-printer) · [Print a backup](#make-and-test-a-paper-backup) · [Use the CLI](#command-line)
+
+## Download PaperBak 0.1.0
+
+Download the installer and checksum from the same row. Save both files in one folder. You don’t need Rust to install a prebuilt package.
+
+| System | Installer | Checksum | Installation |
+|---|---|---|---|
+| macOS 13+ · Apple Silicon | [PaperBak-0.1.0-macOS-arm64.dmg](https://github.com/ekomissarov/paperbak/releases/download/v0.1.0/PaperBak-0.1.0-macOS-arm64.dmg) | [SHA-256](https://github.com/ekomissarov/paperbak/releases/download/v0.1.0/PaperBak-0.1.0-macOS-arm64.dmg.sha256) | [macOS](#install-on-macos) |
+| Ubuntu 24.04 · Intel / AMD (amd64) | [paperbak_0.1.0_amd64.deb](https://github.com/ekomissarov/paperbak/releases/download/v0.1.0/paperbak_0.1.0_amd64.deb) | [SHA-256](https://github.com/ekomissarov/paperbak/releases/download/v0.1.0/paperbak_0.1.0_amd64.deb.sha256) | [Ubuntu](#install-on-ubuntu) |
+| Ubuntu 24.04 · ARM64 | [paperbak_0.1.0_arm64.deb](https://github.com/ekomissarov/paperbak/releases/download/v0.1.0/paperbak_0.1.0_arm64.deb) | [SHA-256](https://github.com/ekomissarov/paperbak/releases/download/v0.1.0/paperbak_0.1.0_arm64.deb.sha256) | [Ubuntu](#install-on-ubuntu) |
+
+[Release notes and all files](https://github.com/ekomissarov/paperbak/releases/tag/v0.1.0)
 
 ## Choose a mode
 
@@ -49,6 +61,20 @@ If your file takes 10 data sheets, each recovery sheet adds 10% to the print job
 
 ## Install on macOS
 
+The DMG is for Apple Silicon Macs only. In Terminal, go to the folder containing both downloads and verify the disk image.
+
+```sh
+shasum -a 256 -c PaperBak-0.1.0-macOS-arm64.dmg.sha256
+```
+
+1. If the check reports `OK`, open the `.dmg` file.
+2. Drag **PaperBak.app** into **Applications**.
+3. Eject the disk image and launch **PaperBak** from Applications.
+
+Version 0.1.0 is signed locally and has not been notarized by Apple. If macOS cannot verify the developer and you trust the source, go to **System Settings → Privacy & Security** after the first launch attempt and select **Open Anyway** for PaperBak. See [Apple’s instructions](https://support.apple.com/en-us/102445).
+
+### Build the macOS app from source
+
 Build the app from source on macOS 13 or later. You need Apple's Command Line Tools and a current stable [Rust toolchain](https://www.rust-lang.org/tools/install) with Cargo. If the Apple tools are missing, run `xcode-select --install` and finish the installer first.
 
 ```sh
@@ -62,18 +88,16 @@ The script builds and locally signs `dist/PaperBak.app`. You can drag it into Ap
 
 ## Install on Ubuntu
 
-The first Ubuntu packages were tested on Ubuntu 24.04 in containers on Apple Silicon (native ARM64 and emulated AMD64). The Ubuntu desktop package includes the GUI, the CLI, the Poppler PDF helper and an offline copy of the v1 format reference. Use a package built for your Ubuntu release. Check your CPU architecture with `dpkg --print-architecture` (`amd64` for Intel or AMD PCs, `arm64` for 64-bit ARM).
+Run `dpkg --print-architecture` and match the result (`amd64` or `arm64`) to the [download table](#download-paperbak-010). For another Ubuntu release, [build the package locally](#build-the-ubuntu-package).
 
-After a successful [GitHub Actions build](https://github.com/ekomissarov/paperbak/actions/workflows/security.yml), download the artifact for your Ubuntu release and architecture and extract the ZIP. If no matching artifact is available, [build the package locally](#build-the-ubuntu-package). The local build writes both files to `dist/`.
-
-With the matching `.deb` and `.sha256` files in the current directory, use these commands. Continue only if the checksum passes.
+Open a terminal in the folder containing the `.deb` and `.sha256` files. These commands verify the checksum and install and launch PaperBak only if it matches.
 
 ```sh
 pkg="paperbak_0.1.0_$(dpkg --print-architecture).deb"
 sha256sum -c "$pkg.sha256" && sudo apt install "./$pkg" && paperbak-gui
 ```
 
-You can also start **PaperBak** from the applications menu. The terminal command `paperbak` runs the CLI. Both X11 and Wayland use the desktop file chooser portal. On native Wayland, use **Choose a file** or **Add PDF or scans**. Drag and drop is available on X11 and macOS. The language setting lives in `$XDG_CONFIG_HOME/paperbak/language`, defaulting to `~/.config/paperbak/language`. Use **Ctrl+V** to paste a password. The offline format reference is in `/usr/share/doc/paperbak/`.
+The package includes the GUI, CLI, Poppler PDF helper and v1 format reference. You can also start **PaperBak** from the applications menu. The terminal command `paperbak` runs the CLI. Both X11 and Wayland use the desktop file chooser portal. On native Wayland, use **Choose a file** or **Add PDF or scans**. Drag and drop is available on X11 and macOS. The language setting lives in `$XDG_CONFIG_HOME/paperbak/language`, defaulting to `~/.config/paperbak/language`. Use **Ctrl+V** to paste a password. The offline format reference is in `/usr/share/doc/paperbak/`.
 
 ### Build the Ubuntu package
 
