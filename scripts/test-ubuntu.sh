@@ -17,6 +17,8 @@ unset DISPLAY WAYLAND_DISPLAY WAYLAND_SOCKET
 paperbak encode demo/julia.png --no-encrypt -o "$work/sample.pdf"
 test -s "$work/sample.pdf"
 test -x /usr/lib/paperbak/paperbak-render
+# rfd loads libdbus at runtime, so launching the main window alone won't catch a missing library.
+python3 -c 'import ctypes; ctypes.CDLL("libdbus-1.so.3")'
 desktop-file-validate /usr/share/applications/PaperBak.desktop
 xvfb-run -a -s "-screen 0 1280x900x24" bash -ec '
     paperbak-gui --input demo/julia.png &
