@@ -71,6 +71,14 @@ I can put a sheet in a folder today. I have no idea whether anyone opening that 
 
 That’s why the [PaperBak source code](https://github.com/ekomissarov/paperbak) is available under the MIT License and the v1 format specification and test vectors are available under CC0. You can read the specification in [English](https://github.com/ekomissarov/paperbak/blob/v0.1.1/FORMAT.en.md) or [Russian](https://github.com/ekomissarov/paperbak/blob/v0.1.1/FORMAT.md). For a long-lived archive, I’d keep a printed copy of it with the sheets. The test vectors give someone writing a new decoder a way to check their work.
 
+I wanted to know whether a second decoder could read the very same sheets. So I went back to the two Epson scans, this time with an independent Python implementation of the v1 format. It runs without Rust or the PaperBak app.
+
+The first attempt was humbling. Python could read the original PDF and both printed headers, but it couldn’t recover the photograph from the scans. The printed grid drifted just enough between alignment marks for the decoder to sample the wrong cells. Once it started tracking cell boundaries along the rows and columns, I tried again.
+
+**The Python decoder recovered all 111,175 bytes of `julia.png` from pages 1 and 3.** It corrected 44 bytes on the first sheet and 36 on the third. The Rust decoder had corrected 28 and 31. Two ways of reading the same ink produced a file identical to the original, byte for byte.
+
+That experiment changed what I’d keep alongside a long-term backup. The decoder fits in one Python file, so I’d save a copy of the script and its setup instructions with my digital records. Even if the libraries change, someone working from the printed specification will have a second implementation to consult.
+
 **Compact** mode compresses the file with zstd and encrypts it by default. Anyone recovering an encrypted file needs the passphrase as well as a compatible decoder. If I used Compact to store a recovery key, I’d need a separate plan for passing on that passphrase. Keeping its only copy inside the archive it unlocks would be an easy way to lose everything.
 
 For a short note, I wanted a way to read the sheet with a pencil. That became **Simple** mode. It holds 2,016 file bytes per sheet at the default settings and prints the reading instructions alongside the data.
@@ -100,6 +108,12 @@ On **macOS**, [verify the download](https://github.com/ekomissarov/paperbak/blob
 
 On **Ubuntu**, run `dpkg --print-architecture` to pick the right DEB. Save it alongside its checksum and follow the [Ubuntu installation instructions](https://github.com/ekomissarov/paperbak/blob/v0.1.1/README.md#install-on-ubuntu). The package includes both the desktop app and the command-line tool.
 
+### Download the independent Python decoder
+
+[Download paperbak_restore.py](https://raw.githubusercontent.com/ekomissarov/paperbak/eac3087e05fa15e1b683ff23da9b0ef7ae7b0916/recovery/paperbak_restore.py) · [Setup and dependencies](https://github.com/ekomissarov/paperbak/blob/eac3087e05fa15e1b683ff23da9b0ef7ae7b0916/README.md#recover-with-python)
+
+The script is a separate download from the 0.1.1 installers. It reads Compact and Simple archives from PNG or TIFF scans and PaperBak PDFs. You’ll need Python 3.10 or later and the packages listed in the setup guide. If your browser displays the source, save it as `paperbak_restore.py`.
+
 ## Try losing a page yourself
 
 You can repeat the missing-page experiment without a printer. Download the [three-page PDF](https://github.com/ekomissarov/paperbak/raw/refs/tags/v0.1.1/demo/parity-test.pdf) and the [original image](https://github.com/ekomissarov/paperbak/raw/refs/tags/v0.1.1/demo/julia.png), then open PaperBak.
@@ -109,6 +123,15 @@ You can repeat the missing-page experiment without a printer. Download the [thre
 3. Look for `julia.png` and **111,175 bytes** in the preview. Choose **Compare with original…** and select the `julia.png` you downloaded.
 
 That checks the recovery math. To test the paper, print just pages 1 and 3 on A4 at actual size. Scan each full sheet at 600 dpi in grayscale, keeping all four corner marks visible. Start a fresh recovery using only the two scans and run the comparison again.
+
+To repeat the test with Python, save the scans as `p1.png` and `p3.png`. After installing the dependencies, run these commands in the folder containing the script, both scans and the original image.
+
+```sh
+python paperbak_restore.py -o recovered p1.png p3.png
+cmp julia.png recovered/julia.png
+```
+
+On macOS and Ubuntu, `cmp` exits silently when the files match. That’s the result I’d want to see before putting the sheets away.
 
 ## What I’d put in the folder
 
