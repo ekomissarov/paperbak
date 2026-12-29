@@ -1,6 +1,6 @@
 # PaperBak v1 · protected и simple
 
-Русский · [English](FORMAT.en.md)
+[English](FORMAT.en.md) · Русский · [Deutsch](FORMAT.de.md) · [Français](FORMAT.fr.md) · [Español](FORMAT.es.md) · [Português (Brasil)](FORMAT.pt-BR.md) · [Italiano](FORMAT.it.md) · [Polski](FORMAT.pl.md) · [Українська](FORMAT.uk.md) · [简体中文](FORMAT.zh-CN.md)
 
 Спецификация формата и тестовые векторы в этом документе переданы в общественное достояние на условиях [CC0 1.0 Universal](LICENSE-CC0).
 

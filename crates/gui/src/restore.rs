@@ -33,11 +33,11 @@ impl core::PageSource for Source {
     }
     fn image(&self) -> core::Result<image::GrayImage> {
         if self.fingerprint.get() == Some(&None) {
-            return Err("unreadable source".into());
+            return Err(tr!("error.source").into());
         }
         let image = match (&self.worker, self.page) {
             (Some(slot), Some(n)) => {
-                let mut active = slot.lock().map_err(|_| "PDF worker stopped")?;
+                let mut active = slot.lock().map_err(|_| tr!("pdf.stopped"))?;
                 if let Some(worker) = active.as_mut() {
                     let image = worker.page(n);
                     if worker.count == n || image.is_err() {
@@ -49,17 +49,19 @@ impl core::PageSource for Source {
                 }
             }
             (_, None) => self.path.image(),
-            _ => Err("invalid PDF source".into()),
+            _ => Err(tr!("pdf.source").into()),
         }?;
         let hash = Some(blake3::hash(&image));
         if self.fingerprint.get_or_init(|| hash) != &hash {
-            return Err("input changed; reload the scans".into());
+            return Err(tr!("restore.changed").into());
         }
         Ok(image)
     }
     fn label(&self) -> String {
-        self.page
-            .map_or_else(|| "scan".to_owned(), |n| format!("PDF page {n}"))
+        self.page.map_or_else(
+            || tr!("restore.scan").to_owned(),
+            |n| tr!("restore.pdf_page", n),
+        )
     }
 }
 impl Scan {
@@ -94,7 +96,7 @@ impl App {
         let slot = Arc::new(Mutex::new(Some(worker)));
         let path = self.scans[i].source.path.clone();
         if self.scans.len() + count - 1 > 1000 {
-            self.scans[i].result = Some(Err(tr!("Больше 1000 листов", "Over 1,000 sheets").into()));
+            self.scans[i].result = Some(Err(tr!("restore.limit").into()));
         } else {
             self.scans.splice(
                 i..=i,
@@ -112,10 +114,7 @@ impl App {
             .filter(|s| !paths.contains(&s.source.path))
             .count();
         if retained + paths.len() > 1000 {
-            self.error(tr!(
-                "За один раз можно добавить до 1000 сканов.",
-                "You can add up to 1,000 scans at once."
-            ));
+            self.error(tr!("restore.limit_hint"));
             return;
         }
         self.reset_recovery();
@@ -130,12 +129,7 @@ impl App {
             let source = self.scans[i].source.clone();
             self.start(
                 ctx,
-                tf!(
-                    "Проверяю лист {} из {}…",
-                    "Checking sheet {} of {}…",
-                    i + 1,
-                    self.scans.len()
-                ),
+                tr!("restore.check_sheet", i + 1, self.scans.len()),
                 move || {
                     if source.page.is_none()
                         && source
@@ -167,39 +161,22 @@ impl App {
         }
     }
     pub fn restore(&mut self, ui: &mut Ui, r: Rect) {
-        self.title(
-            ui,
-            r,
-            tr!("Восстановить файл", "Restore a file"),
-            tr!(
-                "Добавьте PDF PaperBak или сканы одного архива. Повторяющиеся листы учитываются один раз.",
-                "Add a PaperBak PDF or scans of one archive. Duplicate pages only count once."
-            ),
-        );
+        self.title(ui, r, tr!("restore.title"), tr!("restore.subtitle"));
         let x = r.left();
         let y = r.top() + 82.;
         let w = r.width();
         if dropzone(
             ui,
             rect(x, y, w, 116.),
-            tr!("Добавить PDF или сканы", "Add PDF or scans"),
+            tr!("restore.add"),
             if uses_wayland() {
-                tr!(
-                    "Выберите файлы PDF, PNG или TIFF",
-                    "Select PDF, PNG or TIFF files"
-                )
+                tr!("restore.select")
             } else {
-                tr!(
-                    "Перетащите сюда файлы PDF, PNG или TIFF",
-                    "Drop PDF, PNG or TIFF files here"
-                )
+                tr!("restore.drop")
             },
             self.hover,
         ) && let Some(paths) = FileDialog::new()
-            .add_filter(
-                tr!("PDF и сканы", "PDF and scans"),
-                &["pdf", "png", "tif", "tiff"],
-            )
+            .add_filter(tr!("restore.filter"), &["pdf", "png", "tif", "tiff"])
             .pick_files()
         {
             self.add_scans(ui.ctx(), paths);
@@ -224,11 +201,7 @@ impl App {
                 .len();
             if info.iter().any(|s| !s.same_archive(a)) {
                 danger = true;
-                tr!(
-                    "Разные архивы. Удалите лишние листы.",
-                    "Mixed archives. Remove unrelated sheets."
-                )
-                .into()
+                tr!("restore.mixed").into()
             } else {
                 ready = true;
                 encrypted = a.encrypted;
@@ -236,34 +209,25 @@ impl App {
                 simple = a.simple;
                 simple_file = a.simple_file.clone();
                 let mode = if simple {
-                    tr!("Простой", "Simple")
+                    tr!("mode.simple")
                 } else if encrypted {
-                    tr!("С паролем", "Encrypted")
+                    tr!("restore.encrypted")
                 } else {
-                    tr!("Без пароля", "Unencrypted")
+                    tr!("restore.unencrypted")
                 };
                 danger = n < a.pages;
-                tf!(
-                    "{mode}    ·    Исправных листов: {n}    ·    Нужно: {}    ·    Резерв в архиве: {}",
-                    "{mode}    ·    Valid sheets: {n}    ·    Required: {}    ·    Recovery: {}",
-                    a.pages,
-                    a.extra
-                )
+                tr!("restore.summary", mode, n, a.pages, a.extra)
             }
         } else if self.scans.is_empty() {
-            tr!("Файлы не добавлены", "No files added").into()
+            tr!("restore.empty").into()
         } else {
-            tr!(
-                "Ожидается читаемый заголовок",
-                "Waiting for a readable header"
-            )
-            .into()
+            tr!("restore.waiting_header").into()
         };
         label(ui, x, y + 149., title, 15., if danger { WARN } else { SUB });
         if button(
             ui,
             rect(r.right() - 108., y + 133., 108., 32.),
-            tr!("Очистить", "Clear"),
+            tr!("restore.clear"),
             false,
             !self.scans.is_empty(),
         ) {
@@ -287,18 +251,18 @@ impl App {
                         );
                         let cy = row.center().y;
                         let (c, details) = match &s.result {
-                            None => (SUB, tr!("В очереди", "Queued").into()),
+                            None => (SUB, tr!("restore.queued").into()),
                             Some(Err(msg)) => (WARN, short(&readable(msg), 36)),
                             Some(Ok(a)) => {
                                 let label = if a.page > a.pages {
-                                    tr!("Резерв", "Recovery")
+                                    tr!("sheet.recovery")
                                 } else {
-                                    tr!("Данные", "Data")
+                                    tr!("sheet.data")
                                 };
                                 let status = a
                                     .corrected
-                                    .map(|n| tf!("Исправлено байтов: {n}", "Bytes corrected: {n}"))
-                                    .unwrap_or_else(|| tr!("Повреждён", "Damaged").into());
+                                    .map(|n| tr!("restore.corrected", n))
+                                    .unwrap_or_else(|| tr!("restore.damaged").into());
                                 (
                                     if a.corrected.is_some() { ACC } else { WARN },
                                     format!(
@@ -326,15 +290,12 @@ impl App {
                         );
                         label(ui, row.left() + 300., cy, details, 13., c);
                         if simple && matches!(s.result, Some(Err(_))) {
-                            label(ui, row.right() - 134., cy, tr!("Лист", "Page"), 13., SUB);
+                            label(ui, row.right() - 134., cy, tr!("restore.page"), 13., SUB);
                             ui.put(
                                 rect(row.right() - 94., cy - 14., 48., 28.),
                                 DragValue::new(&mut s.hint).range(0..=255),
                             )
-                            .on_hover_text(tr!(
-                                "Номер с бумаги. 0 — автоматически.",
-                                "Printed page number. Use 0 for automatic detection."
-                            ));
+                            .on_hover_text(tr!("restore.page_hint"));
                         }
                         if ui
                             .put(
@@ -367,7 +328,7 @@ impl App {
             let name = display.as_str();
             fill(ui, area, 10, MINT);
             let size = if n >= 1000 {
-                tf!("{}  ({n} байт)", "{}  ({n} bytes)", bytes(n))
+                tr!("restore.size", n, bytes(n))
             } else {
                 bytes(n)
             };
@@ -398,17 +359,13 @@ impl App {
             if self.task.is_none() && !self.attempted {
                 self.attempted = true;
                 let sources: Vec<_> = self.scans.iter().map(|s| s.source.clone()).collect();
-                self.start(
-                    ui.ctx(),
-                    tr!("Проверяю файл…", "Checking file…"),
-                    move || {
-                        Ok(Event::Recovered(Arc::new(core::recover(
-                            &sources,
-                            &[],
-                            || Err("unexpected encrypted source".into()),
-                        )?)))
-                    },
-                );
+                self.start(ui.ctx(), tr!("restore.checking"), move || {
+                    Ok(Event::Recovered(Arc::new(core::recover(
+                        &sources,
+                        &[],
+                        || Err(tr!("restore.unexpected_encryption").into()),
+                    )?)))
+                });
             }
         }
         if ready && !simple && cached.is_none() {
@@ -419,11 +376,7 @@ impl App {
                     ui,
                     x,
                     area.top() + 3.,
-                    tf!(
-                        "Память для Argon2: {} МиБ",
-                        "Argon2 memory: {} MiB",
-                        memory.div_ceil(1024)
-                    ),
+                    tr!("restore.memory", memory.div_ceil(1024)),
                     12.,
                     if memory > 1048576 { WARN } else { SUB },
                 );
@@ -433,10 +386,7 @@ impl App {
                         &mut self.password,
                         self.session,
                         "restore",
-                        tr!(
-                            "Введите пароль, чтобы увидеть имя и размер файла",
-                            "Enter password to see the file name and size"
-                        ),
+                        tr!("restore.enter_password"),
                         w - 172.,
                     ),
                 );
@@ -446,15 +396,9 @@ impl App {
                     x,
                     area.center().y,
                     if danger {
-                        tr!(
-                            "Добавьте недостающие листы или попробуйте собрать файл.",
-                            "Add missing sheets or try recovering the file."
-                        )
+                        tr!("restore.need_sheets")
                     } else {
-                        tr!(
-                            "Проверка имени и размера файла",
-                            "Checking file name and size"
-                        )
+                        tr!("restore.check_details")
                     },
                     14.,
                     SUB,
@@ -463,7 +407,7 @@ impl App {
             load |= button(
                 ui,
                 rect(area.right() - 160., area.top() + 9., 160., 38.),
-                tr!("Открыть", "Unlock / Open"),
+                tr!("restore.unlock"),
                 true,
                 !encrypted || !self.password.is_empty(),
             );
@@ -472,25 +416,21 @@ impl App {
                 self.session += 1;
                 let pass = std::mem::take(&mut self.password);
                 let sources: Vec<_> = self.scans.iter().map(|s| s.source.clone()).collect();
-                self.start(
-                    ui.ctx(),
-                    tr!("Проверяю файл…", "Checking file…"),
-                    move || {
-                        let result = if auto {
-                            core::preview_file(&sources)
-                        } else {
-                            core::recover(&sources, &[], || Ok(pass))
-                        };
-                        Ok(Event::Recovered(Arc::new(result?)))
-                    },
-                );
+                self.start(ui.ctx(), tr!("restore.checking"), move || {
+                    let result = if auto {
+                        core::preview_file(&sources)
+                    } else {
+                        core::recover(&sources, &[], || Ok(pass))
+                    };
+                    Ok(Event::Recovered(Arc::new(result?)))
+                });
             }
             ready = false;
         }
         let verify = button(
             ui,
             rect(x, r.bottom() - 46., w * 0.42 - 6., 46.),
-            tr!("Сравнить с оригиналом…", "Compare with original…"),
+            tr!("restore.compare"),
             false,
             ready,
         );
@@ -498,14 +438,11 @@ impl App {
             ui,
             rect(x + w * 0.42 + 6., r.bottom() - 46., w * 0.58 - 6., 46.),
             if rename {
-                tr!("Выбрать безопасное имя…", "Choose a safe name…")
+                tr!("restore.rename")
             } else if simple && danger {
-                tr!(
-                    "Восстановить в папку (возможен .partial)…",
-                    "Restore to folder (may be partial)…"
-                )
+                tr!("restore.partial")
             } else {
-                tr!("Восстановить в папку…", "Restore to folder…")
+                tr!("restore.to_folder")
             },
             true,
             ready,
@@ -523,10 +460,7 @@ impl App {
         if restore {
             let (dir, new_name) = if rename {
                 let Some(path) = FileDialog::new()
-                    .set_title(tr!(
-                        "Скрытое или неоднозначное имя. Выберите новое",
-                        "Hidden or ambiguous name. Choose a new name"
-                    ))
+                    .set_title(tr!("restore.unsafe_name"))
                     .set_file_name("recovered.bin")
                     .save_file()
                 else {
@@ -534,10 +468,7 @@ impl App {
                 };
                 let name = file_name(&path);
                 if !core::safe_output_name(&name) {
-                    self.error(tr!(
-                        "Выберите видимое имя файла",
-                        "Choose a visible file name"
-                    ));
+                    self.error(tr!("restore.choose_name"));
                     return;
                 }
                 (
@@ -546,58 +477,41 @@ impl App {
                 )
             } else {
                 let Some(dir) = FileDialog::new()
-                    .set_title(tr!("Куда сохранить файл?", "Restore file to"))
+                    .set_title(tr!("restore.destination"))
                     .pick_folder()
                 else {
                     return;
                 };
                 (dir, None)
             };
-            self.start(
-                ui.ctx(),
-                tr!("Восстанавливаю файл…", "Restoring file…"),
-                move || {
-                    let file = match cached {
-                        Some(file) => {
-                            file.save_as(&dir, new_name.as_deref().unwrap_or(file.filename()))?
-                        }
-                        None => {
-                            core::restore_named(&paths, &dir, &hints, new_name.as_deref(), || {
-                                Err("password required".into())
-                            })?
-                        }
-                    };
-                    Ok(Event::Saved(
-                        tf!("Файл восстановлен: {}", "Restored {}", file_name(&file)),
-                        dir,
-                    ))
-                },
-            );
+            self.start(ui.ctx(), tr!("restore.restoring"), move || {
+                let file = match cached {
+                    Some(file) => {
+                        file.save_as(&dir, new_name.as_deref().unwrap_or(file.filename()))?
+                    }
+                    None => core::restore_named(&paths, &dir, &hints, new_name.as_deref(), || {
+                        Err(tr!("password.required").into())
+                    })?,
+                };
+                Ok(Event::Saved(tr!("restore.saved", file_name(&file)), dir))
+            });
         } else if verify
             && let Some(input) = FileDialog::new()
-                .set_title(tr!("Выберите оригинал", "Select original"))
+                .set_title(tr!("restore.select_original"))
                 .pick_file()
         {
-            self.start(
-                ui.ctx(),
-                tr!("Сравниваю с оригиналом…", "Comparing with original…"),
-                move || {
-                    match cached {
-                        Some(file) => file.compare(&input)?,
-                        None => core::verify_with_pages(&paths, &input, &hints, || {
-                            Err("password required".into())
-                        })?,
-                    }
-                    Ok(Event::Saved(
-                        tr!(
-                            "Все байты совпадают с оригиналом",
-                            "Byte-for-byte match with original"
-                        )
-                        .into(),
-                        input.parent().unwrap_or(Path::new(".")).to_owned(),
-                    ))
-                },
-            );
+            self.start(ui.ctx(), tr!("restore.comparing"), move || {
+                match cached {
+                    Some(file) => file.compare(&input)?,
+                    None => core::verify_with_pages(&paths, &input, &hints, || {
+                        Err(tr!("password.required").into())
+                    })?,
+                }
+                Ok(Event::Saved(
+                    tr!("restore.match").into(),
+                    input.parent().unwrap_or(Path::new(".")).to_owned(),
+                ))
+            });
         }
     }
 }

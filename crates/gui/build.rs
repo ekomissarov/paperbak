@@ -1,4 +1,7 @@
+mod translations;
+
 fn main() {
+    translations::generate();
     let worker =
         std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap()).join("paperbak-render");
     if std::env::var("CARGO_CFG_TARGET_OS").unwrap() == "linux" {

@@ -18,11 +18,7 @@ pub fn raster(pdf: &[u8], page: usize) -> paperbak_core::Result<ColorImage> {
     let mut pixels = vec![255; w * h * 4];
     // SAFETY: valid read-only PDF and w*h RGBA buffers; C retains neither.
     if unsafe { render_page(pdf.as_ptr(), pdf.len(), page, pixels.as_mut_ptr(), w, h, 0) } == 0 {
-        return Err(tr!(
-            "Не удалось показать страницу PDF",
-            "Unable to display the PDF page"
-        )
-        .into());
+        return Err(tr!("pdf.display_error").into());
     }
     Ok(ColorImage::from_rgba_unmultiplied([w, h], &pixels))
 }
@@ -66,11 +62,7 @@ impl Worker {
     fn start(input: impl Read, len: u64, preview: bool) -> Result<Self> {
         const MAX: u64 = 128 * 1024 * 1024;
         if len == 0 || len > MAX {
-            return Err(tr!(
-                "Недопустимый PDF (до 128 МиБ)",
-                "Expected PDF up to 128 MiB"
-            )
-            .into());
+            return Err(tr!("pdf.size_limit").into());
         }
         let exe = std::env::current_exe()?;
         #[cfg(target_os = "linux")]
@@ -100,18 +92,16 @@ impl Worker {
         };
         worker.stream.write_all(&(len as u32).to_ne_bytes())?;
         if std::io::copy(&mut input.take(len), &mut worker.stream)? != len {
-            return Err("PDF changed while reading".into());
+            return Err(tr!("pdf.changed").into());
         }
         let mut count = [0];
-        worker.stream.read_exact(&mut count).map_err(|_| {
-            tr!(
-                "Ошибка PDF, пароль или более 255 стр.",
-                "Invalid, locked or oversized PDF"
-            )
-        })?;
+        worker
+            .stream
+            .read_exact(&mut count)
+            .map_err(|_| tr!("pdf.invalid"))?;
         worker.count = count[0] as usize;
         if worker.count == 0 {
-            return Err("empty PDF".into());
+            return Err(tr!("pdf.empty").into());
         }
         Ok(worker)
     }
@@ -122,15 +112,12 @@ impl Worker {
     }
     fn read_page(&mut self, n: usize, pixels: &mut [u8]) -> Result<()> {
         if !(1..=self.count).contains(&n) {
-            return Err("invalid PDF page".into());
+            return Err(tr!("pdf.invalid_page").into());
         }
         self.stream.write_all(&[n as u8])?;
-        self.stream.read_exact(pixels).map_err(|_| {
-            tr!(
-                "Не удалось прочитать страницу PDF",
-                "Could not read PDF page"
-            )
-        })?;
+        self.stream
+            .read_exact(pixels)
+            .map_err(|_| tr!("pdf.read_error"))?;
         Ok(())
     }
 }

@@ -9,16 +9,13 @@ impl App {
         self.start(
             ctx,
             if simple {
-                tr!("Читаю файл…", "Reading file…")
+                tr!("create.reading")
             } else {
-                tr!(
-                    "Сжимаю файл и рассчитываю листы…",
-                    "Compressing and counting sheets…"
-                )
+                tr!("create.compressing")
             },
             move || {
                 if !path.is_file() {
-                    return Err(tr!("Выберите обычный файл", "Choose a regular file").into());
+                    return Err(tr!("error.regular_file").into());
                 }
                 Ok(Event::Input(Arc::new(core::Prepared::read(&path, simple)?)))
             },
@@ -32,12 +29,9 @@ impl App {
         self.start(
             ctx,
             if password.is_some() {
-                tr!(
-                    "Шифрую файл и формирую PDF…",
-                    "Encrypting and preparing PDF…"
-                )
+                tr!("create.encrypting")
             } else {
-                tr!("Формирую PDF…", "Preparing PDF…")
+                tr!("create.preparing")
             },
             move || {
                 let pdf = data.render(s.module(), s.parity(), s.extra(), password)?;
@@ -50,11 +44,9 @@ impl App {
         let Some(pdf) = self.draft.pdf.clone() else {
             return;
         };
-        self.start(
-            ctx,
-            tr!("Открываю страницу…", "Opening page…"),
-            move || Ok(Event::Page(page, preview::raster(&pdf.bytes, page)?)),
-        )
+        self.start(ctx, tr!("create.opening_page"), move || {
+            Ok(Event::Page(page, preview::raster(&pdf.bytes, page)?))
+        })
     }
     fn export(&mut self, ctx: &Context) {
         let Some(pdf) = self.draft.pdf.clone() else {
@@ -69,29 +61,14 @@ impl App {
             if path.extension().is_none() {
                 path.set_extension("pdf");
             }
-            self.start(
-                ctx,
-                tr!("Сохраняю PDF…", "Saving PDF…"),
-                move || {
-                    pdf.write(&path)?;
-                    Ok(Event::Saved(
-                        tf!("Сохранён {}", "Saved {}", file_name(&path)),
-                        path,
-                    ))
-                },
-            );
+            self.start(ctx, tr!("create.saving"), move || {
+                pdf.write(&path)?;
+                Ok(Event::Saved(tr!("create.saved", file_name(&path)), path))
+            });
         }
     }
     pub fn create(&mut self, ui: &mut Ui, r: Rect) {
-        self.title(
-            ui,
-            r,
-            tr!("Сохранить на бумаге", "Save to paper"),
-            tr!(
-                "Подготовьте файл к печати на листах A4.",
-                "Prepare a file for printing on A4 sheets."
-            ),
-        );
+        self.title(ui, r, tr!("create.title"), tr!("create.subtitle"));
         let x = r.left();
         let y = r.top() + 82.;
         let w = (r.width() * 0.55).min(600.);
@@ -105,19 +82,18 @@ impl App {
             let status = self.draft.data.as_ref().map_or_else(
                 || {
                     if self.task.is_some() {
-                        tr!("Рассчитываю число листов…", "Counting sheets…")
+                        tr!("create.counting")
                     } else {
-                        tr!("Файл не подготовлен", "File not prepared")
+                        tr!("create.unprepared")
                     }
                     .into()
                 },
                 |p| {
                     if p.filename() != name {
-                        tf!("На листе: {}", "Printed name: {}", short(p.filename(), 32))
+                        tr!("create.printed_name", short(p.filename(), 32))
                     } else {
-                        tf!(
-                            "{}   /   В архиве {}",
-                            "{}   /   Archived size {}",
+                        tr!(
+                            "create.archived_size",
                             bytes(p.original_len),
                             bytes(p.size(self.draft.settings.encrypted()))
                         )
@@ -136,7 +112,7 @@ impl App {
             if button(
                 ui,
                 rect(x + 51., y + 72., 138., 28.),
-                tr!("Заменить файл", "Replace file"),
+                tr!("create.replace"),
                 false,
                 true,
             ) && let Some(path) = FileDialog::new().pick_file()
@@ -146,11 +122,11 @@ impl App {
         } else if dropzone(
             ui,
             rect(x, y, w, 112.),
-            tr!("Выбрать файл", "Choose a file"),
+            tr!("create.choose"),
             if uses_wayland() {
-                tr!("Один файл на архив", "One file per archive")
+                tr!("create.single_file")
             } else {
-                tr!("или перетащите его сюда", "or drop it here")
+                tr!("create.drop")
             },
             self.hover,
         ) && let Some(path) = FileDialog::new().pick_file()
@@ -159,18 +135,11 @@ impl App {
         }
         let old = self.draft.settings;
         let s = &mut self.draft.settings;
-        label(
-            ui,
-            x,
-            y + 143.,
-            tr!("Режим записи", "Archive mode"),
-            15.,
-            INK,
-        );
+        label(ui, x, y + 143., tr!("create.mode"), 15., INK);
         segments(
             ui,
             rect(x, y + 161., w, 41.),
-            &[tr!("Компактный", "Compact"), tr!("Простой", "Simple")],
+            &[tr!("mode.compact"), tr!("mode.simple")],
             &mut s.mode,
         );
         if old.mode != s.mode {
@@ -181,33 +150,27 @@ impl App {
             x,
             y + 220.,
             if s.simple() {
-                tr!(
-                    "Ручное чтение. Имя и содержимое файла открыты.",
-                    "Manual reading. The name and contents are public."
-                )
+                tr!("create.simple_description")
             } else {
-                tr!(
-                    "Сжатие zstd и исправление ошибок Reed–Solomon.",
-                    "zstd compression and Reed–Solomon error correction."
-                )
+                tr!("create.compact_description")
             },
             13.,
             if s.simple() { WARN } else { SUB },
         );
         let right = x + 155.;
         let controls = w - 155.;
-        label(ui, x, y + 263., tr!("Размер клетки", "Cell size"), 15., INK);
+        label(ui, x, y + 263., tr!("create.cell_size"), 15., INK);
         let names = if s.simple() {
             [
-                tr!("1,0 мм", "1.0 mm"),
-                tr!("0,7 мм", "0.7 mm"),
-                tr!("0,5 мм", "0.5 mm"),
+                tr!("create.mm_10"),
+                tr!("create.mm_07"),
+                tr!("create.mm_05"),
             ]
         } else {
             [
-                tr!("4 т.", "4 dots"),
-                tr!("5 т.", "5 dots"),
-                tr!("6 т.", "6 dots"),
+                tr!("create.dots_4"),
+                tr!("create.dots_5"),
+                tr!("create.dots_6"),
             ]
         };
         segments(
@@ -216,43 +179,22 @@ impl App {
             &names,
             &mut s.density,
         );
-        label(ui, x, y + 316., tr!("Коррекция", "Correction"), 15., INK);
+        label(ui, x, y + 316., tr!("calibration.correction"), 15., INK);
         if s.simple() {
-            label(
-                ui,
-                right + 7.,
-                y + 316.,
-                tr!(
-                    "Средняя  ·  16 байт на слово",
-                    "Medium  ·  16 bytes per word"
-                ),
-                14.,
-                SUB,
-            )
+            label(ui, right + 7., y + 316., tr!("create.simple_ecc"), 14., SUB)
         } else {
             segments(
                 ui,
                 rect(right, y + 297., controls, 39.),
-                &[
-                    tr!("Низкая", "Low"),
-                    tr!("Средняя", "Medium"),
-                    tr!("Высокая", "High"),
-                ],
+                &[tr!("ecc.low"), tr!("ecc.medium"), tr!("ecc.high")],
                 &mut s.ecc,
             );
         }
-        label(
-            ui,
-            x,
-            y + 370.,
-            tr!("Резервные листы", "Recovery sheets"),
-            15.,
-            INK,
-        );
+        label(ui, x, y + 370., tr!("create.recovery_sheets"), 15., INK);
         if button(
             ui,
             rect(right, y + 353., 72., 34.),
-            tr!("Авто", "Auto"),
+            tr!("create.auto"),
             s.auto,
             true,
         ) {
@@ -295,13 +237,13 @@ impl App {
             s.auto = false;
         }
         line(ui, pos2(x, y + 405.), pos2(x + w, y + 405.), LINE, 1.);
-        label(ui, x, y + 430., tr!("Шифрование", "Encryption"), 15., INK);
+        label(ui, x, y + 430., tr!("create.encryption"), 15., INK);
         if s.simple() {
             label(
                 ui,
                 right,
                 y + 430.,
-                tr!("Недоступно в простом режиме", "Unavailable in Simple mode"),
+                tr!("create.simple_encryption"),
                 14.,
                 SUB,
             )
@@ -314,15 +256,9 @@ impl App {
             x,
             y + 456.,
             if encrypted {
-                tr!(
-                    "Пароль задаётся при подготовке PDF.",
-                    "Set your password when preparing the PDF."
-                )
+                tr!("create.password_hint")
             } else {
-                tr!(
-                    "Любой, у кого есть листы, сможет прочитать файл.",
-                    "Anyone with the sheets can read this file."
-                )
+                tr!("create.public")
             },
             13.,
             if encrypted { SUB } else { WARN },
@@ -345,9 +281,9 @@ impl App {
         let active = matches!(estimate, Some(Ok(_)));
         let prepared = self.draft.pdf.is_some();
         let action = if prepared {
-            tr!("Сохранить PDF…", "Save PDF…")
+            tr!("create.save_pdf")
         } else {
-            tr!("Подготовить PDF", "Prepare PDF")
+            tr!("create.prepare_pdf")
         };
         if button(ui, rect(x, r.bottom() - 46., w, 46.), action, true, active) {
             if prepared {
@@ -375,57 +311,24 @@ impl App {
         let summary = rect(left, y, width, 104.);
         fill(ui, summary, 12, MINT);
         let mid = left + width * 0.55;
-        label(
-            ui,
-            left + 16.,
-            y + 19.,
-            tr!("На лист данных", "Per data sheet"),
-            13.,
-            SUB,
-        );
-        label(
-            ui,
-            mid,
-            y + 19.,
-            tr!("Всего листов", "Total sheets"),
-            13.,
-            SUB,
-        );
+        label(ui, left + 16., y + 19., tr!("create.capacity"), 13., SUB);
+        label(ui, mid, y + 19., tr!("create.total"), 13., SUB);
         label(ui, left + 16., y + 47., kb(capacity), 22., ACC);
         let (total, note, color) = match estimate {
-            Some(Ok((d, p))) => (
-                (d + p).to_string(),
-                tf!(
-                    "Данные: {d}    +    Резерв: {p}",
-                    "Data: {d}    +    Recovery: {p}"
-                ),
-                INK,
-            ),
-            Some(Err(_)) => (
-                "–".into(),
-                tr!("Превышен лимит в 255 листов", "Exceeds the 255-sheet limit").into(),
-                WARN,
-            ),
-            None if self.task.is_some() => (
-                "…".into(),
-                tr!("Рассчитываю число листов…", "Counting sheets…").into(),
-                SUB,
-            ),
-            None => (
-                "—".into(),
-                tr!(
-                    "Выберите файл для расчёта листов",
-                    "Choose a file to calculate the sheet count"
-                )
-                .into(),
-                SUB,
-            ),
+            Some(Ok((d, p))) => ((d + p).to_string(), tr!("create.sheet_counts", d, p), INK),
+            Some(Err(_)) => ("–".into(), tr!("create.too_many").into(), WARN),
+            None if self.task.is_some() => ("…".into(), tr!("create.counting").into(), SUB),
+            None => ("—".into(), tr!("create.choose_for_count").into(), SUB),
         };
         label(ui, mid, y + 47., total, 22., ACC);
         label(ui, left + 16., y + 81., note, 13., color);
-        hit(ui,summary).on_hover_cursor(CursorIcon::Help).on_hover_text(
-            if s.simple(){tr!("Ёмкость указана для исходных байтов. 1 КБ = 1000 байт.","Capacity is for raw file bytes. 1 KB = 1,000 bytes.")}
-            else{tr!("Ёмкость после сжатия. Крупные клетки и усиленная коррекция уменьшают её. Резерв добавляется отдельно. 1 КБ = 1000 байт.","Capacity after compression. Larger cells and stronger correction reduce capacity. Recovery sheets are counted separately. 1 KB = 1,000 bytes.")});
+        hit(ui, summary)
+            .on_hover_cursor(CursorIcon::Help)
+            .on_hover_text(if s.simple() {
+                tr!("create.raw_capacity")
+            } else {
+                tr!("create.compressed_capacity")
+            });
         let y = y + 118.;
         let pane = rect(left, y, width, r.bottom() - y);
         backdrop(ui, pane);
@@ -433,7 +336,7 @@ impl App {
             ui,
             pane.left() + 20.,
             y + 25.,
-            tr!("Предпросмотр", "Preview"),
+            tr!("preview.title"),
             16.,
             INK,
         );
@@ -444,12 +347,12 @@ impl App {
             let total = pdf.pages + pdf.extra;
             let current = self.draft.page;
             let kind = if current > pdf.pages {
-                tr!("Резерв", "Recovery")
+                tr!("sheet.recovery")
             } else {
-                tr!("Данные", "Data")
+                tr!("sheet.data")
             };
             if hit(ui, space)
-                .on_hover_text(tr!("Увеличить страницу", "Enlarge page"))
+                .on_hover_text(tr!("preview.enlarge"))
                 .clicked()
             {
                 self.draft.zoom = true;
@@ -458,10 +361,7 @@ impl App {
             center(
                 ui,
                 rect(pane.left(), cy - 18., pane.width(), 36.),
-                tf!(
-                    "{kind}   ·   {current} из {total}",
-                    "{kind}   ·   {current} of {total}"
-                ),
+                tr!("preview.page", kind, current, total),
                 14.,
                 INK,
             );
@@ -484,7 +384,7 @@ impl App {
                 self.turn(ui.ctx(), current + 1)
             }
         } else {
-            let (caption, c) = (tr!("Образец разметки", "Sample layout"), SUB);
+            let (caption, c) = (tr!("preview.sample"), SUB);
             center(
                 ui,
                 rect(pane.left(), pane.bottom() - 55., pane.width(), 31.),
@@ -504,7 +404,7 @@ impl App {
                     size.y.min(size.x * 1.414),
                 )));
             }
-            close = ui.button(tr!("Закрыть", "Close")).clicked();
+            close = ui.button(tr!("common.close")).clicked();
         });
         if close || response.should_close() {
             self.draft.zoom = false;
@@ -516,18 +416,12 @@ impl App {
         let secret = self.secret.as_mut().unwrap();
         let response = Modal::new(Id::unique("password")).show(ctx, |ui| {
             ui.set_width(434.);
-            ui.heading(tr!("Пароль архива", "Archive password"));
-            ui.small(tr!(
-                "Argon2id использует 1 ГиБ памяти.",
-                "Argon2id uses 1 GiB of memory."
-            ));
+            ui.heading(tr!("password.title"));
+            ui.small(tr!("password.memory"));
             ui.horizontal(|ui| {
-                for (i, title) in [
-                    tr!("Случайная фраза", "Random passphrase"),
-                    tr!("Свой пароль", "Custom password"),
-                ]
-                .iter()
-                .enumerate()
+                for (i, title) in [tr!("password.random"), tr!("password.custom")]
+                    .iter()
+                    .enumerate()
                 {
                     if ui.selectable_label(secret.own == i, *title).clicked() && secret.own != i {
                         secret.own = i;
@@ -543,17 +437,13 @@ impl App {
                 }
             });
             if secret.own == 0 {
-                ui.label(tr!(
-                    "Запишите фразу отдельно от листов. Восстановить забытый пароль нельзя.",
-                    "Keep this phrase separate from the sheets. Lost passwords cannot be recovered."
-                ));
+                ui.label(tr!("password.store"));
                 ui.horizontal(|ui| {
-                    ui.label(tr!("Слов", "Words"));
+                    ui.label(tr!("password.words"));
                     let changed = ui
                         .add(DragValue::new(&mut secret.words).range(5..=32))
                         .changed();
-                    if ui.button(tr!("Другая фраза", "New phrase")).clicked() || changed
-                    {
+                    if ui.button(tr!("password.regenerate")).clicked() || changed {
                         self.session += 1;
                         secret.first = core::phrase(secret.words).unwrap_or_default();
                         secret.confirm = Default::default();
@@ -571,42 +461,32 @@ impl App {
                     &mut secret.first,
                     self.session,
                     "first",
-                    tr!("Введите пароль", "Enter password"),
+                    tr!("password.enter"),
                     410.,
                 ));
                 if secret.first.chars().count() < 12
                     || secret.first.chars().all(|v| secret.first.starts_with(v))
                 {
-                    ui.colored_label(
-                        WARN,
-                        tr!(
-                            "Используйте длинный уникальный пароль.",
-                            "Use a long, unique password."
-                        ),
-                    );
+                    ui.colored_label(WARN, tr!("password.advice"));
                 }
             }
             ui.add(password_field(
                 &mut secret.confirm,
                 self.session,
                 "confirm",
-                tr!("Повторите пароль", "Repeat password"),
+                tr!("password.repeat"),
                 410.,
             ));
             if !secret.err.is_empty() {
                 ui.colored_label(WARN, &secret.err);
             }
             ui.horizontal(|ui| {
-                close = ui.button(tr!("Отмена", "Cancel")).clicked();
-                if ui.button(tr!("Подготовить PDF", "Prepare PDF")).clicked() {
+                close = ui.button(tr!("common.cancel")).clicked();
+                if ui.button(tr!("create.prepare_pdf")).clicked() {
                     if !secret.first.is_empty() && secret.first == secret.confirm {
                         confirmed = true;
                     } else {
-                        secret.err = tr!(
-                            "Проверьте пароль и повторный ввод",
-                            "Check that both passwords match"
-                        )
-                        .into();
+                        secret.err = tr!("password.match").into();
                     }
                 }
             });

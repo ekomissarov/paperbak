@@ -1,4 +1,3 @@
-use crate::language;
 use eframe::egui::*;
 pub const INK: Color32 = Color32::from_rgb(27, 42, 53);
 pub const SUB: Color32 = Color32::from_rgb(87, 106, 120);
@@ -21,10 +20,21 @@ pub fn label(ui: &Ui, x: f32, y: f32, s: impl ToString, size: f32, color: Color3
     );
 }
 pub fn center(ui: &Ui, r: Rect, s: impl ToString, size: f32, c: Color32) {
+    let text = s.to_string();
+    let width = ui
+        .painter()
+        .layout_no_wrap(text.clone(), FontId::proportional(size), c)
+        .size()
+        .x;
+    let size = if width > r.width() - 8.0 && width > 0.0 {
+        (size * (r.width() - 8.0) / width).max(10.0)
+    } else {
+        size
+    };
     ui.painter().text(
         r.center(),
         Align2::CENTER_CENTER,
-        s.to_string(),
+        text,
         FontId::proportional(size),
         c,
     );
@@ -139,19 +149,15 @@ pub fn short(s: &str, n: usize) -> String {
 pub fn kb(n: usize) -> String {
     let number = format!("{:.3}", n as f64 / 1000.);
     let number = number.trim_end_matches('0').trim_end_matches('.');
-    if language::english() {
-        format!("{number} KB")
-    } else {
-        format!("{} КБ", number.replace('.', ","))
-    }
+    tr!("unit.kb", number.replace('.', tr!("unit.decimal")))
 }
 pub fn bytes(n: usize) -> String {
     if n >= 1_000_000 {
-        tf!("{:.2} МБ", "{:.2} MB", n as f64 / 1_000_000.)
+        tr!("unit.mb", n as f64 / 1_000_000.)
     } else if n >= 1000 {
         kb(n)
     } else {
-        tf!("{n} Б", "{n} B")
+        tr!("unit.bytes", n)
     }
 }
 pub fn logo(ui: &Ui, x: f32, y: f32) {

@@ -17,7 +17,7 @@ mv -f "$app/Contents/MacOS/paperbak-render.new" "$app/Contents/MacOS/paperbak-re
 cp crates/gui/PaperBak.icns "$app/Contents/Resources/PaperBak.icns"
 cp target/release/paperbak-gui "$app/Contents/MacOS/PaperBak.new"
 mv -f "$app/Contents/MacOS/PaperBak.new" "$app/Contents/MacOS/PaperBak"
-cp crates/core/fonts/LICENSE_LIBERATION "$app/Contents/Resources/"
+cp crates/gui/fonts/OFL.txt crates/core/fonts/LICENSE_LIBERATION "$app/Contents/Resources/"
 cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

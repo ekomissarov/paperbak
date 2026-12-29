@@ -1,6 +1,6 @@
 # PaperBak
 
-English · [Русский](README.ru.md) · [Download](#download-paperbak-011)
+English · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md) · [Download](#download-paperbak-011)
 
 PaperBak turns a file into a grid of black and white cells on A4 paper. Scan the sheets later and PaperBak restores the file byte for byte under its archived name. The desktop app and command-line tool run locally on macOS and Ubuntu. Both platforms read and write the same v1 archives.
 
@@ -29,6 +29,8 @@ Download the installer and checksum from the same row. Save both files in one fo
 | Ubuntu 24.04 · ARM64 | [paperbak_0.1.1_arm64.deb](https://github.com/ekomissarov/paperbak/releases/download/v0.1.1/paperbak_0.1.1_arm64.deb) | [SHA-256](https://github.com/ekomissarov/paperbak/releases/download/v0.1.1/paperbak_0.1.1_arm64.deb.sha256) | [Ubuntu](#install-on-ubuntu) |
 
 [Release notes and all files](https://github.com/ekomissarov/paperbak/releases/tag/v0.1.1)
+
+Source builds support ten interface languages. The 0.1.1 installers include only English and Russian.
 
 ## Choose a mode
 
@@ -84,7 +86,7 @@ cd paperbak
 open dist/PaperBak.app
 ```
 
-The script builds and locally signs `dist/PaperBak.app`. You can drag it into Applications. The first build may download dependencies. Encoding and recovery work offline. To switch from Russian to English, select **English** at the bottom of the sidebar, below Help. The app remembers your choice.
+The script builds and locally signs `dist/PaperBak.app`. You can drag it into Applications. The first build may download dependencies. Encoding and recovery work offline. Choose the interface language below **Help** in the sidebar. The app remembers your choice.
 
 ## Install on Ubuntu
 
@@ -283,6 +285,12 @@ Ubuntu CI builds native Debian packages, installs them and launches the GUI unde
 
 Tests that require local Epson scans are skipped by default. Run `cargo test --locked --release --workspace -- --include-ignored` to include them when the scans are available. The project specification ([English](paperbak-spec.en.md) · [Русский](paperbak-spec.md)) lists the required files. The v1 format reference ([English](FORMAT.en.md) · [Русский](FORMAT.md)) includes the layout and test vectors. Simple sheets use [Liberation Mono](crates/core/fonts/LICENSE_LIBERATION) for Cyrillic text.
 
+### Translating the interface
+
+A source build uses your system language preferences until you choose a language manually. English is the fallback. The app embeds translations at build time. Changing the interface language leaves printed sheets and the v1 format unchanged.
+
+To add a language, copy [en.json](locales/en.json) to `locales/<code>.json` (for example, `nl.json`). Set `locale.name` to the language’s native name. Translate the values, keeping keys and placeholders such as `{0}` and `{0:.2}` intact. You can reorder placeholders. See [ru.json](locales/ru.json) for an example and run `cargo test --locked --release -p paperbak-gui`. Rebuilding adds the language to the selector automatically.
+
 ## Licensing
 
 PaperBak is free and open source. The source code is available under the [MIT License](LICENSE).
@@ -290,6 +298,8 @@ PaperBak is free and open source. The source code is available under the [MIT Li
 The [archive format specification](FORMAT.en.md), including its test vectors, is dedicated to the public domain under [CC0 1.0 Universal](LICENSE-CC0). You can use it to build and test an independent decoder without relying on the PaperBak app.
 
 Third-party components retain their own licenses. The bundled Liberation Mono font is distributed under the [SIL Open Font License 1.1](crates/core/fonts/LICENSE_LIBERATION).
+
+[Noto Sans SC](crates/gui/fonts/OFL.txt) · SIL Open Font License 1.1
 
 ## Support
 

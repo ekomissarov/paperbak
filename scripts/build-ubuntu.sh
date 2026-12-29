@@ -63,11 +63,12 @@ for n in 16 32 128 256 512; do
     install -Dm644 "$work/icons/icon_$size.png" "$root/usr/share/icons/hicolor/$size/apps/PaperBak.png"
 done
 install -Dm644 packaging/linux/PaperBak.desktop "$root/usr/share/applications/PaperBak.desktop"
-install -m644 LICENSE LICENSE-CC0 FORMAT.md FORMAT.en.md "$docs/"
+install -m644 LICENSE LICENSE-CC0 FORMAT.md FORMAT.*.md "$docs/"
 install -Dm644 crates/core/fonts/LICENSE_LIBERATION "$docs/crates/core/fonts/LICENSE_LIBERATION"
 install -Dm644 crates/core/vectors/protected-v1.txt "$docs/crates/core/vectors/protected-v1.txt"
 install -Dm644 crates/core/src/archive.rs "$docs/crates/core/src/archive.rs"
-cat LICENSE crates/core/fonts/LICENSE_LIBERATION > "$docs/copyright"
+install -Dm644 crates/gui/fonts/OFL.txt "$docs/crates/gui/fonts/OFL.txt"
+cat LICENSE crates/core/fonts/LICENSE_LIBERATION crates/gui/fonts/OFL.txt > "$docs/copyright"
 
 # Resolve distro-specific dependencies (including Ubuntu's t64 transition).
 echo 'Source: paperbak' > "$work/debian/control"

@@ -142,149 +142,29 @@ fn open(path: &Path) {
 }
 fn readable(s: &str) -> String {
     for (k, v) in [
-        (
-            "original differs",
-            tr!(
-                "Файл отличается от оригинала.",
-                "The file differs from the original."
-            ),
-        ),
-        (
-            "missing data pages",
-            tr!(
-                "Не хватает исправных листов. Добавьте сканы или резерв.",
-                "Add more readable data or recovery sheets."
-            ),
-        ),
-        (
-            "invalid file name",
-            tr!("Недопустимое имя файла.", "Invalid file name."),
-        ),
-        (
-            "Файл превышает лимит",
-            tr!(
-                "Файл слишком велик для этого режима.",
-                "The file is too large for this mode."
-            ),
-        ),
-        (
-            "expected a full scan",
-            tr!(
-                "Нужен полный скан листа, до 200 Мп.",
-                "Use a full-page scan up to 200 MP."
-            ),
-        ),
-        (
-            "payload hash mismatch",
-            tr!("Не совпадает хеш архива.", "Archive hash mismatch."),
-        ),
-        (
-            "conflicting headers",
-            tr!("Заголовки листа не совпадают.", "Conflicting page headers."),
-        ),
-        (
-            "No such file",
-            tr!("Файл или папка не найдены.", "File or folder not found."),
-        ),
-        (
-            "bad page",
-            tr!("Ошибка чтения листа.", "Could not read the page."),
-        ),
-        (
-            "--page conflicts",
-            tr!(
-                "Номер не совпадает с заголовком.",
-                "Page number conflicts with the header."
-            ),
-        ),
-        (
-            "--page exceeds",
-            tr!(
-                "Номер листа больше числа листов в архиве.",
-                "Page number exceeds archive length."
-            ),
-        ),
-        (
-            "Unsupported",
-            tr!("Формат не поддерживается.", "Unsupported format."),
-        ),
-        (
-            "incorrect password",
-            tr!(
-                "Неверный пароль или повреждённый архив.",
-                "Wrong password or damaged archive."
-            ),
-        ),
-        (
-            "File exists",
-            tr!(
-                "Файл уже существует. Выберите другое имя или папку.",
-                "File already exists. Choose a different name or folder."
-            ),
-        ),
-        (
-            "different archives",
-            tr!(
-                "Сканы из разных архивов. Оставьте один комплект.",
-                "Scans belong to different archives. Keep only one set."
-            ),
-        ),
-        (
-            "no valid archive headers",
-            tr!(
-                "Заголовок не найден. Проверьте сканы.",
-                "No valid headers. Check the scans."
-            ),
-        ),
-        (
-            "missing corner",
-            tr!(
-                "На скане не видны все четыре угла.",
-                "The scan must include all four corners."
-            ),
-        ),
-        (
-            "headers unreadable",
-            tr!(
-                "Не удалось прочитать заголовок.",
-                "Unable to read the header."
-            ),
-        ),
-        (
-            "incomplete recovery",
-            tr!(
-                "Восстановлена только часть файла. Проверьте .partial.json.",
-                "Partial recovery only. See .partial.json."
-            ),
-        ),
-        (
-            "maximum is 255",
-            tr!(
-                "Архив превышает лимит в 255 листов.",
-                "The archive exceeds the 255-sheet limit."
-            ),
-        ),
-        (
-            "Permission denied",
-            tr!(
-                "Нет доступа к файлу или папке.",
-                "Access to the file or folder was denied."
-            ),
-        ),
-        (
-            "unknown calibration",
-            tr!(
-                "Не удалось распознать калибровочный лист.",
-                "Unable to identify the calibration sheet."
-            ),
-        ),
-        (
-            "insufficient contrast",
-            tr!(
-                "Недостаточная контрастность скана.",
-                "Scan contrast is too low."
-            ),
-        ),
+        ("original differs", tr!("error.original_differs")),
+        ("missing data pages", tr!("error.missing_sheets")),
+        ("invalid file name", tr!("error.invalid_name")),
+        ("Файл превышает лимит", tr!("error.file_too_large")),
+        ("expected a full scan", tr!("error.scan_dimensions")),
+        ("payload hash mismatch", tr!("error.archive_hash")),
+        ("conflicting headers", tr!("error.conflicting_headers")),
+        ("No such file", tr!("error.not_found")),
+        ("bad page", tr!("error.page_read")),
+        ("--page conflicts", tr!("error.page_conflict")),
+        ("--page exceeds", tr!("error.page_range")),
+        ("Unsupported", tr!("error.unsupported")),
+        ("incorrect password", tr!("error.password")),
+        ("File exists", tr!("error.exists")),
+        ("different archives", tr!("error.mixed_archives")),
+        ("no valid archive headers", tr!("error.no_headers")),
+        ("missing corner", tr!("error.corners")),
+        ("headers unreadable", tr!("error.header")),
+        ("incomplete recovery", tr!("error.partial")),
+        ("maximum is 255", tr!("error.sheet_limit")),
+        ("Permission denied", tr!("error.permission")),
+        ("unknown calibration", tr!("error.calibration")),
+        ("insufficient contrast", tr!("error.contrast")),
     ] {
         if s.contains(k) {
             return v.into();
@@ -292,6 +172,19 @@ fn readable(s: &str) -> String {
     }
     s.to_string()
 }
+fn interface_fonts() -> FontDefinitions {
+    let mut fonts = FontDefinitions::default();
+    let name = "Noto Sans SC";
+    fonts.font_data.insert(
+        name.into(),
+        FontData::from_static(include_bytes!("../fonts/NotoSansSC-GB2312.ttf")).into(),
+    );
+    for family in [FontFamily::Proportional, FontFamily::Monospace] {
+        fonts.families.get_mut(&family).unwrap().push(name.into());
+    }
+    fonts
+}
+
 fn main() -> eframe::Result {
     language::load();
     let options = eframe::NativeOptions {
@@ -307,6 +200,7 @@ fn main() -> eframe::Result {
         options,
         Box::new(|cc| {
             let ctx = &cc.egui_ctx;
+            ctx.set_fonts(interface_fonts());
             ctx.set_visuals(Visuals::light());
             ctx.global_style_mut(|s| {
                 s.visuals.window_fill = WHITE;
@@ -363,14 +257,7 @@ impl App {
     }
     fn error(&mut self, s: impl ToString) {
         if s.to_string().contains("large file: confirm unpacking") {
-            self.message = Some((
-                tr!(
-                    "Файл больше 128 МиБ. Нажмите «Открыть» для распаковки (до 1 ГиБ).",
-                    "Over 128 MiB. Click Open to unpack up to 1 GiB."
-                )
-                .into(),
-                true,
-            ));
+            self.message = Some((tr!("error.unpack_limit").into(), true));
             return;
         }
         self.message = Some((readable(&s.to_string()), true));
@@ -396,7 +283,7 @@ impl App {
         });
         std::thread::spawn(move || {
             let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(job))
-                .map_err(|_| tr!("Ошибка обработки файла", "File processing failed").to_string())
+                .map_err(|_| tr!("error.processing").to_string())
                 .and_then(|r| r.map_err(|e| e.to_string()));
             let _ = tx.send(result);
             ctx.request_repaint();
@@ -408,7 +295,7 @@ impl App {
         let res = match t.rx.try_recv() {
             Ok(value) => value,
             Err(mpsc::TryRecvError::Empty) => return,
-            Err(mpsc::TryRecvError::Disconnected) => Err("Worker stopped".into()),
+            Err(mpsc::TryRecvError::Disconnected) => Err(tr!("error.worker").into()),
         };
         if t.cancel {
             self.task = None;
@@ -451,7 +338,7 @@ impl App {
             }
             Ok(Event::Report(rows, path)) => {
                 self.report = rows;
-                self.message = Some((tr!("Анализ завершён", "Analysis complete").into(), false));
+                self.message = Some((tr!("calibration.complete").into(), false));
                 self.last_path = Some(path);
             }
         }
@@ -468,29 +355,32 @@ impl App {
         fill(ui, rect(0., 0., 198., h), 0, PALE);
         line(ui, pos2(197., 0.), pos2(197., h), LINE, 1.);
         logo(ui, 21., 27.);
-        let mut choice = usize::from(language::english());
-        segments(
-            ui,
-            rect(11., h - 62., 176., 38.),
-            &["Русский", "English"],
-            &mut choice,
-        );
-        if (choice == 1) != language::english() {
+        let mut choice = language::current();
+        let selector = rect(11., h - 62., 176., 38.);
+        if language::NAMES.len() <= 2 {
+            segments(ui, selector, language::NAMES, &mut choice);
+        } else {
+            ui.scope_builder(UiBuilder::new().max_rect(selector), |ui| {
+                ComboBox::from_id_salt("language")
+                    .width(selector.width())
+                    .show_index(ui, &mut choice, language::NAMES.len(), |i| {
+                        language::NAMES[i]
+                    });
+            });
+        }
+        if choice != language::current() {
             self.clear();
-            if language::select(choice == 1).is_err() {
-                self.error(tr!(
-                    "Не удалось запомнить язык.",
-                    "Could not save the language preference."
-                ));
+            if language::select(choice).is_err() {
+                self.error(tr!("error.language_save"));
             }
             ui.ctx().request_repaint();
         }
         label(ui, 67., 45., "PaperBak", 22., INK);
         for (i, s) in [
-            tr!("Сохранить", "Save"),
-            tr!("Восстановить", "Restore"),
-            tr!("Калибровка", "Calibration"),
-            tr!("Справка", "Help"),
+            tr!("nav.save"),
+            tr!("nav.restore"),
+            tr!("nav.calibration"),
+            tr!("nav.help"),
         ]
         .iter()
         .enumerate()
@@ -522,13 +412,13 @@ impl App {
                 && button(
                     ui,
                     rect(r.right() - 130., r.top() + 8., 130., 34.),
-                    tr!("Отмена", "Cancel"),
+                    tr!("common.cancel"),
                     false,
                     !task.cancel,
                 )
             {
                 task.cancel = true;
-                task.title = tr!("Останавливаю очередь…", "Stopping queue…").into();
+                task.title = tr!("task.stopping").into();
             }
             ui.put(
                 rect(r.left(), r.top() + 14., 22., 22.),
@@ -548,7 +438,7 @@ impl App {
                 && button(
                     ui,
                     rect(r.right() - 124., r.top() + 9., 124., 32.),
-                    tr!("Открыть", "Open"),
+                    tr!("common.open"),
                     false,
                     true,
                 )
@@ -556,14 +446,7 @@ impl App {
                 open(path);
             }
         } else {
-            label(
-                ui,
-                r.left(),
-                r.top() + 25.,
-                tr!("Локальная обработка", "Processed locally"),
-                13.,
-                SUB,
-            );
+            label(ui, r.left(), r.top() + 25., tr!("nav.local"), 13., SUB);
             label(
                 ui,
                 r.right() - 118.,
@@ -575,34 +458,20 @@ impl App {
         }
     }
     fn calibration(&mut self, ui: &mut Ui, r: Rect) {
-        self.title(
-            ui,
-            r,
-            tr!("Калибровка", "Calibration"),
-            tr!(
-                "Проверьте, какой размер клетки подходит вашему принтеру и сканеру.",
-                "Check which cell size works best with your printer and scanner."
-            ),
-        );
+        self.title(ui, r, tr!("nav.calibration"), tr!("calibration.subtitle"));
         let x = r.left();
         let y = r.top() + 87.;
         let w = r.width();
         for (i, (title, desc, cta)) in [
             (
-                tr!("1. Напечатайте образец", "1. Print a sample"),
-                tr!(
-                    "Быстрый тест и три полных листа A4.",
-                    "Quick test and three full A4 sheets."
-                ),
-                tr!("Создать комплект", "Create test sheets"),
+                tr!("calibration.print_step"),
+                tr!("calibration.sample_description"),
+                tr!("calibration.generate"),
             ),
             (
-                tr!("2. Отсканируйте лист", "2. Scan the sheet"),
-                tr!(
-                    "PNG или TIFF, 600 или 1200 dpi, без обрезки.",
-                    "PNG or TIFF, 600 or 1200 dpi, uncropped."
-                ),
-                tr!("Выбрать скан", "Choose a scan"),
+                tr!("calibration.scan_step"),
+                tr!("calibration.scan_requirements"),
+                tr!("calibration.choose_scan"),
             ),
         ]
         .iter()
@@ -616,32 +485,18 @@ impl App {
             if button(ui, rect(off + 22., y + 102., 185., 42.), cta, i == 1, true) {
                 if i == 0 {
                     if let Some(dir) = FileDialog::new()
-                        .set_title(tr!(
-                            "Папка для комплекта",
-                            "Choose a destination for the test sheets"
-                        ))
+                        .set_title(tr!("calibration.destination"))
                         .pick_folder()
                     {
                         let path = unique(&dir, "PaperBak Calibration");
-                        self.start(
-                            ui.ctx(),
-                            tr!(
-                                "Готовлю калибровочные листы…",
-                                "Preparing calibration sheets…"
-                            ),
-                            move || {
-                                core::private_dir(&path)?;
-                                core::generate(&path)?;
-                                Ok(Event::Saved(
-                                    tr!(
-                                        "Готово. Печатайте при масштабе 100%.",
-                                        "Ready. Print at 100% scale."
-                                    )
-                                    .into(),
-                                    path.join("calibration.pdf"),
-                                ))
-                            },
-                        );
+                        self.start(ui.ctx(), tr!("calibration.creating"), move || {
+                            core::private_dir(&path)?;
+                            core::generate(&path)?;
+                            Ok(Event::Saved(
+                                tr!("calibration.ready").into(),
+                                path.join("calibration.pdf"),
+                            ))
+                        });
                     }
                 } else if let Some(file) = scan_dialog().pick_file() {
                     self.analyze(ui.ctx(), file)
@@ -649,33 +504,16 @@ impl App {
             }
         }
         let y = y + 206.;
-        label(
-            ui,
-            x,
-            y,
-            tr!("Результаты сканирования", "Scan results"),
-            19.,
-            INK,
-        );
+        label(ui, x, y, tr!("calibration.results"), 19., INK);
         if self.report.is_empty() {
-            label(
-                ui,
-                x,
-                y + 42.,
-                tr!(
-                    "После анализа здесь появятся результаты для каждого размера клетки.",
-                    "Results for each cell size will appear here after analysis."
-                ),
-                15.,
-                SUB,
-            );
+            label(ui, x, y + 42., tr!("calibration.empty"), 15., SUB);
         } else {
             for (i, name) in [
-                tr!("Модуль", "Cell size"),
-                tr!("Метки", "Markers"),
-                tr!("Ошибки байтов", "Byte error rate"),
-                tr!("Макс. в слове", "Max per word"),
-                tr!("Коррекция", "Correction"),
+                tr!("calibration.cell_size"),
+                tr!("calibration.markers"),
+                tr!("calibration.byte_errors"),
+                tr!("calibration.max_errors"),
+                tr!("calibration.correction"),
             ]
             .iter()
             .enumerate()
@@ -686,14 +524,14 @@ impl App {
                 let ty = y + 80. + i as f32 * 42.;
                 line(ui, pos2(x, ty - 20.), pos2(r.right(), ty - 20.), LINE, 1.);
                 let mode = if row.max <= 16 {
-                    "Medium"
+                    tr!("ecc.medium")
                 } else if row.max <= 32 {
-                    "High"
+                    tr!("ecc.high")
                 } else {
-                    tr!("Вне предела", "Over limit")
+                    tr!("calibration.over_limit")
                 };
                 for (j, t) in [
-                    tf!("{} т.", "{} dots", row.module),
+                    tr!("calibration.dots", row.module),
                     format!("{}/{}", row.found, row.marks),
                     format!("{:.3} %", row.rate * 100.),
                     row.max.to_string(),
@@ -716,61 +554,50 @@ impl App {
                     );
                 }
             }
-            label(
-                ui,
-                x,
-                y + 258.,
-                tr!(
-                    "Предел на слово из 255 байт — 16 ошибок для Medium и 32 для High.",
-                    "Limit per 255-byte word is 16 errors for Medium and 32 for High."
-                ),
-                14.,
-                SUB,
-            );
+            label(ui, x, y + 258., tr!("calibration.limits"), 14., SUB);
         }
     }
     fn analyze(&mut self, ctx: &Context, file: PathBuf) {
         if let Some(dir) = FileDialog::new()
-            .set_title(tr!(
-                "Папка для результатов анализа",
-                "Choose a folder for the analysis results"
-            ))
+            .set_title(tr!("calibration.report_folder"))
             .pick_folder()
         {
             let out = unique(&dir, "PaperBak Report");
             self.report.clear();
-            self.start(
-                ctx,
-                tr!(
-                    "Анализирую калибровочный скан…",
-                    "Analyzing calibration scan…"
-                ),
-                move || {
-                    core::private_dir(&out)?;
-                    Ok(Event::Report(core::calibration(&file, &out)?, out))
-                },
-            );
+            self.start(ctx, tr!("calibration.analyzing"), move || {
+                core::private_dir(&out)?;
+                Ok(Event::Report(core::calibration(&file, &out)?, out))
+            });
         }
     }
     fn help(&self, ui: &Ui, r: Rect) {
-        self.title(
-            ui,
-            r,
-            tr!("Как пользоваться PaperBak", "Using PaperBak"),
-            tr!(
-                "Файл хранится на листах A4. Проверяйте сканы до удаления оригинала.",
-                "Save a file on A4 paper. Verify the scans before deleting the original."
+        self.title(ui, r, tr!("help.title"), tr!("help.intro"));
+        for (i, (title, a, b)) in [
+            (tr!("help.create"), tr!("help.compact"), tr!("help.simple")),
+            (
+                tr!("help.print"),
+                tr!("help.print_settings"),
+                tr!("help.recovery"),
             ),
-        );
-        for (i,(title,a,b)) in [
- (tr!("Создание архива", "Creating an archive"),tr!("Компактный режим сжимает файл. При шифровании сохраните фразу отдельно от PDF.", "Compact mode compresses the file. Store the passphrase separately from the PDF."),tr!("В простом режиме имя и байты файла читаются с бумаги без пароля.", "In Simple mode anyone can read the file name and data directly from the sheet.")),
- (tr!("Печать", "Printing"),tr!("Выберите A4 и масштаб 100%. Отключите подгонку, экономию чернил и двустороннюю печать.", "Select A4 and print at 100%. Disable scaling, ink saving and double-sided printing."),tr!("Резервные листы заменяют потерянные. Для проверки печати используйте калибровку.", "Recovery sheets replace missing pages. Use Calibration to check print quality.")),
- (tr!("Сканирование", "Scanning"),tr!("Сохраните каждый лист целиком, включая угловые метки, в PNG или TIFF, 600 dpi.", "Scan each entire sheet, including all corner marks, as PNG or TIFF at 600 dpi."),tr!("Можно добавить исходный PDF PaperBak вместе со сканами того же архива.", "You can combine a PaperBak PDF with scans of the same archive.")),
- (tr!("Ручное чтение", "Manual decoding"),tr!("Чёрная клетка — 1. Сложите веса чёрных клеток слева направо: 128, 64, 32, 16, 8, 4, 2, 1.", "Black represents 1. Add the weights of black cells from left to right: 128, 64, 32, 16, 8, 4, 2, 1."),tr!("Пропустите XOR, блок Reed–Solomon и резерв. Остановитесь на длине файла в байтах.", "Skip XOR, Reed–Solomon and recovery sheets. Stop at the file size in bytes."))
- ].iter().enumerate(){
- let y=r.top()+100.+i as f32*122.;label(ui,r.left(),y,title,18.,ACC);
- label(ui,r.left(),y+31.,a,14.,INK);label(ui,r.left(),y+55.,b,14.,SUB);
- }
+            (
+                tr!("help.scan"),
+                tr!("help.scan_settings"),
+                tr!("help.combine"),
+            ),
+            (
+                tr!("help.manual"),
+                tr!("help.bit_weights"),
+                tr!("help.manual_stop"),
+            ),
+        ]
+        .iter()
+        .enumerate()
+        {
+            let y = r.top() + 100. + i as f32 * 122.;
+            label(ui, r.left(), y, title, 18., ACC);
+            label(ui, r.left(), y + 31., a, 14., INK);
+            label(ui, r.left(), y + 55., b, 14., SUB);
+        }
     }
 }
 fn unique(dir: &Path, name: &str) -> PathBuf {
@@ -783,7 +610,7 @@ fn unique(dir: &Path, name: &str) -> PathBuf {
     path
 }
 fn scan_dialog() -> FileDialog {
-    FileDialog::new().add_filter(tr!("Сканы", "Scans"), &["png", "tiff", "tif"])
+    FileDialog::new().add_filter(tr!("common.scans"), &["png", "tiff", "tif"])
 }
 impl eframe::App for App {
     fn logic(&mut self, ctx: &Context, _: &mut eframe::Frame) {
@@ -821,7 +648,7 @@ impl eframe::App for App {
             if !files.is_empty() {
                 match self.tab {
                     0 if files.len() == 1 => self.choose(ctx, files[0].clone()),
-                    0 => self.error(tr!("Выберите один файл.", "Select one file.")),
+                    0 => self.error(tr!("error.select_one")),
                     1 => self.add_scans(ctx, files),
                     2 => self.analyze(ctx, files[0].clone()),
                     _ => {}

@@ -1,6 +1,6 @@
 # PaperBak — project specification v0.7
 
-English · [Русский](paperbak-spec.md)
+English · [Русский](paperbak-spec.md) · [Deutsch](paperbak-spec.de.md) · [Français](paperbak-spec.fr.md) · [Español](paperbak-spec.es.md) · [Português (Brasil)](paperbak-spec.pt-BR.md) · [Italiano](paperbak-spec.it.md) · [Polski](paperbak-spec.pl.md) · [Українська](paperbak-spec.uk.md) · [简体中文](paperbak-spec.zh-CN.md)
 
 PaperBak stores one file in a PDF of A4 sheets. It can recover the file from scans of printed sheets. The desktop app for macOS and Ubuntu also accepts the original PaperBak PDF.
 
@@ -228,7 +228,11 @@ paperbak analyze <SCAN> [-o <DIR>]
 
 ## 10. Desktop app for macOS and Ubuntu
 
-The **Русский / English** selector appears below **Help**. The app stores the choice in `~/Library/Application Support/PaperBak/language` on macOS. On Linux it uses `$XDG_CONFIG_HOME/paperbak/language` or `~/.config/paperbak/language` by default. All processing is local. Reading, compression, PDF creation, page processing, recovery and Argon2id run in background tasks.
+Source builds offer ten languages in a dropdown. The language selector appears below **Help**. The app stores the choice in `~/Library/Application Support/PaperBak/language` on macOS. On Linux it uses `$XDG_CONFIG_HOME/paperbak/language` or `~/.config/paperbak/language` by default. All processing is local. Reading, compression, PDF creation, page processing, recovery and Argon2id run in background tasks.
+
+In current source builds the GUI uses [JSON catalogs](locales/). A saved language code takes priority. On first launch the app checks macOS language preferences or Linux locale variables, trying the exact tag first and then a less specific tag (for example, `ru-RU` → `ru`). English is the fallback.
+
+The build embeds the catalogs and rejects duplicate or unknown keys, blank values and incompatible formatting parameters. Missing strings fall back to English and fail the translation completeness test in CI. The interface language does not affect printed instructions.
 
 ### 10.1. Save
 

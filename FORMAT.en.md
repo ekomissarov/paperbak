@@ -1,6 +1,6 @@
 # PaperBak v1 · protected and simple
 
-English · [Русский](FORMAT.md)
+English · [Русский](FORMAT.md) · [Deutsch](FORMAT.de.md) · [Français](FORMAT.fr.md) · [Español](FORMAT.es.md) · [Português (Brasil)](FORMAT.pt-BR.md) · [Italiano](FORMAT.it.md) · [Polski](FORMAT.pl.md) · [Українська](FORMAT.uk.md) · [简体中文](FORMAT.zh-CN.md)
 
 The format specification and test vectors in this document are dedicated to the public domain under [CC0 1.0 Universal](LICENSE-CC0).
 

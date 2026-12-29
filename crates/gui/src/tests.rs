@@ -1,8 +1,9 @@
 use super::*;
 
 #[test]
-fn bilingual_sheet_forecast() {
+fn multilingual_sheet_forecast() {
     let ctx = Context::default();
+    ctx.set_fonts(interface_fonts());
     let mut app = App::default();
     let frame = |app: &mut App, events: Vec<eframe::egui::Event>| {
         let input = RawInput {
@@ -34,20 +35,25 @@ fn bilingual_sheet_forecast() {
     let ru = frame(&mut app, vec![]);
     assert!(ru.contains("Данные: 1    +    Резерв: 0"), "{ru}");
     app.draft.settings.density = 2;
-    let pos = pos2(143., 667.);
-    for pressed in [true, false] {
-        frame(
-            &mut app,
-            vec![
-                eframe::egui::Event::PointerMoved(pos),
-                eframe::egui::Event::PointerButton {
-                    pos,
-                    button: PointerButton::Primary,
-                    pressed,
-                    modifiers: Modifiers::NONE,
-                },
-            ],
-        );
+    if language::NAMES.len() == 2 {
+        let pos = pos2(143., 667.);
+        for pressed in [true, false] {
+            frame(
+                &mut app,
+                vec![
+                    eframe::egui::Event::PointerMoved(pos),
+                    eframe::egui::Event::PointerButton {
+                        pos,
+                        button: PointerButton::Primary,
+                        pressed,
+                        modifiers: Modifiers::NONE,
+                    },
+                ],
+            );
+        }
+    } else {
+        // With more than two catalogs the sidebar uses a dropdown.
+        language::select(language::find("en").unwrap()).unwrap();
     }
     let en = frame(&mut app, vec![]);
     assert!(
@@ -64,6 +70,17 @@ fn bilingual_sheet_forecast() {
         stronger.contains("Data: 2    +    Recovery: 2") && !stronger.contains("81.395 KB"),
         "{stronger}"
     );
+    for (index, name) in language::NAMES.iter().enumerate() {
+        language::select(index).unwrap();
+        let rendered = frame(&mut app, vec![]);
+        assert!(rendered.contains(tr!("nav.help")), "{name}: {rendered}");
+        assert!(
+            rendered.contains(&tr!("create.sheet_counts", 2, 2)),
+            "{name}: {rendered}"
+        );
+    }
+    language::select(language::find("ru").unwrap()).unwrap();
+    assert!(frame(&mut app, vec![]).contains("Справка"));
     let pdf = data.render(6, 32, None, None).unwrap();
     assert_eq!((pdf.pages, pdf.extra), (2, 1));
     let im = preview::raster(&pdf.bytes, 3).unwrap();
@@ -420,4 +437,19 @@ fn mixed_headers_rejected_before_restore() {
         "{screen}"
     );
     assert!(app.task.is_none() && app.recovered.is_none());
+}
+
+#[test]
+fn interface_fonts_cover_all_translations() {
+    let ctx = Context::default();
+    ctx.set_fonts(interface_fonts());
+    let _ = ctx.run_ui(Default::default(), |ui| {
+        let missing: String = ui.fonts_mut(|fonts| {
+            language::GLYPHS
+                .chars()
+                .filter(|&c| !c.is_whitespace() && !fonts.has_glyph(&FontId::proportional(15.), c))
+                .collect()
+        });
+        assert!(missing.is_empty(), "Missing glyphs: {missing}");
+    });
 }
