@@ -1,10 +1,10 @@
-# PaperBak — project specification v0.6
+# PaperBak — project specification v0.7
 
 English · [Русский](paperbak-spec.md)
 
 PaperBak stores one file in a PDF of A4 sheets. It can recover the file from scans of printed sheets. The desktop app for macOS and Ubuntu also accepts the original PaperBak PDF.
 
-This document describes implementation 0.1.1 at stage 10. The archive format remains **v1**. See the [format specification](FORMAT.en.md) for exact encoding rules, coordinates and test vectors, and the [README](README.md) for build instructions and examples. Sections 13–14 cover outstanding tests and future decisions.
+This document describes the 0.1.1 app and CLI, plus the standalone Python decoder. The archive format remains **v1**. See the [format specification](FORMAT.en.md) for exact encoding rules, coordinates and test vectors, and the [README](README.md) for build instructions and examples. Sections 13–14 cover outstanding tests and future decisions.
 
 ## 1. Goals and scope
 
@@ -171,7 +171,7 @@ Each sheet includes brief instructions in Russian and English.
 
 > Each row contains bytes. Each group of 8 cells represents one byte. Black means 1 and white means 0. From left to right the cell weights are 128, 64, 32, 16, 8, 4, 2 and 1. Read rows from top to bottom, bytes from left to right and sheets in numerical order. Omit the last group in each row, which checks the other groups using XOR. Skip the Reed–Solomon block and parity sheets. Stop after the number of bytes shown in the file length field.
 
-## 8. Decoder
+## 8. Rust decoder
 
 1. Convert the source to grayscale. For PDFs the GUI uses CoreGraphics on macOS and Poppler/Cairo on Ubuntu to process each page separately in memory at 4960 × 7016 pixels. It writes no intermediate PNGs to disk.
 2. Normalize contrast, determine orientation from the corner markers and align the sheet. Read both header copies as described in section 3.
@@ -196,6 +196,17 @@ Protected supports only complete recovery. In simple, if a header is known but t
 - Hidden names, invisible bidirectional text controls and ambiguous filename endings require a safe replacement name before saving. Use `decode --name FILE_NAME` in the CLI or the rename dialog in the GUI. Legacy headers remain readable under the original rules.
 - A separate `paperbak-render` process handles input PDFs. Each document has a 120-second CPU budget. I/O times out after 20 seconds without progress. On macOS the helper checks resident memory periodically and exits above 1 GiB. On Linux the helper limits its address space to 1 GiB, disables core dumps and sets no_new_privs. Linux previews of generated PDFs use the same helper. A separate process does not provide full OS isolation.
 - Automatic decompression stops at 128 MiB. Explicitly choosing **Unlock / Open** allows decompression up to 1 GiB. For encrypted archives, the GUI displays Argon2id memory requirements before password entry.
+
+### 8.2. Independent Python decoder
+
+[paperbak_restore.py](recovery/paperbak_restore.py) recovers both v1 profiles without Rust, Cargo or an installed copy of PaperBak. See the [setup and examples](README.md#recover-with-python) in the README. The limits in section 8.1 apply to the Rust implementation.
+
+- The script accepts PNG, TIFF, PDF and directory inputs. It groups sheets by shared header fields and keeps the verified duplicate with the fewest corrections.
+- For protected sheets, it tracks cell boundary shifts along rows and columns using synchronization marks as anchors. For Simple, it marks bytes belonging to uncorrectable codewords.
+- Each archive requires at least one readable header. For protected sheets with missing headers, the decoder tries indices using the mask and error correction. For Simple, it infers the number when one unknown sheet and one open position remain. Otherwise supply `--page N=SCAN` for each such sheet of a single archive. Numbers start at 1. The full payload hash confirms provisional assignments.
+- Scans may contain up to 200 megapixels with a shorter side of at least 1,000 pixels. PDFs may contain up to 255 pages. A separate PDFium process renders grayscale pages at 600 dpi up to 40 megapixels. Each invocation has a 35-second timeout. This process has no full OS sandbox.
+- Use a separate output directory on a filesystem that supports hard links. The script writes and syncs a temporary file before publishing it without replacing an existing path. New files have mode `0600` on macOS and Linux. For complete output, it skips identical files and adds a numeric suffix when contents differ.
+- Exit status 0 means all recognized archives were recovered. Unreadable inputs may be skipped. When Simple sheets are insufficient, the script writes the map and data described in section 8 and returns 1. Protected archives yield no partial output.
 
 ## 9. CLI
 
@@ -259,6 +270,7 @@ paperbak/
   crates/core/  # format, ECC, cryptography, rendering, recognition
   crates/cli/   # clap, rpassword
   crates/gui/   # eframe/egui
+  recovery/paperbak_restore.py
 ```
 
 The [build-macos.sh](scripts/build-macos.sh) script builds a locally signed `dist/PaperBak.app` for macOS 13 or later. Optionally set `PAPERBAK_SIGN_IDENTITY` to a Developer ID identity. Notarization for distribution is a separate step. Build the CLI separately with `cargo build --release -p paperbak`.
@@ -299,6 +311,7 @@ The set contains `calibration.pdf` and four reference PNGs. Analysis produces `r
 - Scans yielded `julia.png` (111,175 bytes), including recovery from sheets 1 and 3 with sheet 2 missing, and `пример.txt` (64 bytes) in simple. See [demo](demo/) for originals and PDFs.
 - Automated tests cover the format, recovery from PDFs and mixed PDF and scan inputs, sheet estimates, filename and size display, and correct and incorrect passwords. Run `cargo test --release --workspace` for the regular suite. Run `cargo test --release --workspace -- --include-ignored` to include Epson tests when `democode2.png`, `democode3.png`, `democode4.png`, `p1.png`, `p3.png` and `simple.png` are available locally in `scans/`.
 - Ubuntu 24.04 packages were installed and launched with X11 and Wayland in ARM64 and emulated AMD64 containers. Both read all three pages of the macOS demo PDF and recovered the original files from the Epson scans. macOS recovered `julia.png` from pages 1 and 3 of archives created by both Linux builds. The full encrypted preview test with a 1 GiB Argon2id allocation ran only on macOS due to limited Docker memory.
+- The Python decoder recovered `julia.png` (111,175 bytes) from the Epson L3210 scan `democode5.png` and separately from `p1.png` and `p3.png` without sheet 2. It recovered `пример.txt` (64 bytes) from `simple.png`. All results matched the originals byte for byte.
 
 ## 14. Open decisions
 

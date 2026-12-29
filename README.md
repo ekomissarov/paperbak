@@ -16,7 +16,7 @@ flowchart LR
     E --> F[Verify bytes]
 ```
 
-[Choose recovery sheets](#how-many-recovery-sheets-do-i-need) · [macOS](#install-on-macos) · [Ubuntu](#install-on-ubuntu) · [Try the demo](#try-it-without-a-printer) · [Print a backup](#make-and-test-a-paper-backup) · [Use the CLI](#command-line)
+[Choose recovery sheets](#how-many-recovery-sheets-do-i-need) · [macOS](#install-on-macos) · [Ubuntu](#install-on-ubuntu) · [Try the demo](#try-it-without-a-printer) · [Print a backup](#make-and-test-a-paper-backup) · [Use the CLI](#command-line) · [Python](#recover-with-python)
 
 ## Download PaperBak 0.1.1
 
@@ -193,6 +193,32 @@ The CLI reads **PNG or TIFF scans**. Use the desktop app for direct PDF import. 
 ```
 
 `info` reads one sheet's header. `verify` compares the decoded bytes without writing a file. `decode` writes to a directory. Archive export and recovery refuse to overwrite existing files. Treat files recovered from unfamiliar sources with care.
+
+## Recover with Python
+
+Download [paperbak_restore.py](recovery/paperbak_restore.py) to recover v1 Compact and Simple archives from PNG, TIFF or PDF without the app or Rust. The script is available separately in the repository. The 0.1.1 installers do not include it.
+
+To try it without a printer, run these commands from the repository root on macOS or Ubuntu with Python 3.10 or later and `venv`.
+
+```sh
+python3 -m venv ~/.venvs/paperbak
+. ~/.venvs/paperbak/bin/activate
+python -m pip install numpy 'Pillow>=9.1' pypdfium2 zstandard 'cryptography>=44'
+python recovery/paperbak_restore.py -o restored/demo demo/parity-test.pdf
+cmp demo/julia.png restored/demo/julia.png
+```
+
+If `cmp` exits silently with status 0, all 111,175 bytes match. Scans require NumPy and Pillow. Add pypdfium2 for PDFs, zstandard for compressed archives and cryptography with Argon2id support for encrypted archives. The script includes a BLAKE3 implementation, so the `blake3` package is optional.
+
+If you have only sheets 1 and 3 from this example, substitute your own scan paths below. Sheet 3 supplies the recovery data for sheet 2.
+
+```sh
+python recovery/paperbak_restore.py -o restored/scans scans/p1.png scans/p3.png
+```
+
+If you downloaded only the script, replace `recovery/paperbak_restore.py` with its location. You can pass a folder instead of individual files. Input and output default to the current directory. Use a separate empty folder with `-o` and trusted inputs. PDF rendering runs in a separate process without a full OS sandbox.
+
+Each archive needs at least one readable header. If the number of a headerless Simple sheet is ambiguous, use `--page 2=unknown.png`. Sheet numbers start at 1. Encrypted archives prompt for the passphrase. Insufficient Simple sheets can produce [partial recovery files](#incomplete-simple-archives) and exit status 1.
 
 ## Read a Simple sheet by hand
 

@@ -82,6 +82,8 @@ Any D distinct usable blocks suffice. Select one parity row for each missing dat
 
 For flags 3, verify the tag and decrypt. For flags 1 or 3, then decompress exactly one frame with a window of at most 128 MiB. Reject trailing bytes, data sizes above 1 GiB and any mismatch with the declared length. Verify the file hash. On failure, do not output a recovered file.
 
+**Implementation example.** The [Python decoder](https://github.com/ekomissarov/paperbak/blob/main/recovery/paperbak_restore.py) reads both v1 profiles independently of the app. See the [recovery instructions](https://github.com/ekomissarov/paperbak/blob/main/README.md#recover-with-python). Implementations may choose their own scan recognition algorithms.
+
 ## Test vectors
 
 The [reference values](crates/core/vectors/protected-v1.txt) use flags 0, filename `a`, the three ASCII bytes `abc` as file contents, identifier 00 01 … 0f, m = 5 and P = 32. In line order, the file contains all 234 header bytes in hex, the first 32 mask bytes in hex, the stride in decimal and the BLAKE3 digest of the first N physical bytes after masking. The test `archive::tests::vector` checks these values.
