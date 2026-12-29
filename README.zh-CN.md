@@ -1,6 +1,6 @@
 # PaperBak
 
-[English](README.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Українська](README.uk.md) · 简体中文 · [下载](#download-paperbak-011)
+[English](README.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Українська](README.uk.md) · 简体中文 · [下载](#download-paperbak-012)
 
 > 本文为机器翻译，如有疑问请参阅英文原文。 [English](README.md)
 
@@ -22,21 +22,21 @@ flowchart LR
 
 [恢复页](#how-many-recovery-sheets-do-i-need) · [macOS](#install-on-macos) · [Ubuntu](#install-on-ubuntu) · [试用示例](#try-it-without-a-printer) · [打印备份](#make-and-test-a-paper-backup) · [命令行](#command-line) · [Python](#recover-with-python)
 
-<a id="download-paperbak-011"></a>
+<a id="download-paperbak-012"></a>
 
-## 下载 PaperBak 0.1.1
+## 下载 PaperBak 0.1.2
 
 从同一行下载安装器并校验和。 将这两个文件保存在一个文件夹中。 安装预编译软件包无需 Rust。
 
 | 系统 | 安装器 | 校验和 | 安装 |
 |---|---|---|---|
-| macOS 13+ · Apple Silicon | [PaperBak-0.1.1-macOS-arm64.dmg](https://github.com/ekomissarov/paperbak/releases/download/v0.1.1/PaperBak-0.1.1-macOS-arm64.dmg) | [SHA-256](https://github.com/ekomissarov/paperbak/releases/download/v0.1.1/PaperBak-0.1.1-macOS-arm64.dmg.sha256) | [macOS](#install-on-macos) |
-| Ubuntu 24.04 · Intel / AMD (amd64) | [paperbak_0.1.1_amd64.deb](https://github.com/ekomissarov/paperbak/releases/download/v0.1.1/paperbak_0.1.1_amd64.deb) | [SHA-256](https://github.com/ekomissarov/paperbak/releases/download/v0.1.1/paperbak_0.1.1_amd64.deb.sha256) | [Ubuntu](#install-on-ubuntu) |
-| Ubuntu 24.04 · ARM64 | [paperbak_0.1.1_arm64.deb](https://github.com/ekomissarov/paperbak/releases/download/v0.1.1/paperbak_0.1.1_arm64.deb) | [SHA-256](https://github.com/ekomissarov/paperbak/releases/download/v0.1.1/paperbak_0.1.1_arm64.deb.sha256) | [Ubuntu](#install-on-ubuntu) |
+| macOS 13+ · Apple Silicon | [PaperBak-0.1.2-macOS-arm64.dmg](https://github.com/ekomissarov/paperbak/releases/download/v0.1.2/PaperBak-0.1.2-macOS-arm64.dmg) | [SHA-256](https://github.com/ekomissarov/paperbak/releases/download/v0.1.2/PaperBak-0.1.2-macOS-arm64.dmg.sha256) | [macOS](#install-on-macos) |
+| Ubuntu 24.04 · Intel / AMD (amd64) | [paperbak_0.1.2_amd64.deb](https://github.com/ekomissarov/paperbak/releases/download/v0.1.2/paperbak_0.1.2_amd64.deb) | [SHA-256](https://github.com/ekomissarov/paperbak/releases/download/v0.1.2/paperbak_0.1.2_amd64.deb.sha256) | [Ubuntu](#install-on-ubuntu) |
+| Ubuntu 24.04 · ARM64 | [paperbak_0.1.2_arm64.deb](https://github.com/ekomissarov/paperbak/releases/download/v0.1.2/paperbak_0.1.2_arm64.deb) | [SHA-256](https://github.com/ekomissarov/paperbak/releases/download/v0.1.2/paperbak_0.1.2_arm64.deb.sha256) | [Ubuntu](#install-on-ubuntu) |
 
-[释放笔记和所有文件](https://github.com/ekomissarov/paperbak/releases/tag/v0.1.1)
+[释放笔记和所有文件](https://github.com/ekomissarov/paperbak/releases/tag/v0.1.2)
 
-从源码构建的应用支持十种界面语言。 0.1.1 型安装机只包括英语和俄语。
+PaperBak 0.1.2 支持十种界面语言。请在侧边栏的“帮助”下方选择语言。
 
 ## 选择模式
 
@@ -76,14 +76,14 @@ flowchart LR
 DMG 型仅供 Apple Silicon Macs使用。 在终端中,请访问包含下载内容的文件夹,并验证磁盘图像。
 
 ```sh
-shasum -a 256 -c PaperBak-0.1.1-macOS-arm64.dmg.sha256
+shasum -a 256 -c PaperBak-0.1.2-macOS-arm64.dmg.sha256
 ```
 
 1. 如果检查报告为 `OK`,请打开 `.dmg` 文件。
 2. 把 **PaperBak.app** 拖到 **应用程序** 号。
 3. 弹出磁盘映像,并从应用程序中发射 **PaperBak**。
 
-0.1.1 版本在当地签名,尚未由苹果公司公证。 如果 macOS 无法验证开发者,而你信任源,在第一次发射尝试后到 **系统设置 ~ 隐私和安全**,并选择 **无论如何打开** 为 PaperBak。 见 [Apple 说明](https://support.apple.com/en-us/102445)。
+0.1.2 版本在当地签名,尚未由苹果公司公证。 如果 macOS 无法验证开发者,而你信任源,在第一次发射尝试后到 **系统设置 ~ 隐私和安全**,并选择 **无论如何打开** 为 PaperBak。 见 [Apple 说明](https://support.apple.com/en-us/102445)。
 
 ### 从源码构建 macOS 应用
 
@@ -102,12 +102,12 @@ open dist/PaperBak.app
 
 ## 安装于 Ubuntu
 
-跑 `dpkg --print-architecture` 并匹配结果(`amd64` 或 `arm64`) [下载表格](#download-paperbak-011)。 Ubuntu 号, [本地构建软件包](#build-the-ubuntu-package) 号。
+跑 `dpkg --print-architecture` 并匹配结果(`amd64` 或 `arm64`) [下载表格](#download-paperbak-012)。 Ubuntu 号, [本地构建软件包](#build-the-ubuntu-package) 号。
 
 在包含 `.deb` 和 `.sha256` 文件的文件夹中打开一个终端。 这些命令核查校验和,并安装和发射 PaperBak,只有在匹配的情况下。
 
 ```sh
-pkg="paperbak_0.1.1_$(dpkg --print-architecture).deb"
+pkg="paperbak_0.1.2_$(dpkg --print-architecture).deb"
 sha256sum -c "$pkg.sha256" && sudo apt install "./$pkg" && paperbak-gui
 ```
 
@@ -125,7 +125,7 @@ sudo apt install git build-essential pkg-config python3 libpoppler-glib-dev libw
 git clone https://github.com/ekomissarov/paperbak.git
 cd paperbak
 ./scripts/build-ubuntu.sh
-sudo apt install "./dist/paperbak_0.1.1_$(dpkg --print-architecture).deb"
+sudo apt install "./dist/paperbak_0.1.2_$(dpkg --print-architecture).deb"
 ```
 
 用于开发 `cargo run --locked --release -p paperbak-gui`。 GUI 需要工作型的OpenGL/ EGL 驱动程序,以及一个带有文件选择器后端的 XDG 桌面门户。 允许对桌面的内存,除了默认的 1 GiB Argon2id 加密归档分配外, PDF 渲染和扫描。 包在 `/usr/lib/paperbak/` 下安装了它的帮助器。 保留与 GUI 的 PDF 导入和预览。 归档馆在两个平台上都使用相同的 v1 格式。
@@ -220,7 +220,7 @@ CLI 读作 **PNG 或 TIFF 扫描**。 使用桌面应用程序直接导入 PDF�
 
 ## 使用 Python 恢复
 
-下载 [paperbak_restore.py](recovery/paperbak_restore.py),从 PNG, TIFF 或 PDF 中收回 v1, Compact 和 Simple 归档,没有app或 Rust。 脚本在寄存器中单独提供。 0.1.1 安装机不包括。
+下载 [paperbak_restore.py](recovery/paperbak_restore.py),从 PNG, TIFF 或 PDF 中收回 v1, Compact 和 Simple 归档,没有app或 Rust。 脚本在寄存器中单独提供。 0.1.2 安装机不包括。
 
 为了在没有打印机的情况下尝试,在 macOS 或 Ubuntu 上从寄存器根运行这些命令,使用 Python 3.10 或以后的 `venv`。
 

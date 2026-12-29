@@ -25,6 +25,15 @@ jobs:
       - run: cargo +stable test --locked --release --workspace
       - run: RUSTUP_TOOLCHAIN=stable ./scripts/build-macos.sh
       - run: codesign --verify --strict --deep dist/PaperBak.app
+      - name: Package the Apple Silicon installer
+        if: github.event_name == 'push' && github.ref == 'refs/tags/v0.1.2'
+        run: ./scripts/package-macos.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: github.event_name == 'push' && github.ref == 'refs/tags/v0.1.2'
+        with:
+          name: paperbak-macos
+          path: dist/PaperBak-*.dmg*
+          if-no-files-found: error
   ubuntu:
     strategy:
       fail-fast: false
@@ -62,3 +71,62 @@ jobs:
           persist-credentials: false
       - run: cargo install cargo-audit --version 0.23.0 --locked
       - run: cargo audit --deny warnings
+
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/tags/v0.1.2'
+    needs: [macos, ubuntu, rustsec]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Verify the three tested installers and publish PaperBak 0.1.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          for runner in macos ubuntu-24.04 ubuntu-24.04-arm; do
+            gh run download "$GITHUB_RUN_ID" --name "paperbak-$runner" --dir packages
+          done
+          cd packages
+          version=${GITHUB_REF_NAME#v}
+          files=("PaperBak-$version-macOS-arm64.dmg")
+          for arch in amd64 arm64; do
+            deb="paperbak_${version}_${arch}.deb"
+            test "$(dpkg-deb -f "$deb" Version)" = "$version"
+            test "$(dpkg-deb -f "$deb" Architecture)" = "$arch"
+            files+=("$deb")
+          done
+          for file in "${files[@]}"; do
+            sha256sum "$file" | cmp - "$file.sha256"
+            cat "$file.sha256" >> SHA256SUMS
+          done
+          sha256sum --check SHA256SUMS
+          cat > notes.md <<'NOTES'
+          PaperBak 0.1.2 brings ten interface languages to macOS and Ubuntu. Choose your language below **Help** in the sidebar. The app remembers your choice.
+
+          English · Русский · Deutsch · Français · Español · Português (Brasil) · Italiano · Polski · Українська · 简体中文
+
+          ### What's changed
+
+          - Added eight languages, automatic language detection and a bundled font for simplified Chinese.
+          - Added translations of the README, project specification and v1 format reference. The new documentation translations are machine-assisted.
+          - Updated the build dependency serde_json to 1.0.157 to address three RustSec advisories.
+          - Added a standalone [Python recovery tool](https://github.com/ekomissarov/paperbak/blob/v0.1.2/recovery/paperbak_restore.py) as a separate download.
+
+          **Archive format v1 is unchanged.** Existing PDFs and printed backups remain compatible. Printed instructions remain in English and Russian.
+
+          ### Install
+
+          - **macOS 13 or later, Apple Silicon** — open the DMG and drag PaperBak into Applications. The app is ad hoc signed and has not been notarized by Apple.
+          - **Ubuntu 24.04** — select the DEB matching `dpkg --print-architecture` and run `sudo apt install ./paperbak_0.1.2_$(dpkg --print-architecture).deb` in the download folder.
+
+          Verify your installer with its matching .sha256 file or SHA256SUMS.
+
+          [Installation guides in ten languages](https://github.com/ekomissarov/paperbak/blob/v0.1.2/README.md) · [Changes since 0.1.1](https://github.com/ekomissarov/paperbak/compare/v0.1.1...v0.1.2)
+          NOTES
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "PaperBak $version" \
+            --notes-file notes.md "${files[@]}" "${files[@]/%/.sha256}" SHA256SUMS

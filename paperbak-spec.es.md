@@ -6,7 +6,7 @@
 
 PaperBak almacena un archivo en un PDF de A4 hojas. Puede recuperar el archivo de escaneos de hojas impresas. La aplicación de escritorio para macOS y Ubuntu también acepta el original PaperBak PDF.
 
-Este documento describe la aplicación 0.1.1 y CLI, más el decodificador independiente Python. El formato de archivo sigue siendo **v1**. Vea el [especificación del formato](FORMAT.es.md) para reglas exactas de codificación, coordenadas y vectores de prueba, y el [README](README.es.md) para construir instrucciones y ejemplos. Las secciones 13 – 14 cubren pruebas pendientes y decisiones futuras.
+Este documento describe la aplicación 0.1.2 y CLI, más el decodificador independiente Python. El formato de archivo sigue siendo **v1**. Vea el [especificación del formato](FORMAT.es.md) para reglas exactas de codificación, coordenadas y vectores de prueba, y el [README](README.es.md) para construir instrucciones y ejemplos. Las secciones 13 – 14 cubren pruebas pendientes y decisiones futuras.
 
 ## 1. Objetivos y alcance
 

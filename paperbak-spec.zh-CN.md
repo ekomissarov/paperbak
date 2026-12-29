@@ -6,7 +6,7 @@
 
 PaperBak 将一个文件存储在 a 中 PDF of A4 床单。 它可以通过扫描打印纸张来回收文件。 macOS 和 Ubuntu 的桌面应用也接受原 PaperBak PDF。
 
-本文描述了 0.1.1 的应用和 CLI,加上独立的 Python 解码器。 存档格式仍为 **v1**。 具体编码规则,坐标和测试矢量参见 [格式规格](FORMAT.zh-CN.md),构建指令和示例参见 [README](README.zh-CN.md)。 第 13 – 14 节涵盖未完成的测试和未来的决定。
+本文描述了 0.1.2 的应用和 CLI,加上独立的 Python 解码器。 存档格式仍为 **v1**。 具体编码规则,坐标和测试矢量参见 [格式规格](FORMAT.zh-CN.md),构建指令和示例参见 [README](README.zh-CN.md)。 第 13 – 14 节涵盖未完成的测试和未来的决定。
 
 ## 1. 目标和范围
 

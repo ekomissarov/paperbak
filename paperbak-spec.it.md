@@ -6,7 +6,7 @@
 
 PaperBak memorizza un file in un PDF di A4 fogli. Può recuperare il file da scansioni di fogli stampati. L'applicazione desktop per macOS e Ubuntu accetta anche l'originale PaperBak PDF.
 
-Questo documento descrive l'app 0.1.1 e CLI, più il decoder standalone Python. Il formato dell'archivio rimane **v1**. Vedere il [formato specificazione](FORMAT.it.md) per regole di codifica, coordinate e vettori di prova, e il [README](README.it.md) per istruzioni ed esempi di costruzione. Le sezioni 13 – 14 coprono prove eccezionali e decisioni future.
+Questo documento descrive l'app 0.1.2 e CLI, più il decoder standalone Python. Il formato dell'archivio rimane **v1**. Vedere il [formato specificazione](FORMAT.it.md) per regole di codifica, coordinate e vettori di prova, e il [README](README.it.md) per istruzioni ed esempi di costruzione. Le sezioni 13 – 14 coprono prove eccezionali e decisioni future.
 
 ## 1. Obiettivi e portata
 
