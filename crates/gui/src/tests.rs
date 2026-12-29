@@ -120,6 +120,12 @@ fn mixed_pdf_and_scan() {
 }
 
 #[test]
+#[ignore = "requires local Epson scan julia-5dots.png"]
+fn single_sheet_scan_file_preview() {
+    check_scan_preview(&["julia-5dots.png"], "julia.png", "111175");
+}
+
+#[test]
 #[ignore = "requires local Epson scans p1.png and p3.png"]
 fn scan_file_preview() {
     check_scan_preview(&["p1.png", "p3.png"], "julia.png", "111175");

@@ -3,6 +3,10 @@
 /dist/
 .DS_Store
 
+# Local Python decoder environment and bytecode
+/.venv/
+__pycache__/
+
 # Local calibration, reports and scans
 /calibration/
 /report/

@@ -1085,7 +1085,7 @@ mod tests {
         for (m, p, expected) in [(4, 64, 11064), (5, 32, 810), (6, 32, 46)] {
             let (g, h, block) = fixture(m, p);
             let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-                .join(format!("../../scans/democode{}.png", m - 2));
+                .join(format!("../../scans/calibration-{m}dots.png"));
             let img = scan::load_page(&path).unwrap();
             let measured = scan::extract(&img, &g);
             let mut raw = h.physical(&g, &block);

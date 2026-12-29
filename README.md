@@ -200,9 +200,11 @@ Download [paperbak_restore.py](recovery/paperbak_restore.py) to recover v1 Compa
 
 To try it without a printer, run these commands from the repository root on macOS or Ubuntu with Python 3.10 or later and `venv`.
 
+This example uses Python 3.12. For another supported version, replace `python3.12` with the corresponding interpreter command. Create the environment once. In each new terminal, run `source .venv/bin/activate` from the project root.
+
 ```sh
-python3 -m venv ~/.venvs/paperbak
-. ~/.venvs/paperbak/bin/activate
+python3.12 -m venv .venv
+source .venv/bin/activate
 python -m pip install numpy 'Pillow>=9.1' pypdfium2 zstandard 'cryptography>=44'
 python recovery/paperbak_restore.py -o restored/demo demo/parity-test.pdf
 cmp demo/julia.png restored/demo/julia.png
@@ -246,6 +248,8 @@ If recovery sheets cannot cover the missing data, Simple can save a file ending 
 
 ## Calibrate your printer and scanner
 
+The calibration scans `scans/calibration-4dots.png`, `scans/calibration-5dots.png` and `scans/calibration-6dots.png` contain test patterns. Use `analyze` for these sheets. For single-sheet recovery, use `scans/julia-5dots.png`. These Epson scans are local files excluded from the repository.
+
 Open **Calibration** in the app or run the following commands. The second command checks the analyzer against a reference image without printing anything.
 
 ```sh
@@ -256,7 +260,7 @@ Open **Calibration** in the app or run the following commands. The second comman
 Open the generated `calibration/calibration.pdf`. Page 1 compares three cell sizes. Pages 2–4 test 4, 5 and 6 dots across a whole page. Start with pages 1 and 3. Scan each separately and use a fresh report directory for each run. Both calibration commands refuse to overwrite existing outputs.
 
 ```sh
-./target/release/paperbak analyze scans/calibration.png -o report/scan-01
+./target/release/paperbak analyze scans/calibration-5dots.png -o report/scan-01
 ```
 
 - `report.json` records error rates, detected markers and error counts per 255-byte codeword. `max_errors` is the worst count. `margin` is 16 minus that count. `over_limit` and `over_limit_high` count words exceeding 16 and 32 errors respectively.

@@ -200,9 +200,11 @@ CLI читает **сканы PNG и TIFF**. Для импорта PDF испо�
 
 Для проверки без принтера выполните команды из корня репозитория в терминале macOS или Ubuntu. Нужен Python 3.10 или новее с модулем `venv`.
 
+В примере используется Python 3.12. При другой поддерживаемой версии замените `python3.12` на команду нужного интерпретатора. Создайте окружение один раз. В новом терминале для активации выполните `source .venv/bin/activate` из корня проекта.
+
 ```sh
-python3 -m venv ~/.venvs/paperbak
-. ~/.venvs/paperbak/bin/activate
+python3.12 -m venv .venv
+source .venv/bin/activate
 python -m pip install numpy 'Pillow>=9.1' pypdfium2 zstandard 'cryptography>=44'
 python recovery/paperbak_restore.py -o restored/demo demo/parity-test.pdf
 cmp demo/julia.png restored/demo/julia.png
@@ -246,6 +248,8 @@ python recovery/paperbak_restore.py -o restored/scans scans/p1.png scans/p3.png
 
 ## Калибровка принтера и сканера
 
+Калибровочные листы `scans/calibration-4dots.png`, `scans/calibration-5dots.png` и `scans/calibration-6dots.png` содержат тестовый узор. Для них используйте команду `analyze`. Для проверки восстановления с одного листа используйте `scans/julia-5dots.png`. Эти сканы Epson хранятся локально и не входят в репозиторий.
+
 Откройте «Калибровку» в приложении или выполните команды ниже. Вторая команда проверяет анализатор по эталонному изображению без печати.
 
 ```sh
@@ -256,7 +260,7 @@ python recovery/paperbak_restore.py -o restored/scans scans/p1.png scans/p3.png
 Откройте созданный `calibration/calibration.pdf`. На первой странице можно сравнить три размера клетки. Страницы 2–4 проверяют 4, 5 и 6 точек на всей площади листа. Начните со страниц 1 и 3. Сканируйте каждую отдельно и сохраняйте результаты каждого запуска в новый каталог. Обе команды отказываются перезаписывать файлы.
 
 ```sh
-./target/release/paperbak analyze scans/calibration.png -o report/scan-01
+./target/release/paperbak analyze scans/calibration-5dots.png -o report/scan-01
 ```
 
 - В `report.json` указаны доли ошибок, найденные метки и число ошибок на кодовое слово из 255 байт. Поле `max_errors` показывает худший результат, `margin` равно 16 минус этот максимум. Поля `over_limit` и `over_limit_high` показывают число слов с более чем 16 и 32 ошибками соответственно.
