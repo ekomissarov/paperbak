@@ -5,7 +5,12 @@ cd "$(dirname "$0")/../dist"
 version=$(plutil -extract CFBundleShortVersionString raw PaperBak.app/Contents/Info.plist)
 file="PaperBak-$version-macOS-arm64.dmg"
 for exe in PaperBak paperbak-render; do
-    lipo -verify_arch arm64 "PaperBak.app/Contents/MacOS/$exe"
+    # Some Xcode versions parse every argument after -verify_arch as an architecture.
+    binary="PaperBak.app/Contents/MacOS/$exe"
+    if ! xcrun lipo "$binary" -verify_arch arm64; then
+        echo "Cannot verify arm64 support in $binary" >&2
+        exit 1
+    fi
 done
 codesign --verify --strict --deep PaperBak.app
 work=$(mktemp -d)

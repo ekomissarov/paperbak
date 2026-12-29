@@ -26,8 +26,10 @@ jobs:
       - run: RUSTUP_TOOLCHAIN=stable ./scripts/build-macos.sh
       - run: codesign --verify --strict --deep dist/PaperBak.app
       - name: Package the Apple Silicon installer
-        if: github.event_name == 'push' && github.ref == 'refs/tags/v0.1.2'
-        run: ./scripts/package-macos.sh
+        run: |
+          ./scripts/package-macos.sh
+          cd dist
+          shasum -a 256 -c PaperBak-*-macOS-arm64.dmg.sha256
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: github.event_name == 'push' && github.ref == 'refs/tags/v0.1.2'
         with:
