@@ -2,6 +2,8 @@
 
 [English](README.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · Українська · [简体中文](README.zh-CN.md) · [Завантажити](#download-paperbak-012)
 
+![Друк julia.png на трьох аркушах A4 і побайтове відновлення зі сканів із роздільною здатністю 600 dpi](docs/images/paperbak.png)
+
 > Машинний переклад. У разі сумнівів звіртеся з англійською версією. [English](README.md)
 
 [PaperBak](paperbak-spec.uk.md) · [FORMAT v1](FORMAT.uk.md)
@@ -9,16 +11,6 @@
 PaperBak перетворює файл на сітку чорних і білих клітинок на папері A4. Зі сканів аркушів програма побайтово відновлює файл із початковою назвою. Настільний застосунок і утиліта командного рядка працюють локально в macOS та Ubuntu й використовують спільний формат архівів v1.
 
 Використовуйте його для збереження додаткової офлайн-копії невеликого файлу з фізичними записами. Наприклад, ви можете зберігати налаштування пристрою з його друкованим посібником з технічного обслуговування, або архівувати короткий текстовий файл, який хтось може читати назад вручну. Зберігайте незалежну цифрову резервну копію і перевірте друковану копію перед тим, як її повторити.
-
-```mermaid
-flowchart LR
-    A[Файл] --> B[PaperBak PDF]
-    B --> C[Друк на A4]
-    C --> D[Сканування з 600 dpi]
-    D --> E[Відновлення файлу]
-    B -. Імпорт у застосунок .-> E
-    E --> F[Звіряння байтів]
-```
 
 [Резервні аркуші](#how-many-recovery-sheets-do-i-need) · [macOS](#install-on-macos) · [Ubuntu](#install-on-ubuntu) · [Спробувати демо](#try-it-without-a-printer) · [Друк копії](#make-and-test-a-paper-backup) · [Командний рядок](#command-line) · [Python](#recover-with-python)
 
@@ -37,6 +29,13 @@ flowchart LR
 [Випускають ноти і всі файли](https://github.com/ekomissarov/paperbak/releases/tag/v0.1.2)
 
 У PaperBak 0.1.2 доступно десять мов інтерфейсу. Виберіть мову під кнопкою «Довідка» на бічній панелі.
+
+| Створення копії | Відновлення та перевірка |
+|:---:|:---:|
+| [![PaperBak — 2 аркуші даних і 1 резервний](docs/images/screenshots/uk-save.webp)](docs/images/screenshots/uk-save.webp) | [![PaperBak — Для точної копії вистачило аркушів 1 і 3](docs/images/screenshots/uk-restore.webp)](docs/images/screenshots/uk-restore.webp) |
+| 2 аркуші даних і 1 резервний | Для точної копії вистачило аркушів 1 і 3 |
+
+Також можна відкрити [демонстраційний PDF](demo/parity-test.pdf) безпосередньо в PaperBak.
 
 ## Вибір режиму
 

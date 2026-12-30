@@ -2,6 +2,8 @@
 
 [English](README.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · Italiano · [Polski](README.pl.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md) · [Scarica](#download-paperbak-012)
 
+![Stampa di julia.png su tre fogli A4 e ripristino esatto dalle scansioni a 600 dpi](docs/images/paperbak.png)
+
 > Traduzione automatica. In caso di dubbi, consulta la versione inglese. [English](README.md)
 
 [PaperBak](paperbak-spec.it.md) · [FORMAT v1](FORMAT.it.md)
@@ -9,16 +11,6 @@
 PaperBak trasforma un file in una griglia di celle bianche e nere su carta A4. Dalle scansioni ricostruisce il file byte per byte con il nome originale. L’app desktop e lo strumento da riga di comando funzionano in locale su macOS e Ubuntu e usano lo stesso formato di archivio v1.
 
 Utilizzare per mantenere una copia offline extra di un piccolo file accanto a record fisici. Ad esempio, è possibile memorizzare una configurazione del dispositivo con il suo manuale di manutenzione stampata, o archiviare un breve file di testo che qualcuno potrebbe leggere di nuovo a mano. Mantenere un backup digitale indipendente e testare la copia stampata prima di fare affidamento su di esso.
-
-```mermaid
-flowchart LR
-    A[File] --> B[PaperBak PDF]
-    B --> C[Stampa su A4]
-    C --> D[Scansione a 600 dpi]
-    D --> E[Ripristina file]
-    B -. Importa nell’app .-> E
-    E --> F[Verifica byte]
-```
 
 [Fogli di recupero](#how-many-recovery-sheets-do-i-need) · [macOS](#install-on-macos) · [Ubuntu](#install-on-ubuntu) · [Prova la demo](#try-it-without-a-printer) · [Stampa una copia](#make-and-test-a-paper-backup) · [Riga di comando](#command-line) · [Python](#recover-with-python)
 
@@ -37,6 +29,13 @@ Scarica l'installatore e il checksum dalla stessa riga. Salvare entrambi i file 
 [Note di rilascio e tutti i file](https://github.com/ekomissarov/paperbak/releases/tag/v0.1.2)
 
 PaperBak 0.1.2 è disponibile in dieci lingue. Scegli la tua sotto «Aiuto» nella barra laterale.
+
+| Creare una copia | Ripristinare e verificare |
+|:---:|:---:|
+| [![PaperBak — 2 fogli di dati e 1 di recupero](docs/images/screenshots/it-save.webp)](docs/images/screenshots/it-save.webp) | [![PaperBak — I fogli 1 e 3 bastano per una copia identica](docs/images/screenshots/it-restore.webp)](docs/images/screenshots/it-restore.webp) |
+| 2 fogli di dati e 1 di recupero | I fogli 1 e 3 bastano per una copia identica |
+
+È anche possibile aprire il [PDF di esempio](demo/parity-test.pdf) direttamente in PaperBak.
 
 ## Scegliere una modalità
 

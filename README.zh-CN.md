@@ -2,6 +2,8 @@
 
 [English](README.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Українська](README.uk.md) · 简体中文 · [下载](#download-paperbak-012)
 
+![将 julia.png 打印在三张 A4 纸上，以 600 dpi 扫描后逐字节还原原文件](docs/images/paperbak.png)
+
 > 本文为机器翻译，如有疑问请参阅英文原文。 [English](README.md)
 
 [PaperBak](paperbak-spec.zh-CN.md) · [FORMAT v1](FORMAT.zh-CN.md)
@@ -9,16 +11,6 @@
 PaperBak 将文件转换为 A4 纸上的黑白网格。扫描纸张后，PaperBak 可以逐字节还原文件并保留原始文件名。桌面应用和命令行工具均在 macOS 和 Ubuntu 上本地运行，两个平台都能读写相同的 v1 归档。
 
 使用它来保存一个小文件的额外离线复制件,并附带物理记录。 例如,您可以使用其打印维护手册存储一个设备配置,或者存档一个简短的文本文件,让某人手持读取。 保持独立的数字备份,在依赖之前先测试打印的拷贝。
-
-```mermaid
-flowchart LR
-    A[文件] --> B[PaperBak PDF]
-    B --> C[打印到 A4 纸]
-    C --> D[以 600 dpi 扫描]
-    D --> E[恢复文件]
-    B -. 桌面应用直接导入 .-> E
-    E --> F[逐字节校验]
-```
 
 [恢复页](#how-many-recovery-sheets-do-i-need) · [macOS](#install-on-macos) · [Ubuntu](#install-on-ubuntu) · [试用示例](#try-it-without-a-printer) · [打印备份](#make-and-test-a-paper-backup) · [命令行](#command-line) · [Python](#recover-with-python)
 
@@ -37,6 +29,13 @@ flowchart LR
 [释放笔记和所有文件](https://github.com/ekomissarov/paperbak/releases/tag/v0.1.2)
 
 PaperBak 0.1.2 支持十种界面语言。请在侧边栏的“帮助”下方选择语言。
+
+| 创建备份 | 恢复并验证 |
+|:---:|:---:|
+| [![PaperBak — 2 张数据页和 1 张恢复页](docs/images/screenshots/zh-cn-save.webp)](docs/images/screenshots/zh-cn-save.webp) | [![PaperBak — 仅用第 1 和第 3 页就能完整还原文件](docs/images/screenshots/zh-cn-restore.webp)](docs/images/screenshots/zh-cn-restore.webp) |
+| 2 张数据页和 1 张恢复页 | 仅用第 1 和第 3 页就能完整还原文件 |
+
+也可以直接在 PaperBak 中打开[示例 PDF](demo/parity-test.pdf)。
 
 ## 选择模式
 

@@ -2,6 +2,8 @@
 
 [English](README.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Italiano](README.it.md) · Polski · [Українська](README.uk.md) · [简体中文](README.zh-CN.md) · [Pobierz](#download-paperbak-012)
 
+![Wydruk pliku julia.png na trzech arkuszach A4 i dokładne odtworzenie ze skanów w 600 dpi](docs/images/paperbak.png)
+
 > Tłumaczenie automatyczne. W razie wątpliwości sprawdź wersję angielską. [English](README.md)
 
 [PaperBak](paperbak-spec.pl.md) · [FORMAT v1](FORMAT.pl.md)
@@ -9,16 +11,6 @@
 PaperBak zapisuje plik na papierze A4 w postaci siatki czarnych i białych pól. Ze skanów odtwarza plik bajt po bajcie wraz z jego pierwotną nazwą. Aplikacja i narzędzie wiersza poleceń działają lokalnie w systemach macOS i Ubuntu i korzystają z tego samego formatu archiwum v1.
 
 Użyj go, aby zachować dodatkową kopię offline małego pliku obok rekordów fizycznych. Na przykład można przechowywać konfigurację urządzenia z drukowaną instrukcją obsługi lub archiwizować krótki plik tekstowy, który ktoś może odczytać ręcznie. Zachowaj niezależną kopię zapasową i przetestuj wydrukowaną kopię przed poleganiem na niej.
-
-```mermaid
-flowchart LR
-    A[Plik] --> B[PaperBak PDF]
-    B --> C[Druk na A4]
-    C --> D[Skanowanie w 600 dpi]
-    D --> E[Odzyskanie pliku]
-    B -. Import w aplikacji .-> E
-    E --> F[Porównanie bajtów]
-```
 
 [Arkusze odzyskiwania](#how-many-recovery-sheets-do-i-need) · [macOS](#install-on-macos) · [Ubuntu](#install-on-ubuntu) · [Wypróbuj demo](#try-it-without-a-printer) · [Drukuj kopię](#make-and-test-a-paper-backup) · [Wiersz poleceń](#command-line) · [Python](#recover-with-python)
 
@@ -37,6 +29,13 @@ Pobierz instalatora i sumę kontrolną z tego samego wiersza. Zapisz oba pliki w
 [Wydanie notatek i wszystkich plików](https://github.com/ekomissarov/paperbak/releases/tag/v0.1.2)
 
 PaperBak 0.1.2 obsługuje dziesięć języków. Wybierz język na pasku bocznym pod przyciskiem „Pomoc”.
+
+| Tworzenie kopii | Odzyskiwanie i weryfikacja |
+|:---:|:---:|
+| [![PaperBak — 2 arkusze danych i 1 zapasowy](docs/images/screenshots/pl-save.webp)](docs/images/screenshots/pl-save.webp) | [![PaperBak — Arkusze 1 i 3 wystarczyły do odtworzenia identycznego pliku](docs/images/screenshots/pl-restore.webp)](docs/images/screenshots/pl-restore.webp) |
+| 2 arkusze danych i 1 zapasowy | Arkusze 1 i 3 wystarczyły do odtworzenia identycznego pliku |
+
+Możesz też otworzyć [przykładowy PDF](demo/parity-test.pdf) bezpośrednio w PaperBak.
 
 ## Wybór trybu
 

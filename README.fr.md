@@ -2,6 +2,8 @@
 
 [English](README.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · Français · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md) · [Télécharger](#download-paperbak-012)
 
+![Impression de julia.png sur trois feuilles A4 et restauration à l’identique à partir de scans à 600 dpi](docs/images/paperbak.png)
+
 > Traduction automatique. En cas de doute, consultez la version anglaise. [English](README.md)
 
 [PaperBak](paperbak-spec.fr.md) · [FORMAT v1](FORMAT.fr.md)
@@ -9,16 +11,6 @@
 PaperBak représente un fichier sous forme de grille de cases noires et blanches sur papier A4. À partir des feuilles numérisées, il reconstitue le fichier octet par octet avec son nom d’origine. L’application et l’outil en ligne de commande fonctionnent localement sous macOS et Ubuntu et utilisent le même format d’archive v1.
 
 Utilisez-le pour conserver une copie supplémentaire hors ligne d'un petit fichier à côté des enregistrements physiques. Par exemple, vous pouvez stocker une configuration d'appareil avec son manuel de maintenance imprimé, ou archiver un fichier texte court que quelqu'un pourrait lire à la main. Gardez une sauvegarde numérique indépendante et testez la copie imprimée avant de vous y fier.
-
-```mermaid
-flowchart LR
-    A[Fichier] --> B[PaperBak PDF]
-    B --> C[Imprimer sur A4]
-    C --> D[Scanner à 600 ppp]
-    D --> E[Restaurer le fichier]
-    B -. Import direct dans l’application .-> E
-    E --> F[Comparer les octets]
-```
 
 [Feuilles de secours](#how-many-recovery-sheets-do-i-need) · [macOS](#install-on-macos) · [Ubuntu](#install-on-ubuntu) · [Essayer la démo](#try-it-without-a-printer) · [Imprimer une sauvegarde](#make-and-test-a-paper-backup) · [Ligne de commande](#command-line) · [Python](#recover-with-python)
 
@@ -37,6 +29,13 @@ Téléchargez l'installateur et le somme de contrôle de la même ligne. Enregis
 [Release notes et tous les fichiers](https://github.com/ekomissarov/paperbak/releases/tag/v0.1.2)
 
 PaperBak 0.1.2 est disponible en dix langues. Choisissez la vôtre sous « Aide » dans la barre latérale.
+
+| Créer une sauvegarde | Restaurer et vérifier |
+|:---:|:---:|
+| [![PaperBak — 2 feuilles de données et 1 de secours](docs/images/screenshots/fr-save.webp)](docs/images/screenshots/fr-save.webp) | [![PaperBak — Les feuilles 1 et 3 suffisent pour une copie exacte](docs/images/screenshots/fr-restore.webp)](docs/images/screenshots/fr-restore.webp) |
+| 2 feuilles de données et 1 de secours | Les feuilles 1 et 3 suffisent pour une copie exacte |
+
+Vous pouvez aussi ouvrir le [PDF de démonstration](demo/parity-test.pdf) directement dans PaperBak.
 
 ## Choisir un mode
 

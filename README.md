@@ -2,19 +2,11 @@
 
 English · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md) · [Download](#download-paperbak-012)
 
+![Print julia.png on three A4 sheets and scan at 600 dpi to recover an identical file](docs/images/paperbak.png)
+
 PaperBak turns a file into a grid of black and white cells on A4 paper. Scan the sheets later and PaperBak restores the file byte for byte under its archived name. The desktop app and command-line tool run locally on macOS and Ubuntu. Both platforms read and write the same v1 archives.
 
 Use it to keep an extra offline copy of a small file alongside physical records. For example, you could store a device configuration with its printed maintenance manual, or archive a short text file that someone could read back by hand. Keep an independent digital backup and test the printed copy before relying on it.
-
-```mermaid
-flowchart LR
-    A[File] --> B[PaperBak PDF]
-    B --> C[Print on A4]
-    C --> D[Scan at 600 dpi]
-    D --> E[Restore file]
-    B -. Direct import in the desktop app .-> E
-    E --> F[Verify bytes]
-```
 
 [Choose recovery sheets](#how-many-recovery-sheets-do-i-need) · [macOS](#install-on-macos) · [Ubuntu](#install-on-ubuntu) · [Try the demo](#try-it-without-a-printer) · [Print a backup](#make-and-test-a-paper-backup) · [Use the CLI](#command-line) · [Python](#recover-with-python)
 
@@ -31,6 +23,13 @@ Download the installer and checksum from the same row. Save both files in one fo
 [Release notes and all files](https://github.com/ekomissarov/paperbak/releases/tag/v0.1.2)
 
 PaperBak 0.1.2 supports ten interface languages. Choose your language below Help in the sidebar.
+
+| Create a backup | Restore and verify |
+|:---:|:---:|
+| [![PaperBak — 2 data sheets + 1 recovery sheet](docs/images/screenshots/en-save.webp)](docs/images/screenshots/en-save.webp) | [![PaperBak — Sheets 1 and 3 are enough for an exact match](docs/images/screenshots/en-restore.webp)](docs/images/screenshots/en-restore.webp) |
+| 2 data sheets + 1 recovery sheet | Sheets 1 and 3 are enough for an exact match |
+
+You can also open the [demo PDF](demo/parity-test.pdf) directly in PaperBak.
 
 ## Choose a mode
 

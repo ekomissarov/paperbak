@@ -2,6 +2,8 @@
 
 [English](README.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · Português (Brasil) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md) · [Baixar](#download-paperbak-012)
 
+![Impressão de julia.png em três folhas A4 e recuperação exata a partir de digitalizações a 600 dpi](docs/images/paperbak.png)
+
 > Tradução automática. Em caso de dúvida, consulte a versão em inglês. [English](README.md)
 
 [PaperBak](paperbak-spec.pt-BR.md) · [FORMAT v1](FORMAT.pt-BR.md)
@@ -9,16 +11,6 @@
 O PaperBak transforma um arquivo em uma grade de células pretas e brancas em papel A4. Ao digitalizar as folhas, você recupera o arquivo byte por byte com o nome original. O aplicativo e a ferramenta de linha de comando funcionam localmente no macOS e no Ubuntu e usam o mesmo formato v1.
 
 Use-o para manter uma cópia off-line extra de um pequeno arquivo ao lado de registros físicos. Por exemplo, você pode armazenar uma configuração do dispositivo com seu manual de manutenção impresso, ou arquivar um arquivo de texto curto que alguém poderia ler de volta à mão. Mantenha um backup digital independente e teste a cópia impressa antes de confiar nele.
-
-```mermaid
-flowchart LR
-    A[Arquivo] --> B[PaperBak PDF]
-    B --> C[Imprimir em A4]
-    C --> D[Digitalizar a 600 dpi]
-    D --> E[Restaurar arquivo]
-    B -. Importar no aplicativo .-> E
-    E --> F[Verificar bytes]
-```
 
 [Folhas de recuperação](#how-many-recovery-sheets-do-i-need) · [macOS](#install-on-macos) · [Ubuntu](#install-on-ubuntu) · [Testar a demonstração](#try-it-without-a-printer) · [Imprimir um backup](#make-and-test-a-paper-backup) · [Linha de comando](#command-line) · [Python](#recover-with-python)
 
@@ -37,6 +29,13 @@ Baixe o instalador e checksum da mesma linha. Gravar ambos os ficheiros numa pas
 [Notas de lançamento e todos os arquivos](https://github.com/ekomissarov/paperbak/releases/tag/v0.1.2)
 
 O PaperBak 0.1.2 está disponível em dez idiomas. Escolha o seu abaixo de “Ajuda” na barra lateral.
+
+| Criar uma cópia | Restaurar e verificar |
+|:---:|:---:|
+| [![PaperBak — 2 folhas de dados e 1 de recuperação](docs/images/screenshots/pt-br-save.webp)](docs/images/screenshots/pt-br-save.webp) | [![PaperBak — As folhas 1 e 3 bastam para uma cópia idêntica](docs/images/screenshots/pt-br-restore.webp)](docs/images/screenshots/pt-br-restore.webp) |
+| 2 folhas de dados e 1 de recuperação | As folhas 1 e 3 bastam para uma cópia idêntica |
+
+Você também pode abrir o [PDF de exemplo](demo/parity-test.pdf) diretamente no PaperBak.
 
 ## Escolher um modo
 

@@ -2,6 +2,8 @@
 
 [English](README.md) · [Русский](README.ru.md) · Deutsch · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md) · [Herunterladen](#download-paperbak-012)
 
+![julia.png auf drei A4-Blättern drucken und aus Scans mit 600 dpi bytegenau wiederherstellen](docs/images/paperbak.png)
+
 > Maschinelle Übersetzung. Im Zweifel gilt die englische Fassung. [English](README.md)
 
 [PaperBak](paperbak-spec.de.md) · [FORMAT v1](FORMAT.de.md)
@@ -9,16 +11,6 @@
 PaperBak speichert eine Datei als Raster aus schwarzen und weißen Zellen auf A4-Papier. Aus den Scans stellt PaperBak die Datei unter ihrem ursprünglichen Namen bytegenau wieder her. Die Desktop-App und die Kommandozeile arbeiten lokal auf macOS und Ubuntu und verwenden dasselbe Archivformat v1.
 
 Verwenden Sie es, um eine zusätzliche Offline-Kopie einer kleinen Datei neben physischen Aufzeichnungen zu halten. Sie können beispielsweise eine Gerätekonfiguration mit der gedruckten Wartungsanleitung speichern oder eine kurze Textdatei archivieren, die jemand von Hand zurücklesen kann. Halten Sie ein unabhängiges digitales Backup bereit und testen Sie die gedruckte Kopie, bevor Sie sich darauf verlassen.
-
-```mermaid
-flowchart LR
-    A[Datei] --> B[PaperBak PDF]
-    B --> C[Auf A4 drucken]
-    C --> D[Mit 600 dpi scannen]
-    D --> E[Datei wiederherstellen]
-    B -. Direkt in die App importieren .-> E
-    E --> F[Bytes vergleichen]
-```
 
 [Reserveblätter](#how-many-recovery-sheets-do-i-need) · [macOS](#install-on-macos) · [Ubuntu](#install-on-ubuntu) · [Demo ausprobieren](#try-it-without-a-printer) · [Sicherung drucken](#make-and-test-a-paper-backup) · [Befehlszeile](#command-line) · [Python](#recover-with-python)
 
@@ -37,6 +29,13 @@ Laden Sie das Installationsprogramm und die Prüfsumme aus derselben Zeile herun
 [Release Notes und alle Dateien](https://github.com/ekomissarov/paperbak/releases/tag/v0.1.2)
 
 PaperBak 0.1.2 bietet zehn Sprachen. Wählen Sie Ihre Sprache in der Seitenleiste unter „Hilfe“.
+
+| Sicherung erstellen | Wiederherstellen und prüfen |
+|:---:|:---:|
+| [![PaperBak — 2 Datenblätter und 1 Reserveblatt](docs/images/screenshots/de-save.webp)](docs/images/screenshots/de-save.webp) | [![PaperBak — Blätter 1 und 3 reichen für eine exakte Kopie](docs/images/screenshots/de-restore.webp)](docs/images/screenshots/de-restore.webp) |
+| 2 Datenblätter und 1 Reserveblatt | Blätter 1 und 3 reichen für eine exakte Kopie |
+
+Sie können die [Demo-PDF](demo/parity-test.pdf) auch direkt in PaperBak öffnen.
 
 ## Modus auswählen
 
