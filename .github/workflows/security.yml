@@ -1,7 +1,13 @@
 name: Security and compatibility
 on:
   push:
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
   pull_request:
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
   schedule:
     - cron: '27 6 * * 1'
   workflow_dispatch:
