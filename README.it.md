@@ -43,6 +43,14 @@ Puoi inserire una copia cartacea del file di configurazione di un dispositivo ne
 
 Prova il ripristino dalla copia cartacea e conserva una copia digitale separata. Se l’app non fosse più disponibile, il [decodificatore indipendente in Python](#recover-with-python) permette di recuperare gli archivi v1 dalle scansioni o da un PDF di PaperBak.
 
+> **PaperBak è progettato perché i dati durino più del programma.**
+>
+> Puoi recuperarli anche se il software originale, il codice sorgente e gli sviluppatori non sono più disponibili.
+
+Conserva la guida insieme ai fogli. Servono abbastanza fogli leggibili, i parametri dell’archivio, le implementazioni degli algoritmi elencati e, per gli archivi cifrati, la password.
+
+**Formato v1 e guida al ripristino offline** · [PDF/A-2b](docs/recovery/PaperBak-v1.it.pdf) · [Markdown](FORMAT.it.md)
+
 ## Scegliere una modalità
 
 | | Compatta (predefinita) | Semplice |

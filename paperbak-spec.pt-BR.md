@@ -299,6 +299,7 @@ O núcleo gera PDFs e usa `image` para varreduras e `reed-solomon` para correç�
 | 8 | CLI, calibração e GUI |
 | 9 | Gravações seguras, proteção de senha, processo de importação PDF separado, testes de compatibilidade e CI |
 | 10 | Ubuntu desktop e CLI, PDF worker, pacotes Debian e testes entre plataformas v1 |
+| 11 | Formato v1 e guia de recuperação offline · [PDF/A-2b](docs/recovery/PaperBak-v1.pt-BR.pdf) · [Markdown](FORMAT.pt-BR.md) |
 
 **Teste de validação em papel.** Imprima, escaneie e recupere um byte de arquivo 500 KB para byte. Esta corrida não está confirmada. O plano de teste também abrange dados aleatórios incompressíveis, um arquivo vazio, tudo- `0x00` e todos- `0xFF` entradas, danos de papel, varreduras duplicadas, uma senha errada e perda de qualquer folha quando `R ≥ 1`.
 

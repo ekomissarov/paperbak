@@ -299,6 +299,7 @@ Der Kern erzeugt PDFs und verwendet `image` für Scans und `reed-solomon` für d
 | 8 | CLI, Kalibrierung und GUI |
 | 9 | Sichere Schreibvorgänge, Passwortschutz, separater PDF Importprozess, Kompatibilitätstests und CI |
 | 10 | Ubuntu Desktop- und CLI -, PDF-Worker-, Debian-Pakete und plattformübergreifende v1-Tests |
+| 11 | Archivformat v1 und Offline-Anleitung zur Wiederherstellung · [PDF/A-2b](docs/recovery/PaperBak-v1.de.pdf) · [Markdown](FORMAT.de.md) |
 
 **Praxistest auf Papier.** Drucken, Scannen und Wiederherstellen eines 500 KB Dateibytes für Byte. Dieser vollständige Lauf bleibt unbestätigt. Der Testplan umfasst auch zufällige inkomprimierbare Daten, eine leere Datei, alle `0x00` - und alle `0xFF`-Eingaben, Papierschäden, doppelte Scans, ein falsches Passwort und den Verlust eines Blattes bei `R ≥ 1`.
 

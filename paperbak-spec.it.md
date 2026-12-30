@@ -299,6 +299,7 @@ Il nucleo genera PDF e utilizza `image` per scansioni e `reed-solomon` per la co
 | 8 | CLI, taratura e GUI |
 | 9 | Scrive sicure, protezione password, processo di importazione PDF separato, test di compatibilità e CI |
 | 10 | Ubuntu desktop e CLI, PDF lavoratori, pacchetti Debian e test cross-platform v1 |
+| 11 | Formato v1 e guida al ripristino offline · [PDF/A-2b](docs/recovery/PaperBak-v1.it.pdf) · [Markdown](FORMAT.it.md) |
 
 **Test di accettazione su carta.** Stampare, scansionare e recuperare un byte di file 500 KB per byte. Questa corsa non è confermata. Il piano di test copre anche dati incompressi casuali, un file vuoto, tutti- `0x00` e tutti- `0xFF` ingressi, danni di carta, scansioni duplicate, una password sbagliata e la perdita di qualsiasi foglio quando `R ≥ 1`.
 

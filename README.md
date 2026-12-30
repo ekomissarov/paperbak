@@ -37,6 +37,14 @@ Slip a paper backup of a device’s configuration file into its service manual. 
 
 Test the printed backup and keep a separate digital copy. If the app is no longer available, the [independent Python decoder](#recover-with-python) can recover v1 archives from scans or a PaperBak PDF.
 
+> **PaperBak is designed to outlive PaperBak itself.**
+>
+> Your data can be recovered even if the original software, its source code and its developers are no longer available.
+
+Keep this manual with the sheets. Recovery requires enough readable pages, the archive parameters, implementations of the listed standard algorithms and, for encrypted archives, the passphrase.
+
+**Offline v1 format and recovery manual** · [PDF/A-2b](docs/recovery/PaperBak-v1.en.pdf) · [Markdown](FORMAT.en.md)
+
 ## Choose a mode
 
 | | Compact (default) | Simple |

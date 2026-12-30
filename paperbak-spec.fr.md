@@ -299,6 +299,7 @@ Le noyau génère des PDF et des utilisations `image` pour les scans et `reed-so
 | 8 | CLI, étalonnage et GUI |
 | 9 | Safe écrit, protection par mot de passe, processus d'importation PDF séparé, tests de compatibilité et CI |
 | 10 | Ubuntu bureau et CLI, PDF worker, paquets Debian et tests multiplateforme v1 |
+| 11 | Format v1 et guide de restauration hors ligne · [PDF/A-2b](docs/recovery/PaperBak-v1.fr.pdf) · [Markdown](FORMAT.fr.md) |
 
 **Test de validation sur papier.** Imprimer, numériser et récupérer un octet de fichier 500 KB pour octet. Cette course n'est toujours pas confirmée. Le plan de test couvre également les données aléatoires incompressibles, un fichier vide, tous- `0x00` et tous- `0xFF` entrées, dommages sur papier, scans dupliqués, un mauvais mot de passe et la perte d'une feuille lorsque `R ≥ 1`.
 

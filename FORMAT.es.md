@@ -1,36 +1,82 @@
-# PaperBak v1 · Modos protegido y simple
+# PaperBak v1 · Formato y recuperación
+
+<!-- navigation -->
 
 [English](FORMAT.en.md) · [Русский](FORMAT.md) · [Deutsch](FORMAT.de.md) · [Français](FORMAT.fr.md) · Español · [Português (Brasil)](FORMAT.pt-BR.md) · [Italiano](FORMAT.it.md) · [Polski](FORMAT.pl.md) · [Українська](FORMAT.uk.md) · [简体中文](FORMAT.zh-CN.md)
 
+[PDF/A-2b](docs/recovery/PaperBak-v1.es.pdf) · [CC0 1.0](LICENSE-CC0)
+
 > Traducción automática. En caso de duda, consulta la versión en inglés. [English](FORMAT.en.md)
 
-La especificación de formato y los vectores de prueba en este documento están dedicados al dominio público bajo [CC0 1.0 Universal](LICENSE-CC0).
+<!-- /navigation -->
 
-Las secciones siguientes describen el perfil protegido. La sección [simple](#simple) especifica cambios en los campos de cabecera, distribución de byte y cuadrícula. Todos los enteros son insignos y grandes-endianos. Los índices y las compensaciones comienzan a cero. Los rangos excluyen el límite superior. Las cenizas se almacenan como bytes crudos y detectan la corrupción. Los archivos cifrados también requieren verificación de etiquetas de autenticación.
+Ha encontrado un archivo en papel. Conserve todas las hojas, incluso las repetidas y las marcadas PARITY o SKIP. No escriba sobre la cuadrícula.
 
-## Contenedor
+1. Escanee las cuatro esquinas y toda la hoja en gris a 600 ppp o más. Desactive recorte, escala, nitidez y contraste automáticos. Guarde los originales PNG o TIFF sin pérdida y trabaje con copias.
 
-Escriba los siguientes campos en orden. Almacene la longitud de nombre de archivo en bytes (u16), el nombre de archivo UTF-8 sin una ruta o null terminante, la longitud de archivo en bytes (u64), el BLAKE3-256 digest del archivo y exactamente el número declarado de bytes de archivos. El nombre de archivo debe ser de 1 – 255 bytes de largo. Rechaza `.`, `..` y los nombres que contengan barra, barra inversa, dos puntos o caracteres de control. Los archivos vacíos son válidos. El tamaño del contenedor es 42 + longitud de nombre de archivo + longitud de archivo en bytes.
+2. Agrupe las hojas por identificador y número impresos. Guarde la contraseña por separado.
 
-## Carga útil
+3. Para filas numeradas SIMPLE consulte §7. Una trama densa requiere un ordenador y los algoritmos de §14.
 
-Las banderas 0 indican un contenedor legado sin transformaciones. Las banderas 1 indican un solo marco de zstd comprimido a nivel 19. Las banderas 3 indican el mismo marco seguido de encriptación. Los nuevos archivos utilizan 3 por defecto o 1 con `--no-encrypt`. Rechazar todas las otras combinaciones. Dejar L ser la longitud de la carga útil en bytes después de todas las transformaciones.
+| §§ | PaperBak v1 |
+|---|---|
+| 02 | Geometría de la hoja |
+| 03 | Cabecera binaria |
+| 04 | Modo Compacto |
+| 05 | Contenedor y cifrado |
+| 06 | Modo Simple |
+| 07 | Lectura manual |
+| 08 | Alineación del escaneo |
+| 09 | Corrección de distorsiones |
+| 10 | Corrección Reed–Solomon |
+| 11 | Reconstrucción del archivo |
+| 12 | Vectores de prueba |
+| 13 | Ejemplos de carga útil |
+| 14 | Conservación |
 
-Para las banderas 3, normalizar la contraseña a Unicode NFC y codificarla como UTF-8. Argon2id versión 0x13 deriva una llave de 32 byte. Los defectos son m = 1,048,576 KiB, t = 3 y p = 4. Las máximas respectivas son 4,194,304 KiB, 10 y 16. Generar una sal aleatoria y una noción para cada archivo. Aplicar XChaCha20-Poly1305 una vez al marco completo. Forma los datos autenticados adicionales (AAD) por concatenación de los rangos de encabezado [0,7), [9,25) y [152,198) en ese orden. Apéndice la etiqueta 16-byte al criptotexto e incluyéndola en el L y el hash de la carga útil. Sin encriptación, todos los bytes en [152,198) deben ser cero.
+> Pruebe la recuperación desde el papel, compare todos los bytes y conserve otra copia digital. La duración del papel no está garantizada.
 
-## División de los datos en páginas
+---
 
-Set P a 16, 32 o 64 para corrección de error baja, media o alta, respectivamente. Para B palabras clave, la capacidad es de C = B × (255 − P) bytes. La página de datos cuenta D = ceil(L/C) debe estar en el rango 1…255. Dividir la carga útil en D bloques consecutivos de C bytes, padding el último bloque a la derecha con ceros. Utilice el mismo identificador generado aleatoriamente 16-byte para todas las páginas. Los defectos son un módulo 5-dot y corrección media de error.
+## 02 / Geometría de la hoja
 
-| Puntos m | ID | Grid | B | Baja | Media | Alta |
-|---:|---:|---|---:|---:|---:|---:|
-| 4 | 2 | 1122 × 1517 | 822 | 196458 | 183306 | 157002 |
-| 5 | 3 | 897 × 1214 | 526 | 125714 | 117298 | 100466 |
-| 6 | 4 | 748 × 1011 | 365 | 87235 | 81395 | 69715 |
+Enteros sin signo en orden big-endian, índices desde cero e intervalos sin el extremo superior. Hashes binarios. Origen arriba a la izquierda, x a la derecha, y hacia abajo. Negro (#) = 1. Imprima a tamaño real.
 
-Añadir R bloques de recuperación a los bloques de datos D, con D + R ≤ 255. Por defecto, R = 1 para D ≥ 2 y 0 de lo contrario. Para cada byte offset en la fila de recuperación i = D + r, donde 0 ≤ r < R, suma `data[j] / (i XOR j)` sobre j de 0 a D−1. Aquí `data[j]` es el byte en ese offset en el bloque de datos j. Use GF(256) con polinomio 0x11D y XOR para su adición. Aplicar el mismo encoding dentro de página de forma independiente a todos los D + R bloques.
+```text
+(0,0)  +-----------------------------------+  x
+       |  [###]    H0  234 x 8      [O]    |
+       |                                   |       O = 7 x 7
+       |   +---------------------------+   |       #######
+       |   | (236,472)                 |   |       #.....#
+       |   |                           |   |       #.###.#
+       |   |    protected / Compact    |   |       #.###.#
+       |   |                           |   |       #.###.#
+       |   |             m x m         |   |       #.....#
+       |   +---------------------------+   |       #######
+       |   [O]      H1  234 x 8     [O]    |
+    y  +-----------------------------------+  (4960,7016)
+```
 
-## Cabecera
+Esquina superior izquierda negra, las demás con el patrón indicado. Cada columna de las dos cabeceras contiene un byte, bit más significativo arriba. Límites redondeados relativos a la banda en ambos ejes. Sin máscara ni permutación.
+
+```text
+A4 = 4960 x 7016 px @ 600 dpi      1 = black, 0 = white
+corner(x,y): x in {236,4559}, y in {236,6615}
+side = 165 px, cell(p) = floor(7*p/165), 0 <= p < 165
+H0 = (1098,256)    H1 = (1098,6570)     234 x 8
+edge(i) = floor((1500*i + 63)/127)
+Compact: (x0,y0) = (236,472)           m x m px
+w = floor(4488/m)      h = floor(6070/m)
+starts(n) = [min(64*i,n-7) for i=0..ceil((n-7)/64)]
+M = count(starts(w)) * count(starts(h))
+B = floor((w*h - 49*M)/2040)
+```
+
+Solo en Compacto coloque una marca de 7×7 en cada cruce de inicios. Son blancas solo las celdas con max(|x−3|,|y−3|)=2. Omita todas las marcas. Recorra cada fila de izquierda a derecha desde arriba, bit más significativo primero. Ignore las etiquetas.
+
+---
+
+## 03 / Cabecera binaria
 
 | Desplazamiento | Bytes | Valor |
 |---:|---:|---|
@@ -56,49 +102,93 @@ Añadir R bloques de recuperación a los bloques de datos D, con D + R ≤ 255. 
 | 198 | 4 | CRC-32/ISO-HDLC [0,198) · ASCII 123456789 → CBF43926 |
 | 202 | 32 | Paridad Reed–Solomon de los primeros 202 bytes |
 
-## Codificación Reed–Solomon y orden de bytes
+Anteponer 21 ceros a cada banda de 234 bytes. Corregir RS(255,223) según §10. Comprobar los ceros y quitar prefijo y paridad. Verificar el CRC reflejado de los primeros 198 bytes. Basta una copia válida, dos válidas deben coincidir.
 
-Definir GF(256) utilizando polinomio 0x11D con α = 2. Para P bytes de paridad, el generador es el producto de (x − α^i) para i de 0 a P−1. Almacene el coeficiente de más alto grado primero. Apéndice a los datos M exactamente P bytes que representan el resto de M(x) × x^P dividido por el generador. El encabezado siempre utiliza P = 32. Prependiente 21 implícito cero bytes antes de encoder el encabezado y omitirlos en papel.
+Los campos comunes deben coincidir. Índices menores que D indican datos, los demás recuperación. Número impreso = índice + 1. Acepte solo modos 1 y 0 (§6) e identificadores de módulo indicados. Compruebe tamaños antes de reservar memoria.
 
-Dividir el bloque en B pedazos consecutivos de 255 − P bytes y codificar cada uno de forma independiente. Concatenar las palabras clave para el array A de longitud N = 255 × B. Elija s como el más pequeño integer coprime a N que es por lo menos floor(N × 6180339887 / 10000000000). Sin firmar 64-bit aritmética basta.
+```text
+CRC-32/ISO-HDLC   init=xorout=FFFFFFFF   reflected=EDB88320
+mode 1: L >= {0:43, 1:1, 3:17}[flags]
+common = H[0:25] || H[27:71] || H[87:198]
+```
 
-Generar flujo X utilizando BLAKE3 XOF en modo ordinario sin llave con los 18 portacabezas [9,27) como entrada. Inicia la matriz de byte físico con este flujo. Para cada i en [0,N), XOR A[i] en el byte en la posición (i × s) mod N. Para los trozos de repuesto más allá de los primeros N bytes, siga la corriente X de byte offset N. Emitir el bit más significativo de cada byte primero.
+---
 
-## Cuadrícula e impresión
+## 04 / Modo Compacto
 
-Utilice una página A4 de 4960 × 7016 píxeles a 600 dpi. El origen está en la parte superior izquierda. X aumenta hacia la derecha e Y hacia abajo. Lógica 1 es negra. Imprima en tamaño real sin escalar. El decodificador ignora PDF capciones.
+P=16/32/64 para corrección baja/media/alta. C=B×(255−P) bytes. D=ceil(L/C), 1≤D≤D+R≤255. Complete el último bloque con ceros a la derecha. Identificador aleatorio de 16 bytes por archivo. Por defecto 5 puntos, P=32 y R=1 para D≥2, si no 0.
 
-- Las cuatro plazas de esquina son de 165 píxeles de ancho y comienzan en x ∈ {236,4559}, y ∈ {236,6615}. La plaza superior izquierda es negra sólida. Los otros tres usan el patrón de marcador a continuación. Para una coordenadas local de píxel p, el índice de celda es floor(7p/165).
-- Coloque dos copias del encabezado a las (1098,256) y (1098,6570). Cada copia ocupa 234 columnas y 8 filas. Cada byte ocupa una columna, la más significativa en la parte superior. En cada eje, el límite i miente floor((1500i+63)/127) píxeles del origen de la cabecera. No entrelazar o enmascarar el encabezado.
-- La cuadrícula comienza en (236,472). Cada célula mide m × m píxeles. La cuadrícula es de floor(4488/m) células de ancho y floor(6070/m) células de alto.
-- En cada eje de longitud n celdas, el marcador empieza a ser min(64i,n−7) para i de 0 a ceil((n−7)/64), incluyendo. Coloque un cuadrado de 7 × 7 en cada intersección. En las coordenadas de las celdas locales (x, y), una célula es blanca si y sólo si `max(|x−3|,|y−3|) = 2`.
-- Para M marcadores, B = floor((width × height − 49M)/2040). Escriba el bitstream físico en las células restantes de izquierda a derecha y superior a abajo, saltando todas las células marcadoras.
+| Puntos m | ID | Cuadrícula | B | Baja | Media | Alta |
+|---:|---:|---|---:|---:|---:|---:|
+| 4 | 2 | 1122 × 1517 | 822 | 196458 | 183306 | 157002 |
+| 5 | 3 | 897 × 1214 | 526 | 125714 | 117298 | 100466 |
+| 6 | 4 | 748 × 1011 | 365 | 87235 | 81395 | 69715 |
 
-## Recuperación
+En cada posición del bloque de recuperación i=D…D+R−1 sume data[j]/(i XOR j) para j=0…D−1 en el campo de §10. Divida cada bloque en B partes de 255−P bytes. Coeficiente principal primero. Añada P bytes de resto a cada parte y concatene las palabras en A.
 
-Aplicar la corrección Reed–Solomon a cada copia del encabezado y comprobar su CRC. Si ambas copias son válidas, deben coincidir. Validar los campos, tamaño y consistencia a través de páginas. Lea N bytes de la corriente física. Para cada i en [0,N), leer el byte en j = (i × s) mod N y XOR con X[j] para quitar la máscara. Corregir las palabras clave, la paridad de tiras y verificar el hash bloque. Para los escaneos duplicados, retenga el bloque verificado con las más pocas correcciones.
+```text
+GF(256): 0x11D, alpha = 2
+G(x) = product(x - alpha^k, k=0..P-1)
+RS(M) = M || remainder(M(x) * x^P / G(x))
+N = 255 * B
+s = floor(N * 6180339887 / 10000000000)
+while gcd(s,N) != 1: s = s+1
+X = BLAKE3_XOF(header[9:27], ceil((w*h - 49*M)/8))
+raw = copy(X)
+for i = 0 .. N-1: raw[(i*s) mod N] XOR= A[i]
+```
 
-Si ninguna copia de cabecera es legible pero los parámetros son conocidos de otras hojas del mismo archivo, prueba los índices que faltan usando la máscara y Reed–Solomon cheques. Sólo el cheque de carga útil final puede confirmar tales bloques.
+Use 64 bits y BLAKE3 sin clave. Los bits sobrantes conservan la máscara. Esta no cifra los datos. Lea desde (7,0). Si falla, repita el escaneo o sustituya el bloque.
 
-Cualquier D bloques utilizables distintos basta. Seleccione una fila de paridad para cada bloque de datos perdido. Subir las contribuciones de los bloques conocidos y resolver el sistema para las columnas desconocidas más de GF(256). Concatenar los bloques de datos D en orden. Verifique que todos los bytes de padding más allá de L son cero, eliminarlos y comprobar el hash de la carga útil.
+```text
+N = 255 * B
+raw = pack_MSB_first(first 8*N non-marker bits)
+X = BLAKE3_XOF(header[9:27], N)
+for i = 0 .. N-1:
+    j = (i * s) mod N
+    A[i] = raw[j] XOR X[j]
+block = empty
+for k = 0 .. B-1:
+    word = RS_correct(A[255*k : 255*(k+1)], P)
+    append word[0 : 255-P] to block
+require BLAKE3(block)[0:16] == header[71:87]
+```
 
-Para las banderas 3, verifique la etiqueta y descifrar. Para las banderas 1 o 3, luego descomprimir exactamente un marco con una ventana de al menos 128 MiB. Rechazar los bytes de seguimiento, tamaños de datos por encima de 1 GiB y cualquier desajuste con la longitud declarada. Verifica el archivo hash. En caso de fallo, no se produce un archivo recuperado.
+---
 
-**Ejemplo de implementación.** El [Python decodificador](https://github.com/ekomissarov/paperbak/blob/main/recovery/paperbak_restore.py) lee ambos v1 perfiles independientemente de la aplicación. Ver el [Instrucciones de recuperación](https://github.com/ekomissarov/paperbak/blob/main/README.md#recover-with-python). Las implementaciones pueden elegir sus propios algoritmos de reconocimiento de escaneo.
+## 05 / Contenedor y cifrado
 
-## Vectores de prueba
+Nombre UTF-8 de 1–255 bytes sin ruta ni cero final. Rechace los nombres . y .., barras de ambos tipos, dos puntos y caracteres de control. Se admite archivo vacío. Solo valen los indicadores siguientes, 3 por defecto y 1 sin cifrado.
 
-El [valores de referencia](crates/core/vectors/protected-v1.txt) utiliza banderas 0, nombre de archivo `a`, los tres ASCII bytes `abc` como contenido de archivos, identificador 00 01 … 0f, m = 5 y P = 32. En el orden de línea, el archivo contiene todos los 234 bytes de cabecera en hex, los primeros 32 bytes de máscara en hex, la zancada en decimal y el BLAKE3 digest de los primeros N bytes físicos después de enmascarar. La prueba `archive::tests::vector` verifica estos valores.
+```text
+box = u16(n) || UTF8(name) || u64(size) || BLAKE3(file) || file
+len(box) = 42 + n + size
+flags = 0   box
+flags = 1   Zstandard(box, level=19)
+flags = 3   ciphertext || tag[16]   (XChaCha20-Poly1305, frame as input)
+L = len(payload)
+Argon2id v0x13: m=1048576 KiB, t=3, p=4
+1 <= t <= 10, 1 <= p <= 16, 8*p <= m <= 4194304 KiB
+```
 
-Los vectores independientes Reed–Solomon fueron computados por división polinomio para la secuencia de byte 0…(254−P), inclusive. En la prueba `independent_rs_vectors` en [archive.rs](crates/core/src/archive.rs) se enumeran los bytes de paridad esperados.
+Para 3 genere sal y nonce aleatorios por archivo. En los demás casos [152,198) a cero. Contraseña no vacía, conserve espacios y no añada saltos de línea. Use parámetros almacenados sin secreto adicional ni datos asociados de Argon2. H es la cabecera corregida.
 
-<a id="simple"></a>
+```text
+K = Argon2id(UTF8(NFC(password)), H[152:168], m,t,p, v=19, out=32)
+V = H[168:192]
+AAD = H[0:7] || H[9:25] || H[152:198]
+K2 = HChaCha20(K, V[0:16])
+V2 = 00 00 00 00 || V[16:24]
+frame = IETF_ChaCha20_Poly1305_open(K2, V2, payload, AAD)
+```
 
-## Simple
+Use XChaCha directamente o la construcción anterior. HChaCha20 lee constantes, clave y nonce en 16 palabras little-endian. Tras 20 rondas sin sumar el estado inicial, emita las palabras 0–3 y 12–15 en little-endian. Si la etiqueta falla, deténgase antes de descomprimir.
 
-Utilice una página vector A4 con el origen en la parte superior izquierda. Coloque los marcadores de esquina y ambas copias de cabecera como en protegido, convirtiendo píxeles a milímetros multiplicando por 25.4 / 600. Los bytes 5 y 6 son ambos 0. Byte 7 sostiene el ID del cuadro de abajo y byte 8 es 32. Byte 87 tiene la longitud de nombre de archivo en bytes, de 1 a 64. Almacene el nombre de archivo UTF-8 en [88,152), acolchado a la derecha con ceros. Todos los bytes en [152,198) son cero. Los campos restantes, la cabecera CRC y la cabecera Reed–Solomon codificación son los mismos que en protegidos.
+---
 
-La carga útil consiste en los bytes de archivo originales. L puede ser cero. El hash de carga útil es el BLAKE3 digesto del archivo. D = max(1, ceil(L/C)). Utilice las reglas protegidas para el relleno, las páginas de recuperación y el hash de cada bloque C-byte. Compresión de Omit, encriptación, enmascaramiento, permutación y el contenedor adicional.
+## 06 / Modo Simple
+
+Esquinas y cabecera según §2, píxeles × 25.4/600 en mm. [5:7] cero, [7] ID, [8] 32, [87] longitud del nombre 1–64, [88:152] nombre UTF-8 con ceros a la derecha, [152:198] cero. La carga útil es el archivo original, incluso vacío. Relleno, reserva y hashes según §4.
 
 | ID | m (mm) | W bytes sin XOR | H filas de datos | Filas RS | C | B |
 |---:|---:|---:|---:|---:|---:|---:|
@@ -106,13 +196,255 @@ La carga útil consiste en los bytes de archivo originales. L puede ser cero. El
 | 6 | 0.7 | 24 | 182 | 27 | 4368 | 20 |
 | 7 | 1.0 | 16 | 126 | 20 | 2016 | 10 |
 
-C = W × H. B = ceil(C/223). Para c de 0 a B−1, formar una palabra clave acortada de bytes bloque en los índices c, c+B, c+2B y así sucesivamente hasta el final del bloque. Para Reed–Solomon codificación, los ceros implícitos prependientes para alcanzar 223 bytes de datos por palabra. Compute 32 bytes paridad utilizando los mismos parámetros de campo y generador que en protegidos. Mantenga los bytes de datos en su orden original en papel. En el bloque RS separado, paridad byte j de palabra c tiene índice jB+c. Llenar las últimas ocho posiciones sin usar con ceros cuando m = 0.7.
+```text
+C = W*H      B = ceil(C/223)    D = max(1,ceil(L/C))
+L = len(file)    payload = file    header[39:71] = BLAKE3(file)
+for c = 0 .. B-1:
+    u = block[c:C:B]
+    v = RS32(zeros(223-len(u)) || u)
+    for j = 0 .. 31: parity[j*B+c] = v[223+j]
+x(c) = 108 - (9*W+8)*m/2 + 9*c*m       c = W: XOR
+y(r) = 35 + 1.5*r*m                    DATA
+y(r) = 35 + 1.5*(H+r)*m + 4            RS
+```
 
-Divide cada bloque en filas de W bytes. Apéndice un byte sobre el derecho que contiene el XOR de los W valores. Los números de filas impresos comienzan en 1 por separado en cada bloque. Las coordenadas a continuación están en milímetros y los índices comienzan a cero. Byte c en la fila r comienza en las siguientes coordenadas.
+Datos y RS en filas separadas de W bytes más su XOR a la derecha. A 0.7 mm complete los últimos ocho huecos RS con ceros. Datos en orden original. Ocho celdas por byte, bit alto a la izquierda, separación m. Escalas a 2.5 mm por fuera, marcas en y+m/2.
 
-- x = 108 − (9W+8)m/2 + 9cm, donde c = W para el XOR byte.
-- y = 35 + 1.5rm para datos y 35 + 1.5(H+r)m + 4 para RS.
+Quite la columna XOR de diagnóstico. Distribuya los primeros 32B bytes de paridad según la fórmula. Corrija las palabras acortadas, compruebe los ceros implícitos, reponga los bytes en su posición y verifique el hash de bloque.
 
-Cada byte consta de ocho celdas cuadradas horizontalmente dispuestas de lado m, más importante bit en la izquierda. Negro representa 1. La brecha entre los bytes es m. Las escalas verticales se sitúan 2.5 mm fuera de los bordes de la red izquierda y derecha. Centro las marcas de garrapatas en y+m/2. Las líneas de guía, los números de fila, las muestras blancas y negras y las etiquetas de texto no contienen datos.
+En recuperación parcial conserve posiciones. Lista JSON con offset desde 0, len en bytes, page desde 1 y reason missing_page para ceros de sustitución o uncorrectable para bytes dudosos. Si solo falla el hash, marque todo el bloque.
 
-Si las hojas de recuperación son insuficientes, mantenga los bytes disponibles en sus compensaciones originales. El mapa de recuperación parcial es un conjunto de JSON objetos con los campos `offset` (contraste de byte), `len` (conteo de bytes), `page` (número de página único) y `reason`. El valor `missing_page` indica los bytes sin relleno. El valor `uncorrectable` indica bytes inciertos en palabras clave incorregibles. Si la página ha fallado pero Reed–Solomon decodificación no identificó ninguna palabra defectuosa específica, marque toda la página como incierta.
+---
+
+## 07 / Lectura manual
+
+Lea DATA por número. Omita PARITY y la zona RS inferior. Cuente ocho celdas, incluidas las blancas, salte el espacio y sume los pesos de las negras.
+
+```text
+      128   64   32   16    8    4    2    1
+       .    #    #    .    .    .    .    #    = 97 = 61 hex
+
+     01       02       03       04 ... 16      XOR
+ .##....# .##...#. .##...##   00 ... 00     .##.....
+ 01100001 01100010 01100011                  01100000
+    61       62       63                     60  (hex)
+     a        b        c
+```
+
+W=16 deja 13 ceros tras los tres bytes. En hexadecimal 61 XOR 62 XOR 63 = 60. Si falta un único grupo conocido, aplique XOR a los demás con el control. Varios errores pueden cancelarse.
+
+Tome L bytes sin la columna XOR y conserve los ceros finales reales. L=3 da abc sin salto de línea, L=0 da un archivo vacío. Sin cabecera use el tamaño y BLAKE3 impresos.
+
+---
+
+## 08 / Alineación del escaneo
+
+En gris 0–255 elija T que maximice w0 w1 (u0−u1)² para proporciones w y medias u de las clases. Detecte componentes oscuras de ocho vecinos en esquinas del 27% del lado corto.
+
+Lado previsto 165/4960 del lado corto, factor 0.6–1.6, proporción 0.8–1.25. Relleno superior al 75% o anillo del 30–65% con centro aislado. Elija la más cercana a cada esquina. Hoja vertical, marca sólida arriba a la izquierda. Puede señalar los centros a mano.
+
+```text
+x in {318.5, 4641.5}      y in {318.5, 6697.5}
+q = g*x + h*y + 1
+u = (a*x + b*y + c)/q     v = (d*x + e*y + f)/q
+```
+
+Empareje centros nominales y medidos (u,v), multiplique por q y resuelva ocho ecuaciones. Interpole bilinealmente en (u−0.5,v−0.5). En la cabecera promedie el centro entre bordes redondeados y cuatro diagonales a ±0.2 celdas. Por debajo de T lea 1.
+
+---
+
+## 09 / Corrección de distorsiones
+
+### Simple
+
+Use cinco muestras según §8. Siga el centro de masa oscuro de las marcas a 0.85 mm hacia dentro en ±0.68m. Arrastre el desplazamiento a la fila siguiente e interpole entre lados.
+
+### Compact
+
+Pruebe desplazamientos enteros en cada marca con margen exterior. Maximice blanco medio menos negro medio y promedie empates. Interpole desplazamientos fiables. Si persiste la deriva, en franjas verticales centradas en las marcas calcule E en cada límite de píxel sumando diferencias al cuadrado entre filas contiguas.
+
+```text
+radius = max(9,2*m)
+score = mean(white) - mean(black)
+accept if score >= 70
+span = max(32,floor(176/m))
+r = max(4, floor(24/m))
+z[k] = sum(E[k*m+j] * exp(2*pi*i*j/m) for j = 0 .. m-1)
+phase[k] = arg(sum(z[t] for valid t in k-r .. k+r))
+path = unwrap(phase) * m / (2*pi)
+path += m * round(median((markerShift - path[markerRow])/m))
+X = 236+(c+0.5)*m+dx     Y = 472+(row+0.5)*m+dy
+V = (2*center+4*meanCross(0.18*m))/6 - 0.42*(meanCross(0.85*m)-100)
+V = clamp(V,0,255)
+```
+
+Ajuste la fase con múltiplos de 2π para evitar saltos. Ancle en los centros (inicio+3). Interpole entre franjas y transponga para x. Promedie cuatro puntos en cruz. Entre umbrales con 1/3 a 2/3 de negro, minimice las muestras a ±6, en su defecto use 128.
+
+---
+
+## 10 / Corrección Reed–Solomon
+
+El bit k representa el coeficiente de x^k. Suma y resta mediante XOR. Dividir por b no nulo equivale a multiplicar por b^254. Use al menos nueve bits.
+
+```text
+mul(a,b):
+    v = 0
+    while b > 0:
+        if b AND 1: v = v XOR a
+        b = b >> 1
+        a = a << 1
+        if a AND 256: a = a XOR 0x11D
+    return v
+```
+
+Anteponer ceros hasta 255 bytes. Para k=0…P−1 calcule S[k]=Σ y[j] × (2^(254−j))^k con j=0…254 en el campo. Si todos son cero, acepte la palabra.
+
+```text
+for e = 1 .. P/2:
+    solve sum(c[t] * S[k+t], t=0..e-1) = S[k+e], k=0..e-1
+    if singular: continue
+    F(x) = x^e + sum(c[t] * x^t, t=0..e-1)
+    J = [j for j=0..254 if F(2^(254-j)) == 0]
+    if count(J) != e or J intersects implicit prefix: continue
+    solve sum(delta[j] * (2^(254-j))^k, j in J) = S[k], k=0..e-1
+    candidate = copy(y)
+    for j in J: candidate[j] = y[j] XOR delta[j]
+    if all P syndromes(candidate) are zero: return candidate
+fail
+```
+
+Intercambie filas para hallar pivote no nulo. Divida la fila por el pivote y elimine con XOR de filas escaladas. Sin pivote el sistema es singular. Compruebe siempre los hashes.
+
+---
+
+## 11 / Reconstrucción del archivo
+
+Por índice elija el bloque verificado con menos correcciones. Bastan D distintos. Tome una fila de paridad por bloque ausente y opere sobre los C bytes.
+
+```text
+U = missing data indices, sorted
+I = any count(U) distinct usable recovery indices (i >= D)
+A[i,j] = inverse(i XOR j)                          for i in I, j in U
+rhs[i] = block[i] XOR sum(block[k] / (i XOR k) for known data k)
+solve A * missing = rhs                            over GF(256)
+```
+
+D=2, R=1, 61 y 62 dan 6B. Inversos de 02 y 03 en hex, 8E y F4. mul(03,6B XOR mul(61,8E))=62. Sin cabecera tome campos comunes de otra válida. En Compacto pruebe índices ausentes en [25,27). En Simple asigne automáticamente solo una hoja desconocida a un único índice libre, si no use número impreso menos uno.
+
+Concatene datos ordenados, compruebe ceros desde L, trunque a L y compare BLAKE3 con [39,71). Simple termina aquí. Para 3 autentique y descifre. Para 1 o 3 descomprima una sola trama zstd sin diccionario, ventana máxima 128 MiB. Verifique contenedor, tamaño, límite de 1 GiB y hash. No entregue archivos con errores o bytes sobrantes.
+
+---
+
+## 12 / Vectores de prueba
+
+Una las líneas hexadecimales sin espacios. Parámetros comunes de las pruebas.
+
+```text
+name = 61   file = 61 62 63    ID = 00 01 ... 0f
+Compact: m=5  module_id=3  P=32  B=526  C=117298
+index=0   D=1   R=0   N=134130   s=82897
+physical = BLAKE3(raw[0:N])
+```
+
+### A / Compact · flags = 0 · L = 46
+
+```text
+fileHash = 6437b3ac38465133ffb63b75273a8db548c558465d79db03fd359c6cd5bd9d85
+box = 00016100000000000000036437b3ac38465133ffb63b75273a8db548c558465d
+      79db03fd359c6cd5bd9d85616263
+header = 5042414b0101000320000102030405060708090a0b0c0d0e0f00000001000000
+         0000000000002eb4c26d4534b6f5c6ac64d36a18c34cf4d047971fa5c18fa78e
+         40bde2d3007693db6c06830c44faee3b108890f3737854000000000000000000
+         0000000000000000000000000000000000000000000000000000000000000000
+         0000000000000000000000000000000000000000000000000000000000000000
+         0000000000000000000000000000000000000000000000000000000000000000
+         0000000000007d75cbeb675e0b2fbce0d4124be58b5df52f01ead1d70d53e962
+         e9c6843d3e30fbd66e02
+mask[0:32] = 2ae069bc85c56f40814b9f55b0e011f39391541d294938db751742d52e8152f5
+physical = 56a49e4ed79f9c8e1fb00f386900f4038aaf1bf673d2fb95a91c7137c7e516ee
+```
+
+### RS / P = 16, 32, 64
+
+Datos de 0 a 254−P inclusive. Paridad esperada abajo. Aplique XOR AD hex en (37i+254) mod 255 para i=0…P/2−1. Debe recuperar la palabra original.
+
+```text
+RS16 = 3d4a1daccc4a4caa43488e7b4f6559c4
+RS32 = 41841183b11fdb537421939696cda70e1db5c86684af222564b89cc6069f172e
+RS64 = 8c1be694d057757c84ad114737f11751d3d433c6e33e536ff7bbc6d136ae4bd0
+       15626fbc94c52cc5abebe53fdcf0a24e22fa2387d87449c7bed4ceeb9c94c6f9
+```
+
+### D / Simple · D = 2, R = 1
+
+Como S con 61, 2015 ceros y 62. L=2017. Quite la hoja 2. La tercera contiene 6B y 2015 ceros. Verifique según §11.
+
+```text
+pageHash    = 04f56603bc77e568c36e67c40d667c5d
+payloadHash = 8770eb44626b763d78144f4f8312d1eb671f1d06b13d83075b134b16e93966db
+```
+
+---
+
+## 13 / Ejemplos de carga útil
+
+### B / Compact · flags = 1 · L = 55
+
+Use exactamente esta trama. Otros compresores pueden producir tramas válidas distintas.
+
+```text
+frame = 28b52ffd202e71010000016100000000000000036437b3ac38465133ffb63b75
+        273a8db548c558465d79db03fd359c6cd5bd9d85616263
+payloadHash = 0f8b7643225ba9343976c375fa480ab15fecd53b7e178c38cd6d77447257f673
+pageHash = b07d433991b0c0920fcb90e52df16031
+CRC = 365e6cdb
+physical = 3b50d619b864da73e2c681364ba6eb550fc937dc8186c60f02c08403e47e4a36
+```
+
+### C / Compact · flags = 3 · L = 71
+
+Cifre B con AAD de §5. Valores fijos solo para pruebas. Incluye la etiqueta, cuya alteración debe causar rechazo.
+
+```text
+password = 70 61 70 65 72 (paper)   salt = 10..1f   nonce = 20..37
+Argon2id v19   m = 8192 KiB   t = 2   p = 1
+key = 86dc06fe6b2d03e6e00bf5c6e276083d1dd2a41be02ba89c863cf2b96973daff
+sealed = 2a2e8b1ca32e6bd20eb37f2d47688d6e61347e0e921dc1d4f06b0de56247860d
+         0ea38c8bbcb718dfbd81b1b3519e53bd77c977924a5ef8115aa2001f902754d1
+         f1efd1a2e4cfb7
+payloadHash = 187408784a1264ece042676d55eca86b2958f983f2f577b555c443f833126ef8
+pageHash = 67ac481e9cbf3184be06a68082c5fcb0
+CRC = cb08261f
+physical = 962269223bac9f2b0b0364ed56f7f751cfd08841f792bc40be01259c539dea05
+```
+
+### S / Simple · ID 7 · L = 3
+
+Como A, modo 0, nombre de longitud 1. S.hash toma 16 bytes iniciales del hash del bloque de 2016 bytes. S.RS.hash cubre 320 bytes sin XOR de fila.
+
+```text
+S.hash = 816b38115fdb257ef6e19945c045a6b1
+S.CRC = 2016b6d5
+S.RS[0:32] = 777384000000000000002f373f00000000000000fa1ab100000000000000379f
+S.RS.hash = 9965d9ef4ddbf3f863eadea1fcb62c0331bc5ae5028e456f105c173573f97402
+```
+
+---
+
+## 14 / Conservación
+
+Guarde las 14 secciones y copias locales de las especificaciones y bibliotecas siguientes para implementar los algoritmos sin el repositorio PaperBak.
+
+| § | PaperBak v1 |
+|---|---|
+| 3, 10 | CRC-32/ISO-HDLC, GF(256), Reed–Solomon |
+| 4, 6 | BLAKE3-256, XOF, draft-aumasson-blake3-00 |
+| 5, 6 | UTF-8 (RFC 3629), NFC (Unicode Standard Annex #15) |
+| 5 | Zstandard (RFC 8878), Argon2id (RFC 9106) |
+| 5 | XChaCha20-Poly1305, draft-irtf-cfrg-xchacha-03, RFC 8439 |
+
+Si falla la cabecera revise orientación, recorte y contraste. Para bloques revise módulo, bits y marcas. Para la carga revise identificador, orden, relleno y paridad. Perder los campos comunes puede impedir la recuperación.
+
+El hash no identifica al remitente. Limite la memoria, use carpeta vacía y nombre seguro. No ejecute ni sobrescriba archivos. El método de escaneo es orientativo.
+
+> PaperBak v1 · CC0 1.0 Universal · §§1–14

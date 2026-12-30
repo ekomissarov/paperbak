@@ -297,6 +297,7 @@ The core generates PDFs and uses `image` for scans and `reed-solomon` for within
 | 8 | CLI, calibration and GUI |
 | 9 | Safe writes, password protection, separate PDF import process, compatibility tests and CI |
 | 10 | Ubuntu desktop and CLI, PDF worker, Debian packages and cross-platform v1 tests |
+| 11 | Offline v1 format and recovery manual · [PDF/A-2b](docs/recovery/PaperBak-v1.en.pdf) · [Markdown](FORMAT.en.md) |
 
 **Paper acceptance test.** Print, scan and recover a 500 KB file byte for byte. This full run remains unconfirmed. The test plan also covers random incompressible data, an empty file, all-`0x00` and all-`0xFF` inputs, paper damage, duplicate scans, a wrong password and loss of any one sheet when `R ≥ 1`.
 

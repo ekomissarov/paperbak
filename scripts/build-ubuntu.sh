@@ -64,6 +64,8 @@ for n in 16 32 128 256 512; do
 done
 install -Dm644 packaging/linux/PaperBak.desktop "$root/usr/share/applications/PaperBak.desktop"
 install -m644 LICENSE LICENSE-CC0 FORMAT.md FORMAT.*.md "$docs/"
+mkdir -p "$docs/docs/recovery"
+install -m644 docs/recovery/PaperBak-v1.*.pdf "$docs/docs/recovery/"
 install -Dm644 crates/core/fonts/LICENSE_LIBERATION "$docs/crates/core/fonts/LICENSE_LIBERATION"
 install -Dm644 crates/core/vectors/protected-v1.txt "$docs/crates/core/vectors/protected-v1.txt"
 install -Dm644 crates/core/src/archive.rs "$docs/crates/core/src/archive.rs"

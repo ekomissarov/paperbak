@@ -43,6 +43,14 @@ Do instrukcji serwisowej urządzenia możesz dołączyć wydruk pliku konfigurac
 
 Sprawdź, czy możesz odzyskać plik z wydruku, i zachowaj osobną kopię cyfrową. Jeśli aplikacja przestanie być dostępna, [niezależny dekoder w Pythonie](#recover-with-python) pozwoli odtworzyć archiwum v1 ze skanów lub pliku PDF utworzonego w PaperBak.
 
+> **Dane mają przetrwać sam program PaperBak.**
+>
+> Możesz je odzyskać nawet wtedy, gdy program, jego kod źródłowy i twórcy nie będą już dostępni.
+
+Zachowaj instrukcję razem z wydrukami. Potrzebujesz wystarczającej liczby czytelnych arkuszy, parametrów archiwum, implementacji opisanych algorytmów i hasła w przypadku zaszyfrowanych archiwów.
+
+**Format v1 i instrukcja odzyskiwania danych offline** · [PDF/A-2b](docs/recovery/PaperBak-v1.pl.pdf) · [Markdown](FORMAT.pl.md)
+
 ## Wybór trybu
 
 | | Kompaktowy (domyślnie) | Prosty |

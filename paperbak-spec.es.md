@@ -299,6 +299,7 @@ El núcleo genera PDFs y utiliza `image` para escaneos y `reed-solomon` para la 
 | 8 | CLI, calibración y GUI |
 | 9 | Escribidos seguros, protección de contraseñas, proceso de importación independiente PDF, pruebas de compatibilidad y CI |
 | 10 | Ubuntu escritorio y CLI, PDF trabajadores, paquetes Debian y pruebas multiplataforma v1 |
+| 11 | Formato v1 y guía de recuperación sin conexión · [PDF/A-2b](docs/recovery/PaperBak-v1.es.pdf) · [Markdown](FORMAT.es.md) |
 
 **Prueba de aceptación en papel.** Imprimir, escanear y recuperar un 500 KB byte de archivo para byte. Esta carrera no está confirmada. El plan de prueba también incluye datos incompresibles al azar, un archivo vacío, todos- `0x00` y todos- `0xFF` entradas, daño en papel, escaneos duplicados, una contraseña incorrecta y la pérdida de cualquier hoja cuando `R ≥ 1`.
 

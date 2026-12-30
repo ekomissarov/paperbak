@@ -43,6 +43,14 @@ Glissez par exemple la copie papier du fichier de configuration d’un appareil 
 
 Testez la restauration à partir du papier et gardez une copie numérique séparée. Si l’application devient indisponible, le [décodeur Python indépendant](#recover-with-python) peut restaurer les archives v1 à partir des pages numérisées ou d’un PDF PaperBak.
 
+> **Les données sont conçues pour survivre à PaperBak.**
+>
+> Vous pouvez les restaurer même si le logiciel, son code source et ses développeurs ne sont plus disponibles.
+
+Conservez ce guide avec les feuilles. La restauration exige suffisamment de feuilles lisibles, les paramètres de l’archive, des implémentations des algorithmes indiqués et, en cas de chiffrement, la phrase secrète.
+
+**Format v1 et guide de restauration hors ligne** · [PDF/A-2b](docs/recovery/PaperBak-v1.fr.pdf) · [Markdown](FORMAT.fr.md)
+
 ## Choisir un mode
 
 | | Compact (par défaut) | Simple |

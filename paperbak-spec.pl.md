@@ -299,6 +299,7 @@ Rdzeń generuje PDF i wykorzystuje `image` do skanowania i `reed-solomon` do kor
 | 8 | CLI, kalibracja i GUI |
 | 9 | Bezpieczne wpisywanie ochrony hasłem w oddzielnym procesie importu PDF testów kompatybilności i CI |
 | 10 | Ubuntu pulpit i CLI, PDF pracownik zwiększa pakiety Debiana i krzyżuje platformy v1 testów |
+| 11 | Format v1 i instrukcja odzyskiwania danych offline · [PDF/A-2b](docs/recovery/PaperBak-v1.pl.pdf) · [Markdown](FORMAT.pl.md) |
 
 **Test odbiorczy na papierze.** Drukuj skanowanie i odzyskaj bajt 500 KB dla bajtów. Ten cały ciąg pozostaje niepotwierdzony. Plan badania obejmuje również losowe dane niekompresji, które pozwalają na uzyskanie pustego pliku `0x00` i wszystkich oskarżeń `0xFF` wejście uszkodzenie papieru lub duplikat skanuje błędne hasło i utratę jednego arkusza, gdy `R ≥ 1`,
 

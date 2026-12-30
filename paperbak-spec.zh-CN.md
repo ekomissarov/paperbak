@@ -299,6 +299,7 @@ Ubuntu 年, [build-ubuntu.sh](scripts/build-ubuntu.sh) 年建造了原生的 AMD
 | 8 | CLI,校准和 GUI |
 | 9 | 安全写作,密码保护,单独 PDF 导入过程,兼容性测试和 CI |
 | 10 | Ubuntu 台式计算机和 CLI, PDF 工人,Debian包件和跨平台 v1 测试 |
+| 11 | v1 格式规范与离线恢复手册 · [PDF/A-2b](docs/recovery/PaperBak-v1.zh-CN.pdf) · [Markdown](FORMAT.zh-CN.md) |
 
 **纸质归档验收测试。** 打印,扫描和回收一个 500 KB 字节的文件字节,用于字节。 整场比赛仍未证实。 测试计划还涵盖随机的不可压缩数据,一个空文件,全- `0x00` 和全- `0xFF` 输入,纸质损坏,重复扫描,错误的密码以及 `R ≥ 1` 年时任何一张纸张的丢失。
 

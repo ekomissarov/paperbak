@@ -43,6 +43,14 @@ Legen Sie etwa eine kleine Konfigurationsdatei als Ausdruck zum Wartungshandbuch
 
 Testen Sie die Wiederherstellung vom Papier und bewahren Sie eine separate digitale Kopie auf. Falls die App nicht mehr verfügbar ist, kann der [unabhängige Python-Decoder](#recover-with-python) v1-Archive aus Scans oder einer PaperBak-PDF wiederherstellen.
 
+> **Die Daten sollen PaperBak überdauern.**
+>
+> Eine Wiederherstellung ist auch ohne die ursprüngliche Software, ihren Quellcode und ihre Entwickler möglich.
+
+Bewahren Sie die Anleitung mit den Blättern auf. Sie benötigen genügend lesbare Blätter, die Archivparameter, Implementierungen der aufgeführten Algorithmen und bei verschlüsselten Archiven das Passwort.
+
+**Archivformat v1 und Offline-Anleitung zur Wiederherstellung** · [PDF/A-2b](docs/recovery/PaperBak-v1.de.pdf) · [Markdown](FORMAT.de.md)
+
 ## Modus auswählen
 
 | | Kompakt (Standard) | Einfach |

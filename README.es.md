@@ -43,6 +43,14 @@ Por ejemplo, guarda una copia impresa del archivo de configuración de un equipo
 
 Prueba la restauración desde el papel y guarda una copia digital aparte. Si la aplicación deja de estar disponible, el [decodificador independiente en Python](#recover-with-python) puede recuperar copias v1 desde escaneos o un PDF de PaperBak.
 
+> **PaperBak está diseñado para que los datos perduren más que el programa.**
+>
+> Puedes recuperar los datos aunque ya no estén disponibles el programa original, su código fuente ni sus desarrolladores.
+
+Guarda la guía con las hojas. Necesitarás suficientes hojas legibles, los parámetros del archivo, implementaciones de los algoritmos indicados y, si hay cifrado, la contraseña.
+
+**Formato v1 y guía de recuperación sin conexión** · [PDF/A-2b](docs/recovery/PaperBak-v1.es.pdf) · [Markdown](FORMAT.es.md)
+
 ## Elegir un modo
 
 | | Compacto (por defecto) | Simple |
