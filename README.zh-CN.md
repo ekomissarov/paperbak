@@ -1,16 +1,16 @@
-# PaperBak
+# PaperBak — 将文件备份到纸上，从扫描件恢复原文件
 
 [English](README.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Українська](README.uk.md) · 简体中文 · [下载](#download-paperbak-012)
 
+PaperBak 是一款适用于 macOS 和 Ubuntu 的免费开源离线备份工具。它将文件编码为黑白网格，生成可打印的 PDF。用 A4 纸打印后，以 600 dpi 扫描纸张，即可逐字节还原原文件。
+
 ![将 julia.png 打印在三张 A4 纸上，以 600 dpi 扫描后逐字节还原原文件](docs/images/paperbak.png)
+
+桌面应用和命令行工具使用相同的 v1 归档格式。你可以在一个系统上创建备份，在另一个系统上恢复文件。
 
 > 本文为机器翻译，如有疑问请参阅英文原文。 [English](README.md)
 
 [PaperBak](paperbak-spec.zh-CN.md) · [FORMAT v1](FORMAT.zh-CN.md)
-
-PaperBak 将文件转换为 A4 纸上的黑白网格。扫描纸张后，PaperBak 可以逐字节还原文件并保留原始文件名。桌面应用和命令行工具均在 macOS 和 Ubuntu 上本地运行，两个平台都能读写相同的 v1 归档。
-
-使用它来保存一个小文件的额外离线复制件,并附带物理记录。 例如,您可以使用其打印维护手册存储一个设备配置,或者存档一个简短的文本文件,让某人手持读取。 保持独立的数字备份,在依赖之前先测试打印的拷贝。
 
 [恢复页](#how-many-recovery-sheets-do-i-need) · [macOS](#install-on-macos) · [Ubuntu](#install-on-ubuntu) · [试用示例](#try-it-without-a-printer) · [打印备份](#make-and-test-a-paper-backup) · [命令行](#command-line) · [Python](#recover-with-python)
 
@@ -37,9 +37,15 @@ PaperBak 0.1.2 支持十种界面语言。请在侧边栏的“帮助”下方�
 
 也可以直接在 PaperBak 中打开[示例 PDF](demo/parity-test.pdf)。
 
+## 哪些文件适合用纸张长期保存？
+
+例如，可以把设备配置文件的纸质备份夹在维修手册里。需要重新配置设备时，扫描这些纸张即可恢复文件，文件名与归档中保存的一致。对于简短的笔记，还可以使用“简单”模式，按纸上的说明手动抄录数据。
+
+请先测试能否从纸质备份恢复文件，并另存一份数字副本。即使将来无法使用桌面应用，也可以通过[独立的 Python 解码器](#recover-with-python)从扫描件或 PaperBak 生成的 PDF 中恢复 v1 归档。
+
 ## 选择模式
 
-| | Compact (违约) | Simple |
+| | 紧凑（默认） | 简单 |
 |---|---|---|
 | 最好还是 | 图像、文档和其他小二进制文件 | 需要手抄的短条或数据 |
 | CLI 模式 | `protected` | `simple` |

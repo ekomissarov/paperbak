@@ -1,16 +1,16 @@
-# PaperBak
+# PaperBak — Kopie zapasowe na papierze i odzyskiwanie plików ze skanów
 
 [English](README.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Italiano](README.it.md) · Polski · [Українська](README.uk.md) · [简体中文](README.zh-CN.md) · [Pobierz](#download-paperbak-012)
 
+PaperBak to bezpłatny program o otwartym kodzie źródłowym do tworzenia kopii zapasowych offline w systemach macOS i Ubuntu. Zapisuje plik w dokumencie PDF w postaci siatki czarnych i białych pól. Wydrukuj strony na papierze A4, a następnie zeskanuj je w rozdzielczości 600 dpi, aby odzyskać plik bajt po bajcie.
+
 ![Wydruk pliku julia.png na trzech arkuszach A4 i dokładne odtworzenie ze skanów w 600 dpi](docs/images/paperbak.png)
+
+Aplikacja graficzna i narzędzie wiersza poleceń korzystają z tego samego formatu archiwum v1. Kopię utworzoną w jednym systemie możesz odtworzyć w drugim.
 
 > Tłumaczenie automatyczne. W razie wątpliwości sprawdź wersję angielską. [English](README.md)
 
 [PaperBak](paperbak-spec.pl.md) · [FORMAT v1](FORMAT.pl.md)
-
-PaperBak zapisuje plik na papierze A4 w postaci siatki czarnych i białych pól. Ze skanów odtwarza plik bajt po bajcie wraz z jego pierwotną nazwą. Aplikacja i narzędzie wiersza poleceń działają lokalnie w systemach macOS i Ubuntu i korzystają z tego samego formatu archiwum v1.
-
-Użyj go, aby zachować dodatkową kopię offline małego pliku obok rekordów fizycznych. Na przykład można przechowywać konfigurację urządzenia z drukowaną instrukcją obsługi lub archiwizować krótki plik tekstowy, który ktoś może odczytać ręcznie. Zachowaj niezależną kopię zapasową i przetestuj wydrukowaną kopię przed poleganiem na niej.
 
 [Arkusze odzyskiwania](#how-many-recovery-sheets-do-i-need) · [macOS](#install-on-macos) · [Ubuntu](#install-on-ubuntu) · [Wypróbuj demo](#try-it-without-a-printer) · [Drukuj kopię](#make-and-test-a-paper-backup) · [Wiersz poleceń](#command-line) · [Python](#recover-with-python)
 
@@ -37,9 +37,15 @@ PaperBak 0.1.2 obsługuje dziesięć języków. Wybierz język na pasku bocznym 
 
 Możesz też otworzyć [przykładowy PDF](demo/parity-test.pdf) bezpośrednio w PaperBak.
 
+## Jakie pliki warto przechowywać na papierze przez lata?
+
+Do instrukcji serwisowej urządzenia możesz dołączyć wydruk pliku konfiguracyjnego. Po zeskanowaniu kartek odzyskasz plik pod nazwą zapisaną w archiwum. W przypadku krótkich notatek tryb „Prosty” umożliwia też ręczne przepisanie danych.
+
+Sprawdź, czy możesz odzyskać plik z wydruku, i zachowaj osobną kopię cyfrową. Jeśli aplikacja przestanie być dostępna, [niezależny dekoder w Pythonie](#recover-with-python) pozwoli odtworzyć archiwum v1 ze skanów lub pliku PDF utworzonego w PaperBak.
+
 ## Wybór trybu
 
-| | Compact Preferowane domyślne | Simple |
+| | Kompaktowy (domyślnie) | Prosty |
 |---|---|---|
 | Najlepsze dla | Obrazy Dokumentacja i inne małe pliki binarne | Krótkie notatki lub dane, które mogą wymagać ręcznego zapisywania |
 | Tryb CLI | `protected` | `simple` |

@@ -1,16 +1,16 @@
-# PaperBak
+# PaperBak — Backup su carta e ripristino dei file da scansioni
 
 [English](README.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · Italiano · [Polski](README.pl.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md) · [Scarica](#download-paperbak-012)
 
+PaperBak è un programma gratuito e open source per creare backup offline su macOS e Ubuntu. Codifica un file in una griglia in bianco e nero all’interno di un PDF. Stampa le pagine in formato A4 e acquisiscile con uno scanner a 600 dpi per recuperare il file byte per byte.
+
 ![Stampa di julia.png su tre fogli A4 e ripristino esatto dalle scansioni a 600 dpi](docs/images/paperbak.png)
+
+L’app desktop e lo strumento da riga di comando usano lo stesso formato di archivio v1. Puoi creare un backup su un sistema e ripristinarlo sull’altro.
 
 > Traduzione automatica. In caso di dubbi, consulta la versione inglese. [English](README.md)
 
 [PaperBak](paperbak-spec.it.md) · [FORMAT v1](FORMAT.it.md)
-
-PaperBak trasforma un file in una griglia di celle bianche e nere su carta A4. Dalle scansioni ricostruisce il file byte per byte con il nome originale. L’app desktop e lo strumento da riga di comando funzionano in locale su macOS e Ubuntu e usano lo stesso formato di archivio v1.
-
-Utilizzare per mantenere una copia offline extra di un piccolo file accanto a record fisici. Ad esempio, è possibile memorizzare una configurazione del dispositivo con il suo manuale di manutenzione stampata, o archiviare un breve file di testo che qualcuno potrebbe leggere di nuovo a mano. Mantenere un backup digitale indipendente e testare la copia stampata prima di fare affidamento su di esso.
 
 [Fogli di recupero](#how-many-recovery-sheets-do-i-need) · [macOS](#install-on-macos) · [Ubuntu](#install-on-ubuntu) · [Prova la demo](#try-it-without-a-printer) · [Stampa una copia](#make-and-test-a-paper-backup) · [Riga di comando](#command-line) · [Python](#recover-with-python)
 
@@ -37,9 +37,15 @@ PaperBak 0.1.2 è disponibile in dieci lingue. Scegli la tua sotto «Aiuto» nel
 
 È anche possibile aprire il [PDF di esempio](demo/parity-test.pdf) direttamente in PaperBak.
 
+## Quali file conviene conservare su carta a lungo termine?
+
+Puoi inserire una copia cartacea del file di configurazione di un dispositivo nel manuale di manutenzione. Al momento del ripristino, dalle scansioni otterrai il file con il nome salvato nell’archivio. Per le note brevi, la modalità Semplice consente anche di trascrivere i dati a mano.
+
+Prova il ripristino dalla copia cartacea e conserva una copia digitale separata. Se l’app non fosse più disponibile, il [decodificatore indipendente in Python](#recover-with-python) permette di recuperare gli archivi v1 dalle scansioni o da un PDF di PaperBak.
+
 ## Scegliere una modalità
 
-| | Compact (default) | Simple |
+| | Compatta (predefinita) | Semplice |
 |---|---|---|
 | Il meglio per | Immagini, documenti e altri piccoli file binari | Note corte o dati che potrebbe essere necessario trascrivere a mano |
 | Modalità CLI | `protected` | `simple` |

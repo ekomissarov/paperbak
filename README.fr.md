@@ -1,16 +1,16 @@
-# PaperBak
+# PaperBak — Sauvegarder des fichiers sur papier et les restaurer par numérisation
 
 [English](README.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · Français · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md) · [Télécharger](#download-paperbak-012)
 
+PaperBak est un logiciel libre et gratuit de sauvegarde hors ligne pour macOS et Ubuntu. Il encode un fichier sous forme de grille en noir et blanc dans un PDF. Imprimez les pages au format A4, puis numérisez-les à 600 ppp pour retrouver le fichier à l’octet près.
+
 ![Impression de julia.png sur trois feuilles A4 et restauration à l’identique à partir de scans à 600 dpi](docs/images/paperbak.png)
+
+L’application et l’outil en ligne de commande utilisent le même format d’archive v1. Vous pouvez créer une sauvegarde sur un système et la restaurer sur l’autre.
 
 > Traduction automatique. En cas de doute, consultez la version anglaise. [English](README.md)
 
 [PaperBak](paperbak-spec.fr.md) · [FORMAT v1](FORMAT.fr.md)
-
-PaperBak représente un fichier sous forme de grille de cases noires et blanches sur papier A4. À partir des feuilles numérisées, il reconstitue le fichier octet par octet avec son nom d’origine. L’application et l’outil en ligne de commande fonctionnent localement sous macOS et Ubuntu et utilisent le même format d’archive v1.
-
-Utilisez-le pour conserver une copie supplémentaire hors ligne d'un petit fichier à côté des enregistrements physiques. Par exemple, vous pouvez stocker une configuration d'appareil avec son manuel de maintenance imprimé, ou archiver un fichier texte court que quelqu'un pourrait lire à la main. Gardez une sauvegarde numérique indépendante et testez la copie imprimée avant de vous y fier.
 
 [Feuilles de secours](#how-many-recovery-sheets-do-i-need) · [macOS](#install-on-macos) · [Ubuntu](#install-on-ubuntu) · [Essayer la démo](#try-it-without-a-printer) · [Imprimer une sauvegarde](#make-and-test-a-paper-backup) · [Ligne de commande](#command-line) · [Python](#recover-with-python)
 
@@ -36,6 +36,12 @@ PaperBak 0.1.2 est disponible en dix langues. Choisissez la vôtre sous « Aide 
 | 2 feuilles de données et 1 de secours | Les feuilles 1 et 3 suffisent pour une copie exacte |
 
 Vous pouvez aussi ouvrir le [PDF de démonstration](demo/parity-test.pdf) directement dans PaperBak.
+
+## Quels fichiers archiver sur papier à long terme ?
+
+Glissez par exemple la copie papier du fichier de configuration d’un appareil dans son manuel d’entretien. En numérisant les feuilles, vous retrouverez le fichier sous le nom enregistré dans l’archive. Pour les notes courtes, le mode Simple permet aussi de retranscrire les données à la main.
+
+Testez la restauration à partir du papier et gardez une copie numérique séparée. Si l’application devient indisponible, le [décodeur Python indépendant](#recover-with-python) peut restaurer les archives v1 à partir des pages numérisées ou d’un PDF PaperBak.
 
 ## Choisir un mode
 

@@ -1,16 +1,16 @@
-# PaperBak
+# PaperBak — Copias de seguridad en papel y recuperación desde escaneos
 
 [English](README.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · Español · [Português (Brasil)](README.pt-BR.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md) · [Descargar](#download-paperbak-012)
 
+PaperBak es una herramienta gratuita y de código abierto para hacer copias de seguridad sin conexión en macOS y Ubuntu. Codifica un archivo como una cuadrícula en blanco y negro en un PDF. Imprime las hojas en A4 y escanéalas a 600 ppp para recuperar el archivo byte por byte.
+
 ![Impresión de julia.png en tres hojas A4 y recuperación exacta a partir de escaneos a 600 ppp](docs/images/paperbak.png)
+
+La aplicación de escritorio y la herramienta de línea de comandos usan el mismo formato de archivo v1. Puedes crear una copia en un sistema y restaurarla en el otro.
 
 > Traducción automática. En caso de duda, consulta la versión en inglés. [English](README.md)
 
 [PaperBak](paperbak-spec.es.md) · [FORMAT v1](FORMAT.es.md)
-
-PaperBak convierte un archivo en una cuadrícula de celdas blancas y negras sobre papel A4. Al escanear las hojas, recupera el archivo byte por byte con su nombre original. La aplicación de escritorio y la herramienta de línea de comandos se ejecutan localmente en macOS y Ubuntu y comparten el formato v1.
-
-Úsalo para mantener una copia extra sin conexión de un pequeño archivo junto con los registros físicos. Por ejemplo, podría almacenar una configuración del dispositivo con su manual de mantenimiento impreso, o archivar un archivo de texto corto que alguien podría leer a mano. Mantenga una copia de seguridad digital independiente y pruebe la copia impresa antes de confiar en ella.
 
 [Hojas de recuperación](#how-many-recovery-sheets-do-i-need) · [macOS](#install-on-macos) · [Ubuntu](#install-on-ubuntu) · [Probar la demo](#try-it-without-a-printer) · [Imprimir una copia](#make-and-test-a-paper-backup) · [Línea de comandos](#command-line) · [Python](#recover-with-python)
 
@@ -37,9 +37,15 @@ PaperBak 0.1.2 está disponible en diez idiomas. Elige el tuyo debajo de «Ayuda
 
 También puedes abrir el [PDF de ejemplo](demo/parity-test.pdf) directamente en PaperBak.
 
+## ¿Qué archivos conviene conservar en papel a largo plazo?
+
+Por ejemplo, guarda una copia impresa del archivo de configuración de un equipo junto con su manual de mantenimiento. Al escanear las hojas, recuperarás el archivo con el nombre guardado en la copia. Para notas breves, el modo Simple también permite transcribir los datos a mano.
+
+Prueba la restauración desde el papel y guarda una copia digital aparte. Si la aplicación deja de estar disponible, el [decodificador independiente en Python](#recover-with-python) puede recuperar copias v1 desde escaneos o un PDF de PaperBak.
+
 ## Elegir un modo
 
-| | Compact (por defecto) | Simple |
+| | Compacto (por defecto) | Simple |
 |---|---|---|
 | Mejor para | Imágenes, documentos y otros pequeños archivos binarios | Notas cortas o datos que necesite transcribir a mano |
 | Modo CLI | `protected` | `simple` |
