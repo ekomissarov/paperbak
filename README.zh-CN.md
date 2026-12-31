@@ -341,3 +341,10 @@ PaperBak 是自由开放的源码。 源代码可参见 [MIT License](LICENSE)�
 ## 支持
 
 PaperBak 是免费使用。 欢迎自愿捐款。
+
+| 币种 | 网络 | 钱包地址 |
+|---|---|---|
+| Bitcoin (BTC) | Bitcoin | `bc1qylpg50j5aqmuw3vjst499ca6lar8kpgthae0dk` |
+| Ether (ETH) | Ethereum | `0xa8900c012c3CB51b71C1A135a77d5A8e15999e6C` |
+| Solana (SOL) | Solana | `6RCHo3tqCpa8aacL9ZRPC6JPxfSRPB13uDCdPknox2c1` |
+| Toncoin (TON) | TON | `UQA5MRLYZUrgEo8Guc9hBZdLyaAqgE5bl4rMpXsiVEIxYAhj` |

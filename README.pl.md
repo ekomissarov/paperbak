@@ -341,3 +341,10 @@ Komponenty stron trzecich zachowują własne licencje. Czcionka dołączona do z
 ## Wsparcie
 
 PaperBak jest wolny do stosowania. Dobrowolne darowizny są mile widziane.
+
+| Kryptowaluta | Sieć | Adres portfela |
+|---|---|---|
+| Bitcoin (BTC) | Bitcoin | `bc1qylpg50j5aqmuw3vjst499ca6lar8kpgthae0dk` |
+| Ether (ETH) | Ethereum | `0xa8900c012c3CB51b71C1A135a77d5A8e15999e6C` |
+| Solana (SOL) | Solana | `6RCHo3tqCpa8aacL9ZRPC6JPxfSRPB13uDCdPknox2c1` |
+| Toncoin (TON) | TON | `UQA5MRLYZUrgEo8Guc9hBZdLyaAqgE5bl4rMpXsiVEIxYAhj` |

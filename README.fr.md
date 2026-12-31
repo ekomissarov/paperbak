@@ -341,3 +341,10 @@ Les composants tiers conservent leurs propres licences. La police Liberation Mon
 ## Appui
 
 PaperBak est libre d'utilisation. Les dons volontaires sont les bienvenus.
+
+| Cryptomonnaie | Réseau | Adresse du portefeuille |
+|---|---|---|
+| Bitcoin (BTC) | Bitcoin | `bc1qylpg50j5aqmuw3vjst499ca6lar8kpgthae0dk` |
+| Ether (ETH) | Ethereum | `0xa8900c012c3CB51b71C1A135a77d5A8e15999e6C` |
+| Solana (SOL) | Solana | `6RCHo3tqCpa8aacL9ZRPC6JPxfSRPB13uDCdPknox2c1` |
+| Toncoin (TON) | TON | `UQA5MRLYZUrgEo8Guc9hBZdLyaAqgE5bl4rMpXsiVEIxYAhj` |

@@ -319,3 +319,10 @@ Third-party components retain their own licenses. The bundled Liberation Mono fo
 ## Support
 
 PaperBak is free to use. Voluntary donations are welcome.
+
+| Asset | Network | Wallet address |
+|---|---|---|
+| Bitcoin (BTC) | Bitcoin | `bc1qylpg50j5aqmuw3vjst499ca6lar8kpgthae0dk` |
+| Ether (ETH) | Ethereum | `0xa8900c012c3CB51b71C1A135a77d5A8e15999e6C` |
+| Solana (SOL) | Solana | `6RCHo3tqCpa8aacL9ZRPC6JPxfSRPB13uDCdPknox2c1` |
+| Toncoin (TON) | TON | `UQA5MRLYZUrgEo8Guc9hBZdLyaAqgE5bl4rMpXsiVEIxYAhj` |
