@@ -16,19 +16,19 @@ La aplicación de escritorio y la herramienta de línea de comandos usan el mism
 
 <a id="download-paperbak-012"></a>
 
-## Descargar PaperBak 0.1.2
+## Descargar PaperBak 0.1.3
 
 Descargue el instalador y el checksum de la misma fila. Guarda ambos archivos en una carpeta. No necesitas Rust para instalar un paquete precompilado.
 
 | Sistema | Installer | Checksum | Instalación |
 |---|---|---|---|
-| macOS 13+ · Apple Silicon | [PaperBak-0.1.2-macOS-arm64.dmg](https://github.com/ekomissarov/paperbak/releases/download/v0.1.2/PaperBak-0.1.2-macOS-arm64.dmg) | [SHA-256](https://github.com/ekomissarov/paperbak/releases/download/v0.1.2/PaperBak-0.1.2-macOS-arm64.dmg.sha256) | [macOS](#install-on-macos) |
-| Ubuntu 24.04 · Intel / AMD (amd64) | [paperbak_0.1.2_amd64.deb](https://github.com/ekomissarov/paperbak/releases/download/v0.1.2/paperbak_0.1.2_amd64.deb) | [SHA-256](https://github.com/ekomissarov/paperbak/releases/download/v0.1.2/paperbak_0.1.2_amd64.deb.sha256) | [Ubuntu](#install-on-ubuntu) |
-| Ubuntu 24.04 · ARM64 | [paperbak_0.1.2_arm64.deb](https://github.com/ekomissarov/paperbak/releases/download/v0.1.2/paperbak_0.1.2_arm64.deb) | [SHA-256](https://github.com/ekomissarov/paperbak/releases/download/v0.1.2/paperbak_0.1.2_arm64.deb.sha256) | [Ubuntu](#install-on-ubuntu) |
+| macOS 13+ · Apple Silicon | [PaperBak-0.1.3-macOS-arm64.dmg](https://github.com/ekomissarov/paperbak/releases/download/v0.1.3/PaperBak-0.1.3-macOS-arm64.dmg) | [SHA-256](https://github.com/ekomissarov/paperbak/releases/download/v0.1.3/PaperBak-0.1.3-macOS-arm64.dmg.sha256) | [macOS](#install-on-macos) |
+| Ubuntu 24.04 · Intel / AMD (amd64) | [paperbak_0.1.3_amd64.deb](https://github.com/ekomissarov/paperbak/releases/download/v0.1.3/paperbak_0.1.3_amd64.deb) | [SHA-256](https://github.com/ekomissarov/paperbak/releases/download/v0.1.3/paperbak_0.1.3_amd64.deb.sha256) | [Ubuntu](#install-on-ubuntu) |
+| Ubuntu 24.04 · ARM64 | [paperbak_0.1.3_arm64.deb](https://github.com/ekomissarov/paperbak/releases/download/v0.1.3/paperbak_0.1.3_arm64.deb) | [SHA-256](https://github.com/ekomissarov/paperbak/releases/download/v0.1.3/paperbak_0.1.3_arm64.deb.sha256) | [Ubuntu](#install-on-ubuntu) |
 
-[Notas de lanzamiento y todos los archivos](https://github.com/ekomissarov/paperbak/releases/tag/v0.1.2)
+[Notas de lanzamiento y todos los archivos](https://github.com/ekomissarov/paperbak/releases/tag/v0.1.3)
 
-PaperBak 0.1.2 está disponible en diez idiomas. Elige el tuyo debajo de «Ayuda» en la barra lateral.
+PaperBak 0.1.3 está disponible en diez idiomas. Elige el tuyo debajo de «Ayuda» en la barra lateral.
 
 | Crear una copia | Restaurar y verificar |
 |:---:|:---:|
@@ -89,14 +89,14 @@ Si su archivo toma 10 hojas de datos, cada hoja de recuperación añade 10 % al 
 El DMG es sólo para Apple Silicon Macs. En Terminal, vaya a la carpeta que contiene ambas descargas y verifique la imagen del disco.
 
 ```sh
-shasum -a 256 -c PaperBak-0.1.2-macOS-arm64.dmg.sha256
+shasum -a 256 -c PaperBak-0.1.3-macOS-arm64.dmg.sha256
 ```
 
 1. Si el cheque informa `OK`, abra el archivo `.dmg`.
 2. Arrastre **PaperBak.app** en **Aplicaciones**.
 3. Echa la imagen del disco y el lanzamiento **PaperBak** de Aplicaciones.
 
-La versión 0.1.2 está firmada localmente y no ha sido notariada por Apple. Si macOS no puede verificar el desarrollador y usted confía en la fuente, vaya a **Configuración del sistema → Privacidad &amp; Seguridad** después del primer intento de lanzamiento y seleccione **Abran de todos modos** para PaperBak. Véase [instrucciones de Apple](https://support.apple.com/en-us/102445).
+La versión 0.1.3 está firmada localmente y no ha sido notariada por Apple. Si macOS no puede verificar el desarrollador y usted confía en la fuente, vaya a **Configuración del sistema → Privacidad &amp; Seguridad** después del primer intento de lanzamiento y seleccione **Abran de todos modos** para PaperBak. Véase [instrucciones de Apple](https://support.apple.com/en-us/102445).
 
 ### Construir la aplicación macOS de la fuente
 
@@ -120,7 +120,7 @@ Correr `dpkg --print-architecture` y coincidir con el resultado (`amd64` o `arm6
 Abra una terminal en la carpeta que contenga los archivos `.deb` y `.sha256`. Estos comandos verifican la suma de comprobación e instalan y lanzan PaperBak sólo si coinciden.
 
 ```sh
-pkg="paperbak_0.1.2_$(dpkg --print-architecture).deb"
+pkg="paperbak_0.1.3_$(dpkg --print-architecture).deb"
 sha256sum -c "$pkg.sha256" && sudo apt install "./$pkg" && paperbak-gui
 ```
 
@@ -138,7 +138,7 @@ sudo apt install git build-essential pkg-config python3 libpoppler-glib-dev libw
 git clone https://github.com/ekomissarov/paperbak.git
 cd paperbak
 ./scripts/build-ubuntu.sh
-sudo apt install "./dist/paperbak_0.1.2_$(dpkg --print-architecture).deb"
+sudo apt install "./dist/paperbak_0.1.3_$(dpkg --print-architecture).deb"
 ```
 
 Para uso del desarrollo `cargo run --locked --release -p paperbak-gui`. El GUI necesita un controlador OpenGL/ EGL que funcione y un portal de escritorio XDG con un backend selector de archivos. Permitir la memoria para el escritorio, PDF renderización y escaneos además de la asignación por defecto 1 GiB Argon2id para archivos cifrados. El paquete instala su ayudante bajo `/usr/lib/paperbak/`. Mantenlo con el GUI para PDF importación y vista previa. Los archivos utilizan el mismo formato v1 en ambas plataformas.
@@ -233,7 +233,7 @@ El CLI dice **PNG ó TIFF escaneados**. Utilice la aplicación de escritorio par
 
 ## Recuperación con Python
 
-Descargar [paperbak_restore.py](recovery/paperbak_restore.py) para recuperar v1 Compact y Simple archivos de PNG, TIFF o PDF sin la aplicación o Rust. El script está disponible por separado en el repositorio. Los 0.1.2 instaladores no lo incluyen.
+Descargar [paperbak_restore.py](recovery/paperbak_restore.py) para recuperar v1 Compact y Simple archivos de PNG, TIFF o PDF sin la aplicación o Rust. El script está disponible por separado en el repositorio. Los 0.1.3 instaladores no lo incluyen.
 
 Para probarlo sin una impresora, ejecute estos comandos desde la raíz del repositorio en macOS o Ubuntu con Python 3.10 o posterior y `venv`.
 

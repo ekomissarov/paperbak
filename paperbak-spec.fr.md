@@ -6,7 +6,7 @@
 
 PaperBak stocke un fichier dans un PDF de A4 feuilles. Il peut récupérer le fichier à partir de scans de feuilles imprimées. L'application de bureau macOS et Ubuntu accepte également l'original PaperBak PDF.
 
-Ce document décrit l'application 0.1.2 et CLI, plus le décodeur autonome Python. Le format d'archive reste **v1**. Voir le [spécification de format](FORMAT.fr.md) pour les règles exactes d'encodage, les coordonnées et les vecteurs de test, et le [README](README.fr.md) pour les instructions de construction et les exemples. Les articles 13 à 14 portent sur les tests en suspens et les décisions futures.
+Ce document décrit l'application 0.1.3 et CLI, plus le décodeur autonome Python. Le format d'archive reste **v1**. Voir le [spécification de format](FORMAT.fr.md) pour les règles exactes d'encodage, les coordonnées et les vecteurs de test, et le [README](README.fr.md) pour les instructions de construction et les exemples. Les articles 13 à 14 portent sur les tests en suspens et les décisions futures.
 
 ## 1. Objectifs et portée
 

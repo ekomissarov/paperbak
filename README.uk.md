@@ -16,19 +16,19 @@ PaperBak — безплатна програма з відкритим кодо�
 
 <a id="download-paperbak-012"></a>
 
-## Завантажити PaperBak 0.1.2
+## Завантажити PaperBak 0.1.3
 
 Завантажити інсталятор і контроль з того ж ряду. Заощаджуйте обидва файли в одній папці. Для встановлення готового пакета Rust не потрібен.
 
 | Система управління | Інсталятор | Редакція | Монтаж |
 |---|---|---|---|
-| macOS 13+ · Apple Silicon | [PaperBak-0.1.2-macOS-arm64.dmg](https://github.com/ekomissarov/paperbak/releases/download/v0.1.2/PaperBak-0.1.2-macOS-arm64.dmg) | [SHA-256](https://github.com/ekomissarov/paperbak/releases/download/v0.1.2/PaperBak-0.1.2-macOS-arm64.dmg.sha256) | [macOS](#install-on-macos) |
-| Ubuntu 24.04 · Intel / AMD (amd64) | [paperbak_0.1.2_amd64.deb](https://github.com/ekomissarov/paperbak/releases/download/v0.1.2/paperbak_0.1.2_amd64.deb) | [SHA-256](https://github.com/ekomissarov/paperbak/releases/download/v0.1.2/paperbak_0.1.2_amd64.deb.sha256) | [Ubuntu](#install-on-ubuntu) |
-| Ubuntu 24.04 · ARM64 | [paperbak_0.1.2_arm64.deb](https://github.com/ekomissarov/paperbak/releases/download/v0.1.2/paperbak_0.1.2_arm64.deb) | [SHA-256](https://github.com/ekomissarov/paperbak/releases/download/v0.1.2/paperbak_0.1.2_arm64.deb.sha256) | [Ubuntu](#install-on-ubuntu) |
+| macOS 13+ · Apple Silicon | [PaperBak-0.1.3-macOS-arm64.dmg](https://github.com/ekomissarov/paperbak/releases/download/v0.1.3/PaperBak-0.1.3-macOS-arm64.dmg) | [SHA-256](https://github.com/ekomissarov/paperbak/releases/download/v0.1.3/PaperBak-0.1.3-macOS-arm64.dmg.sha256) | [macOS](#install-on-macos) |
+| Ubuntu 24.04 · Intel / AMD (amd64) | [paperbak_0.1.3_amd64.deb](https://github.com/ekomissarov/paperbak/releases/download/v0.1.3/paperbak_0.1.3_amd64.deb) | [SHA-256](https://github.com/ekomissarov/paperbak/releases/download/v0.1.3/paperbak_0.1.3_amd64.deb.sha256) | [Ubuntu](#install-on-ubuntu) |
+| Ubuntu 24.04 · ARM64 | [paperbak_0.1.3_arm64.deb](https://github.com/ekomissarov/paperbak/releases/download/v0.1.3/paperbak_0.1.3_arm64.deb) | [SHA-256](https://github.com/ekomissarov/paperbak/releases/download/v0.1.3/paperbak_0.1.3_arm64.deb.sha256) | [Ubuntu](#install-on-ubuntu) |
 
-[Випускають ноти і всі файли](https://github.com/ekomissarov/paperbak/releases/tag/v0.1.2)
+[Випускають ноти і всі файли](https://github.com/ekomissarov/paperbak/releases/tag/v0.1.3)
 
-У PaperBak 0.1.2 доступно десять мов інтерфейсу. Виберіть мову під кнопкою «Довідка» на бічній панелі.
+У PaperBak 0.1.3 доступно десять мов інтерфейсу. Виберіть мову під кнопкою «Довідка» на бічній панелі.
 
 | Створення копії | Відновлення та перевірка |
 |:---:|:---:|
@@ -89,14 +89,14 @@ PaperBak — безплатна програма з відкритим кодо�
 DMG для Apple Silicon Macs тільки. У терміналі вирушайте в папку, що містить як завантаження, так і перевірте образ диска.
 
 ```sh
-shasum -a 256 -c PaperBak-0.1.2-macOS-arm64.dmg.sha256
+shasum -a 256 -c PaperBak-0.1.3-macOS-arm64.dmg.sha256
 ```
 
 1. Якщо перевірте звіти `OK`, відкрийте файл `.dmg`.
 2. Перетягніть **PaperBak.app** в **Заяви**.
 3. Включіть образ диска і запустіть **PaperBak** з додатків.
 
-Версія 0.1.2 підписана локально і не була нотаріально завірена Apple. Якщо macOS не може перевірити розробника і ви довіряєте джерело, перейдіть до **Налаштування системи → Конфіденційність та безпека** після першої спроби запуску і виберіть **Відкрито будь-який** для PaperBak. Див [інструкції Apple](https://support.apple.com/en-us/102445).
+Версія 0.1.3 підписана локально і не була нотаріально завірена Apple. Якщо macOS не може перевірити розробника і ви довіряєте джерело, перейдіть до **Налаштування системи → Конфіденційність та безпека** після першої спроби запуску і виберіть **Відкрито будь-який** для PaperBak. Див [інструкції Apple](https://support.apple.com/en-us/102445).
 
 ### Створіть програму macOS з джерела
 
@@ -120,7 +120,7 @@ open dist/PaperBak.app
 Відкрийте термінал в папці, що містить `.deb` і `.sha256` файли. Ці команди перевіряють контрольний пункт і запустіть PaperBak тільки якщо він відповідає.
 
 ```sh
-pkg="paperbak_0.1.2_$(dpkg --print-architecture).deb"
+pkg="paperbak_0.1.3_$(dpkg --print-architecture).deb"
 sha256sum -c "$pkg.sha256" && sudo apt install "./$pkg" && paperbak-gui
 ```
 
@@ -138,7 +138,7 @@ sudo apt install git build-essential pkg-config python3 libpoppler-glib-dev libw
 git clone https://github.com/ekomissarov/paperbak.git
 cd paperbak
 ./scripts/build-ubuntu.sh
-sudo apt install "./dist/paperbak_0.1.2_$(dpkg --print-architecture).deb"
+sudo apt install "./dist/paperbak_0.1.3_$(dpkg --print-architecture).deb"
 ```
 
 Для розробки використовують `cargo run --locked --release -p paperbak-gui`. GUI потребує роботи драйвера OpenGL / EGL і на XDG настільний портал з задньою задньою підтримкою файлу. Дозволити пам'ять для робочого столу, PDF рендеринг і сканування крім за замовчуванням 1 GiB Argon2id для зашифрованих архівів. Пакет встановлює його помічник під `/usr/lib/paperbak/`. Зберігайте його з GUI для імпорту PDF і попереднього перегляду. Архіви використовують однаковий формат v1 на обох платформах.
@@ -233,7 +233,7 @@ CLI Читає **PNG або TIFF сканування**. Використову�
 
 ## Відновлення за допомогою Python
 
-Завантажити [paperbak_restore.py](recovery/paperbak_restore.py) для відновлення v1 Compact та Simple архівів від PNG, TIFF або PDF без програми або Rust. Сцена доступна окремо в репозиторію. Установки 0.1.2 не включають його.
+Завантажити [paperbak_restore.py](recovery/paperbak_restore.py) для відновлення v1 Compact та Simple архівів від PNG, TIFF або PDF без програми або Rust. Сцена доступна окремо в репозиторію. Установки 0.1.3 не включають його.
 
 Щоб спробувати це без принтера, запустіть ці команди з кореня репозиторій на macOS або Ubuntu з Python 3.10 або пізніше і `venv`.
 

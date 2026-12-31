@@ -6,7 +6,7 @@
 
 PaperBak armazena um arquivo em um PDF de A4 folhas. Ele pode recuperar o arquivo de varreduras de folhas impressas. O aplicativo desktop para macOS e Ubuntu também aceita o original PaperBak PDF.
 
-Este documento descreve o aplicativo 0.1.2 e CLI, além do decodificador autônomo Python. O formato do arquivo permanece **v1**. Veja o [especificação do formato](FORMAT.pt-BR.md) para regras exatas de codificação, coordenadas e vetores de teste, e o [README](README.pt-BR.md) para instruções de compilação e exemplos. As secções 13 – 14 abrangem testes pendentes e decisões futuras.
+Este documento descreve o aplicativo 0.1.3 e CLI, além do decodificador autônomo Python. O formato do arquivo permanece **v1**. Veja o [especificação do formato](FORMAT.pt-BR.md) para regras exatas de codificação, coordenadas e vetores de teste, e o [README](README.pt-BR.md) para instruções de compilação e exemplos. As secções 13 – 14 abrangem testes pendentes e decisões futuras.
 
 ## 1. Objectivos e âmbito de aplicação
 

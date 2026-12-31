@@ -6,7 +6,7 @@
 
 PaperBak speichert eine Datei in einem PDF von A4 Blättern. Es kann die Datei von Scans von gedruckten Blättern wiederherstellen. Die Desktop-App für macOS und Ubuntu akzeptiert auch das Original PaperBak PDF.
 
-Dieses Dokument beschreibt die 0.1.2-App und CLI sowie den eigenständigen Python-Decoder. Das Archivformat bleibt **v1**. Siehe die [Formatspezifikation](FORMAT.de.md) für genaue Kodierungsregeln, Koordinaten und Testvektoren und die [README](README.de.md) für Build-Anweisungen und Beispiele. Die Abschnitte 13 – 14 behandeln ausstehende Prüfungen und zukünftige Entscheidungen.
+Dieses Dokument beschreibt die 0.1.3-App und CLI sowie den eigenständigen Python-Decoder. Das Archivformat bleibt **v1**. Siehe die [Formatspezifikation](FORMAT.de.md) für genaue Kodierungsregeln, Koordinaten und Testvektoren und die [README](README.de.md) für Build-Anweisungen und Beispiele. Die Abschnitte 13 – 14 behandeln ausstehende Prüfungen und zukünftige Entscheidungen.
 
 ## 1. Ziele und Anwendungsbereich
 

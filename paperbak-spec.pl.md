@@ -6,7 +6,7 @@
 
 PaperBak przechowuje jeden plik w PDF z A4 arkuszy. Może odzyskać plik ze skanów drukowanych arkuszy. Aplikacja na pulpit macOS i Ubuntu akceptuje również oryginalne PaperBak PDF.
 
-Niniejszy dokument opisuje aplikację 0.1.2 i CLI, plus samodzielny dekoder Python. Format archiwum pozostaje **v1**. Patrz [specyfikacja formatu](FORMAT.pl.md), aby uzyskać dokładne zasady kodowania współrzędnych i wektorów testowych oraz [README](README.pl.md), aby uzyskać instrukcje i przykłady tworzenia. Sekcje 13 i 14 obejmują nierozstrzygnięte testy i przyszłe decyzje.
+Niniejszy dokument opisuje aplikację 0.1.3 i CLI, plus samodzielny dekoder Python. Format archiwum pozostaje **v1**. Patrz [specyfikacja formatu](FORMAT.pl.md), aby uzyskać dokładne zasady kodowania współrzędnych i wektorów testowych oraz [README](README.pl.md), aby uzyskać instrukcje i przykłady tworzenia. Sekcje 13 i 14 obejmują nierozstrzygnięte testy i przyszłe decyzje.
 
 ## 1. Cele i zakres
 
