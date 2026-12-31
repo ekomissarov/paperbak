@@ -1,6 +1,6 @@
 # PaperBak — Sauvegarder des fichiers sur papier et les restaurer par numérisation
 
-[English](README.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · Français · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md) · [Télécharger](#download-paperbak-012)
+[English](README.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · Français · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md) · [Télécharger](#download)
 
 PaperBak est un logiciel libre et gratuit de sauvegarde hors ligne pour macOS et Ubuntu. Il encode un fichier sous forme de grille en noir et blanc dans un PDF. Imprimez les pages au format A4, puis numérisez-les à 600 ppp pour retrouver le fichier à l’octet près.
 
@@ -14,7 +14,7 @@ L’application et l’outil en ligne de commande utilisent le même format d’
 
 [Feuilles de secours](#how-many-recovery-sheets-do-i-need) · [macOS](#install-on-macos) · [Ubuntu](#install-on-ubuntu) · [Essayer la démo](#try-it-without-a-printer) · [Imprimer une sauvegarde](#make-and-test-a-paper-backup) · [Ligne de commande](#command-line) · [Python](#recover-with-python)
 
-<a id="download-paperbak-012"></a>
+<a id="download"></a>
 
 ## Télécharger PaperBak 0.1.3
 
@@ -115,7 +115,7 @@ Le script construit et signe localement `dist/PaperBak.app`. Vous pouvez le tra�
 
 ## Installer sur Ubuntu
 
-Exécutez `dpkg --print-architecture` et joignez le résultat (`amd64` ou `arm64`) au [tableau de téléchargement](#download-paperbak-012). Pour une autre sortie Ubuntu, [construire le paquet localement](#build-the-ubuntu-package).
+Exécutez `dpkg --print-architecture` et joignez le résultat (`amd64` ou `arm64`) au [tableau de téléchargement](#download). Pour une autre sortie Ubuntu, [construire le paquet localement](#build-the-ubuntu-package).
 
 Ouvrez un terminal dans le dossier contenant les fichiers `.deb` et `.sha256`. Ces commandes vérifient la somme de contrôle et installent et lancent PaperBak seulement si elle correspond.
 

@@ -1,6 +1,6 @@
 # PaperBak — Copias de seguridad en papel y recuperación desde escaneos
 
-[English](README.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · Español · [Português (Brasil)](README.pt-BR.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md) · [Descargar](#download-paperbak-012)
+[English](README.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · Español · [Português (Brasil)](README.pt-BR.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md) · [Descargar](#download)
 
 PaperBak es una herramienta gratuita y de código abierto para hacer copias de seguridad sin conexión en macOS y Ubuntu. Codifica un archivo como una cuadrícula en blanco y negro en un PDF. Imprime las hojas en A4 y escanéalas a 600 ppp para recuperar el archivo byte por byte.
 
@@ -14,7 +14,7 @@ La aplicación de escritorio y la herramienta de línea de comandos usan el mism
 
 [Hojas de recuperación](#how-many-recovery-sheets-do-i-need) · [macOS](#install-on-macos) · [Ubuntu](#install-on-ubuntu) · [Probar la demo](#try-it-without-a-printer) · [Imprimir una copia](#make-and-test-a-paper-backup) · [Línea de comandos](#command-line) · [Python](#recover-with-python)
 
-<a id="download-paperbak-012"></a>
+<a id="download"></a>
 
 ## Descargar PaperBak 0.1.3
 
@@ -115,7 +115,7 @@ El script construye y localmente firmas `dist/PaperBak.app`. Puedes arrastrarlo 
 
 ## Instala en Ubuntu
 
-Correr `dpkg --print-architecture` y coincidir con el resultado (`amd64` o `arm64`) al [descarga de mesa](#download-paperbak-012). Para otra liberación de Ubuntu, [construir el paquete localmente](#build-the-ubuntu-package).
+Correr `dpkg --print-architecture` y coincidir con el resultado (`amd64` o `arm64`) al [descarga de mesa](#download). Para otra liberación de Ubuntu, [construir el paquete localmente](#build-the-ubuntu-package).
 
 Abra una terminal en la carpeta que contenga los archivos `.deb` y `.sha256`. Estos comandos verifican la suma de comprobación e instalan y lanzan PaperBak sólo si coinciden.
 

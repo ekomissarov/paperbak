@@ -1,6 +1,6 @@
 # PaperBak — резервне копіювання файлів на папір і відновлення зі сканів
 
-[English](README.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · Українська · [简体中文](README.zh-CN.md) · [Завантажити](#download-paperbak-012)
+[English](README.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · Українська · [简体中文](README.zh-CN.md) · [Завантажити](#download)
 
 PaperBak — безплатна програма з відкритим кодом для macOS та Ubuntu. Вона кодує файл у вигляді сітки з чорних і білих клітинок та створює PDF для друку на папері A4. Щоб відновити файл байт у байт, відскануйте аркуші з роздільною здатністю 600 dpi.
 
@@ -14,7 +14,7 @@ PaperBak — безплатна програма з відкритим кодо�
 
 [Резервні аркуші](#how-many-recovery-sheets-do-i-need) · [macOS](#install-on-macos) · [Ubuntu](#install-on-ubuntu) · [Спробувати демо](#try-it-without-a-printer) · [Друк копії](#make-and-test-a-paper-backup) · [Командний рядок](#command-line) · [Python](#recover-with-python)
 
-<a id="download-paperbak-012"></a>
+<a id="download"></a>
 
 ## Завантажити PaperBak 0.1.3
 
@@ -115,7 +115,7 @@ open dist/PaperBak.app
 
 ## Встановити на Ubuntu
 
-Запуск `dpkg --print-architecture` і матч результату (`amd64` або `arm64`) до [таблиця завантаження](#download-paperbak-012). Для іншої Ubuntu випуску, [побудувати пакет локально](#build-the-ubuntu-package).
+Запуск `dpkg --print-architecture` і матч результату (`amd64` або `arm64`) до [таблиця завантаження](#download). Для іншої Ubuntu випуску, [побудувати пакет локально](#build-the-ubuntu-package).
 
 Відкрийте термінал в папці, що містить `.deb` і `.sha256` файли. Ці команди перевіряють контрольний пункт і запустіть PaperBak тільки якщо він відповідає.
 

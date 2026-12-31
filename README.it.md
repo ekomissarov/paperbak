@@ -1,6 +1,6 @@
 # PaperBak — Backup su carta e ripristino dei file da scansioni
 
-[English](README.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · Italiano · [Polski](README.pl.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md) · [Scarica](#download-paperbak-012)
+[English](README.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · Italiano · [Polski](README.pl.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md) · [Scarica](#download)
 
 PaperBak è un programma gratuito e open source per creare backup offline su macOS e Ubuntu. Codifica un file in una griglia in bianco e nero all’interno di un PDF. Stampa le pagine in formato A4 e acquisiscile con uno scanner a 600 dpi per recuperare il file byte per byte.
 
@@ -14,7 +14,7 @@ L’app desktop e lo strumento da riga di comando usano lo stesso formato di arc
 
 [Fogli di recupero](#how-many-recovery-sheets-do-i-need) · [macOS](#install-on-macos) · [Ubuntu](#install-on-ubuntu) · [Prova la demo](#try-it-without-a-printer) · [Stampa una copia](#make-and-test-a-paper-backup) · [Riga di comando](#command-line) · [Python](#recover-with-python)
 
-<a id="download-paperbak-012"></a>
+<a id="download"></a>
 
 ## Scarica PaperBak 0.1.3
 
@@ -115,7 +115,7 @@ Lo script costruisce e localmente firma `dist/PaperBak.app`. Puoi trascinarlo ne
 
 ## Installare su Ubuntu
 
-Eseguire `dpkg --print-architecture` e corrispondere al risultato (`amd64` o `arm64`) al [Scarica la tabella](#download-paperbak-012). Per un'altra versione Ubuntu, [costruire il pacchetto localmente](#build-the-ubuntu-package).
+Eseguire `dpkg --print-architecture` e corrispondere al risultato (`amd64` o `arm64`) al [Scarica la tabella](#download). Per un'altra versione Ubuntu, [costruire il pacchetto localmente](#build-the-ubuntu-package).
 
 Aprire un terminale nella cartella contenente i file `.deb` e `.sha256`. Questi comandi verificano il checksum e installano e lanciano PaperBak solo se corrisponde.
 

@@ -1,6 +1,6 @@
 # PaperBak — Back up files on paper and restore them from scans
 
-English · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md) · [Download](#download-paperbak-012)
+English · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md) · [Download](#download)
 
 PaperBak is a free, open-source tool for offline backups on macOS and Ubuntu. It encodes a file as a black-and-white grid in a printable PDF. Print it on A4 paper, then scan the sheets at 600 dpi to recover the original file byte for byte.
 
@@ -9,6 +9,8 @@ PaperBak is a free, open-source tool for offline backups on macOS and Ubuntu. It
 The desktop app and command-line tool use the same v1 archive format. You can create a backup on one platform and restore it on the other.
 
 [Choose recovery sheets](#how-many-recovery-sheets-do-i-need) · [macOS](#install-on-macos) · [Ubuntu](#install-on-ubuntu) · [Try the demo](#try-it-without-a-printer) · [Print a backup](#make-and-test-a-paper-backup) · [Use the CLI](#command-line) · [Python](#recover-with-python)
+
+<a id="download"></a>
 
 ## Download PaperBak 0.1.3
 
@@ -103,7 +105,7 @@ The script builds and locally signs `dist/PaperBak.app`. You can drag it into Ap
 
 ## Install on Ubuntu
 
-Run `dpkg --print-architecture` and match the result (`amd64` or `arm64`) to the [download table](#download-paperbak-012). For another Ubuntu release, [build the package locally](#build-the-ubuntu-package).
+Run `dpkg --print-architecture` and match the result (`amd64` or `arm64`) to the [download table](#download). For another Ubuntu release, [build the package locally](#build-the-ubuntu-package).
 
 Open a terminal in the folder containing the `.deb` and `.sha256` files. These commands verify the checksum and install and launch PaperBak only if it matches.
 

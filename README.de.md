@@ -1,6 +1,6 @@
 # PaperBak — Dateien auf Papier sichern und aus Scans wiederherstellen
 
-[English](README.md) · [Русский](README.ru.md) · Deutsch · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md) · [Herunterladen](#download-paperbak-012)
+[English](README.md) · [Русский](README.ru.md) · Deutsch · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md) · [Herunterladen](#download)
 
 PaperBak ist ein kostenloses Open-Source-Programm für Offline-Backups unter macOS und Ubuntu. Es kodiert eine Datei als Schwarz-Weiß-Raster in einer PDF-Datei. Drucken Sie die Seiten im A4-Format aus und scannen Sie sie später mit 600 dpi, um die Datei bytegenau wiederherzustellen.
 
@@ -14,7 +14,7 @@ Die Desktop-App und das Kommandozeilenprogramm verwenden dasselbe Archivformat v
 
 [Reserveblätter](#how-many-recovery-sheets-do-i-need) · [macOS](#install-on-macos) · [Ubuntu](#install-on-ubuntu) · [Demo ausprobieren](#try-it-without-a-printer) · [Sicherung drucken](#make-and-test-a-paper-backup) · [Befehlszeile](#command-line) · [Python](#recover-with-python)
 
-<a id="download-paperbak-012"></a>
+<a id="download"></a>
 
 ## Herunterladen PaperBak 0.1.3
 
@@ -115,7 +115,7 @@ Das Skript baut und signiert lokal `dist/PaperBak.app`. Sie können es in Anwend
 
 ## Installieren Sie auf Ubuntu
 
-Führen Sie `dpkg --print-architecture` aus und passen Sie das Ergebnis (`amd64` oder `arm64`) mit dem [Downloadtabelle](#download-paperbak-012) ab. Für eine weitere Ubuntu-Auslösung [Bauen Sie das Paket lokal](#build-the-ubuntu-package).
+Führen Sie `dpkg --print-architecture` aus und passen Sie das Ergebnis (`amd64` oder `arm64`) mit dem [Downloadtabelle](#download) ab. Für eine weitere Ubuntu-Auslösung [Bauen Sie das Paket lokal](#build-the-ubuntu-package).
 
 Öffnen Sie ein Terminal im Ordner, das die Dateien `.deb` und `.sha256` enthält. Diese Befehle überprüfen die Prüfsumme und installieren und starten PaperBak nur, wenn sie übereinstimmt.
 

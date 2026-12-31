@@ -1,6 +1,6 @@
 # PaperBak — 将文件备份到纸上，从扫描件恢复原文件
 
-[English](README.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Українська](README.uk.md) · 简体中文 · [下载](#download-paperbak-012)
+[English](README.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Українська](README.uk.md) · 简体中文 · [下载](#download)
 
 PaperBak 是一款适用于 macOS 和 Ubuntu 的免费开源离线备份工具。它将文件编码为黑白网格，生成可打印的 PDF。用 A4 纸打印后，以 600 dpi 扫描纸张，即可逐字节还原原文件。
 
@@ -14,7 +14,7 @@ PaperBak 是一款适用于 macOS 和 Ubuntu 的免费开源离线备份工具�
 
 [恢复页](#how-many-recovery-sheets-do-i-need) · [macOS](#install-on-macos) · [Ubuntu](#install-on-ubuntu) · [试用示例](#try-it-without-a-printer) · [打印备份](#make-and-test-a-paper-backup) · [命令行](#command-line) · [Python](#recover-with-python)
 
-<a id="download-paperbak-012"></a>
+<a id="download"></a>
 
 ## 下载 PaperBak 0.1.3
 
@@ -115,7 +115,7 @@ open dist/PaperBak.app
 
 ## 安装于 Ubuntu
 
-跑 `dpkg --print-architecture` 并匹配结果(`amd64` 或 `arm64`) [下载表格](#download-paperbak-012)。 Ubuntu 号, [本地构建软件包](#build-the-ubuntu-package) 号。
+跑 `dpkg --print-architecture` 并匹配结果(`amd64` 或 `arm64`) [下载表格](#download)。 Ubuntu 号, [本地构建软件包](#build-the-ubuntu-package) 号。
 
 在包含 `.deb` 和 `.sha256` 文件的文件夹中打开一个终端。 这些命令核查校验和,并安装和发射 PaperBak,只有在匹配的情况下。
 

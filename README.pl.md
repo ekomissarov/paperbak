@@ -1,6 +1,6 @@
 # PaperBak — Kopie zapasowe na papierze i odzyskiwanie plików ze skanów
 
-[English](README.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Italiano](README.it.md) · Polski · [Українська](README.uk.md) · [简体中文](README.zh-CN.md) · [Pobierz](#download-paperbak-012)
+[English](README.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Italiano](README.it.md) · Polski · [Українська](README.uk.md) · [简体中文](README.zh-CN.md) · [Pobierz](#download)
 
 PaperBak to bezpłatny program o otwartym kodzie źródłowym do tworzenia kopii zapasowych offline w systemach macOS i Ubuntu. Zapisuje plik w dokumencie PDF w postaci siatki czarnych i białych pól. Wydrukuj strony na papierze A4, a następnie zeskanuj je w rozdzielczości 600 dpi, aby odzyskać plik bajt po bajcie.
 
@@ -14,7 +14,7 @@ Aplikacja graficzna i narzędzie wiersza poleceń korzystają z tego samego form
 
 [Arkusze odzyskiwania](#how-many-recovery-sheets-do-i-need) · [macOS](#install-on-macos) · [Ubuntu](#install-on-ubuntu) · [Wypróbuj demo](#try-it-without-a-printer) · [Drukuj kopię](#make-and-test-a-paper-backup) · [Wiersz poleceń](#command-line) · [Python](#recover-with-python)
 
-<a id="download-paperbak-012"></a>
+<a id="download"></a>
 
 ## Pobierz PaperBak 0.1.3
 
@@ -115,7 +115,7 @@ Scenariusz buduje i lokalnie oznacza `dist/PaperBak.app`. Możesz go przeciągn�
 
 ## Zainstaluj na Ubuntu
 
-Uruchom `dpkg --print-architecture` i dopasuj wynik (`amd64` lub `arm64`) do [Tabela pobierania](#download-paperbak-012). Za kolejne wydanie Ubuntu, [budować pakiet lokalnie](#build-the-ubuntu-package).
+Uruchom `dpkg --print-architecture` i dopasuj wynik (`amd64` lub `arm64`) do [Tabela pobierania](#download). Za kolejne wydanie Ubuntu, [budować pakiet lokalnie](#build-the-ubuntu-package).
 
 Otwórz terminal w folderze zawierającym pliki `.deb` i `.sha256`. Polecenia te weryfikują sumę kontrolną i instalują i uruchamiają PaperBak tylko wtedy, gdy pasuje do sumy kontrolnej.
 
