@@ -314,6 +314,7 @@ Il set contiene `calibration.pdf` e quattro PNG di riferimento. L'analisi produc
 
 ### 13.2. Risultati verificati
 
+- [Prove di recupero · EN](RECOVERY-EXPERIMENTS.md) · Tutte e quattro le prove hanno riprodotto i file originali byte per byte. Tre hanno usato scansioni Epson e una ha usato l’immagine digitale di un archivio cifrato.
 - Epson L3210 test utilizzati grigi scala PNGs a 600 dpi. Su fogli di calibrazione completi, il codice peggiore aveva 26 byte errate a 4 punti, 7 a 5 punti e 2 a 6 punti. Questa serie ha portato alla scelta di 5 punti e correzione media. La prima serie di calibrazione ha una scala efficace di circa il 92 %. Utilizzare 100 % per nuove stampe. Gli archivi non usano più il profilo 3-dot. L'analizzatore supporta ancora i fogli di taratura più vecchi.
 - Le scansioni resero `julia.png` (111,175 byte), tra cui il recupero da fogli 1 e 3 con foglio 2 mancante, e `пример.txt` (64 byte) in semplice. Vedere [demo](demo/) per originali e PDF.
 - I test automatizzati coprono il formato, il recupero da PDF e gli ingressi di scansione misti PDF, le stime del foglio, il nome del file e la visualizzazione delle dimensioni, e le password corrette e scorrette. Eseguire `cargo test --release --workspace` per la suite regolare. Eseguire `cargo test --release --workspace -- --include-ignored` per includere test Epson quando `calibration-4dots.png`, `calibration-5dots.png`, `calibration-6dots.png`, `julia-5dots.png`, `p1.png`, `p3.png` e `simple.png` sono disponibili localmente nel `scans/`.

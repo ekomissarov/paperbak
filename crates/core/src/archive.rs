@@ -216,7 +216,7 @@ impl Header {
 // Only a corrected header with a matching CRC can supply decoder settings.
 fn read_copy(img: &GrayImage, y: usize) -> Option<Vec<u8>> {
     let decoder = Decoder::new(32);
-    for dy in [0, -3, 3, -6, 6, -9, 9] {
+    for dy in [0, -1, 1, -2, 2, -3, 3, -6, 6, -9, 9] {
         for dx in [0, -3, 3, -6, 6] {
             let mut raw = [0; 234];
             for (i, v) in raw.iter_mut().enumerate() {

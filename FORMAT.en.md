@@ -243,6 +243,15 @@ u = (a*x + b*y + c)/q     v = (d*x + e*y + f)/q
 
 For header cells use midpoints of adjacent rounded edges from §2. Average the centre and four diagonal samples offset by ±0.2 cell on both axes. Below T means 1. Pack each column from top to bottom. Apply §3 before reading the body.
 
+Use the corner centres to correct scale, even if the raster dimensions differ. Search each strip independently in nominal pixels. Try (0,0) first, then the remaining pairs below. Stop at the first RS and CRC success per strip. One valid copy suffices. If both pass, their 202 bytes must match.
+
+```text
+dy = [0,-1,1,-2,2,-3,3,-6,6,-9,9]   dx = [0,-3,3,-6,6]
+for y in dy: for x in dx: sample H0 or H1 at (X+x, Y+y)
+```
+
+For Simple (§9), sample one vertical line per tick. Weight each pixel by max(0,128−gray). Limit each shift to ±12 nominal pixels. Keep the previous shift if no tick is visible. Start at zero. Interpolate across the printed table.
+
 ---
 
 ## 09 / Tracking print distortion
@@ -258,16 +267,30 @@ Use the five probes in §8 at the centres given by §6 plus half a cell in both 
 2. If local feed drift persists, rectify to the nominal grid. For each marker column take a vertical strip extending max(32,floor(176/m)) cells to either side. At each horizontal pixel boundary t from the grid origin, sum squared differences of the rows immediately above and below over the strip to get E[t]. The dominant periodic edge phase estimates vertical shift.
 
 ```text
+n = gridHeightInCells    # transpose for X
 r = max(4, floor(24/m))
 z[k] = sum(E[k*m+j] * exp(2*pi*i*j/m) for j = 0 .. m-1)
-phase[k] = arg(sum(z[t] for valid t in k-r .. k+r))
+phase[k] = arg(sum(z[t] for t in max(0,k-r) .. min(n-1,k+r)))
 path = unwrap(phase) * m / (2*pi)
-path += m * round(median((markerShift - path[markerRow])/m))
+a = sort((markerShift - path[markerRow])/m)   # reliable only
+q = a[floor(count(a)/2)]                     # if nonempty
+path += m * sign(q) * floor(abs(q)+0.5)
 ```
 
 Here i is imaginary. Unwrap by adding multiples of 2π to minimize successive jumps. Use reliable marker rows (start + 3) for the median. Interpolate paths linearly across strips. Transpose for horizontal shift. Without anchors use a neighbouring path or rescan.
 
-3. Sample shifted centres (236 + (c+0.5)m, 472 + (r+0.5)m). Weight the centre twice and the four axis samples at 0.18m once each, divide by six. Subtract 0.42 times the difference between the four-point mean at 0.85m and 100. Clamp to 0…255. Among cuts with 1/3…2/3 dark samples, minimize the histogram count within ±6 levels. Use 128 if none. Pack dark cells as ones.
+3. Sample shifted centres (236 + (c+0.5)m, 472 + (r+0.5)m). Weight the centre twice and the four axis samples at 0.18m once each, divide by six. Subtract 0.42 times the difference between the four-point mean at 0.85m and 100. Clamp to 0…255.
+
+Clip strips and phase windows to the grid. Use the nearest anchored strip if one lacks anchors. If the block fails, track both axes and check again. Among equal minima, take the longest consecutive run. Break ties in favor of the first run and round its midpoint up.
+
+```text
+V = (2*center+4*meanCross(0.18*m))/6 - 0.42*(meanCross(0.85*m)-100)
+V = floor(clamp(V,0,255))    # first 2040*B bits, excluding markers
+T = 6..250,  1/3 <= count(V < T) / count(V) <= 2/3
+minimize count(T-6 <= V < T+6)
+if no candidate: T = 128     # bit = (V < T) everywhere
+[0,0,60,255,255] -> 158     [0,0,127,128,255,255] -> 64
+```
 
 ---
 
@@ -311,6 +334,8 @@ For each pivot swap in a row with a nonzero entry, divide the whole row by the p
 ---
 
 ## 11 / Reassemble and verify
+
+Log an unreadable scan and continue with other copies. Count each verified index once. Keep provisional data separate. Check the payload before releasing any file.
 
 Validate both headers (§3). Use §4 for Compact or §6 for Simple. Group by common fields. Keep the verified scan with the fewest corrections per index. Require D distinct usable blocks. Select one parity row per missing data block and solve as below.
 
@@ -446,4 +471,4 @@ Retain this entire document, a verified second copy of the data and, when possib
 
 - A valid checksum does not identify the sender. Limit memory and decompression, never execute output, use a fresh directory and a safe local filename. Never overwrite an existing file.
 
-> PaperBak v1 · Archival edition 1 · CC0 1.0 Universal. The encoding rules in §§2–6 remain v1. Scanner settings are implementation advice. Keep all 14 sections together.
+> PaperBak v1 · Archival edition 2 · CC0 1.0 Universal. The encoding rules in §§2–6 remain v1. Scanner settings are implementation advice. Keep all 14 sections together.

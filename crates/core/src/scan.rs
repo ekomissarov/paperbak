@@ -271,7 +271,7 @@ fn track(img: &GrayImage, g: &Grid, offsets: &[Option<Point>], vertical: bool) -
     let step = if vertical { WIDTH } else { 1 };
     let base = g.y * WIDTH + g.x;
     let src = img.as_raw();
-    across
+    let mut paths: Vec<_> = across
         .iter()
         .enumerate()
         .map(|(k, &a)| {
@@ -320,9 +320,21 @@ fn track(img: &GrayImage, g: &Grid, offsets: &[Option<Point>], vertical: bool) -
                     *v += correction;
                 }
             }
-            path
+            if anchors.is_empty() { Vec::new() } else { path }
         })
-        .collect()
+        .collect();
+    // Unanchored phase has an unknown whole-cell offset. Borrow only from
+    // originally anchored strips, never propagate a replacement recursively.
+    let valid: Vec<_> = (0..paths.len()).filter(|&k| !paths[k].is_empty()).collect();
+    for k in 0..paths.len() {
+        if paths[k].is_empty() {
+            paths[k] = valid
+                .iter()
+                .min_by_key(|&&i| across[i].abs_diff(across[k]))
+                .map_or_else(|| vec![0.; n], |&i| paths[i].clone());
+        }
+    }
+    paths
 }
 
 // Masked payloads have roughly equal populations. Find a low-density
@@ -351,7 +363,14 @@ fn valley(levels: impl Iterator<Item = u8>) -> u8 {
             candidates.push(t as u8);
         }
     }
-    candidates.get(candidates.len() / 2).copied().unwrap_or(128)
+    // Prefer the widest continuous valley. Earlier runs win equal widths.
+    let mut widest: &[u8] = &[];
+    for run in candidates.chunk_by(|a, b| *b == *a + 1) {
+        if run.len() > widest.len() {
+            widest = run;
+        }
+    }
+    widest.get(widest.len() / 2).copied().unwrap_or(128)
 }
 
 fn read_grid(
@@ -563,6 +582,28 @@ pub fn calibration(path: &Path, out: &Path) -> Result<Vec<Measurement>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn missing_strip_uses_nearest_original_anchor() {
+        let g = grids(5).pop().unwrap();
+        let img = GrayImage::new(WIDTH as u32, HEIGHT as u32);
+        let mut offsets = vec![None; g.xs.len() * g.ys.len()];
+        offsets[0] = Some((0., 5.));
+        offsets[4] = Some((0., -5.));
+        let paths = track(&img, &g, &offsets, true);
+        // A tie chooses the first strip. Replacements must not become anchors.
+        assert_eq!(paths[2], vec![5.; g.h]);
+        assert_eq!(paths[3], vec![-5.; g.h]);
+    }
+
+    #[test]
+    fn threshold_plateaus() {
+        assert_eq!(valley([0, 255].into_iter()), 128);
+        assert_eq!(valley([0, 0, 0].into_iter()), 128);
+        // An isolated gray sample splits the valley into two unequal runs.
+        assert_eq!(valley([0, 0, 60, 255, 255].into_iter()), 158);
+        assert_eq!(valley([0, 0, 127, 128, 255, 255].into_iter()), 64);
+    }
+
     #[test]
     fn correction_budget_after_permutation() {
         let mut errors = vec![false; 255 * 3];

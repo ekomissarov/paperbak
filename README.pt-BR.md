@@ -49,7 +49,7 @@ Teste a restauração a partir do papel e mantenha uma cópia digital separada. 
 
 Guarde o guia com as folhas. Você precisará de folhas legíveis em número suficiente, dos parâmetros do arquivo, de implementações dos algoritmos listados e da senha, se houver criptografia.
 
-**Formato v1 e guia de recuperação offline** · [PDF/A-2b](docs/recovery/PaperBak-v1.pt-BR.pdf) · [Markdown](FORMAT.pt-BR.md)
+**Formato v1 e guia de recuperação offline** · [PDF/A-2b](docs/recovery/PaperBak-v1.pt-BR.pdf) · [Markdown](FORMAT.pt-BR.md) · [Testes de recuperação · EN](RECOVERY-EXPERIMENTS.md)
 
 ## Escolher um modo
 

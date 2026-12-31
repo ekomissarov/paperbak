@@ -251,6 +251,15 @@ u = (a*x + b*y + c)/q     v = (d*x + e*y + f)/q
 
 Abbina centri nominali e misurati (u,v), moltiplica per q e risolvi otto equazioni. Interpola bilinearmente in (u−0.5,v−0.5). Nell’intestazione media il centro tra bordi arrotondati e quattro diagonali a ±0.2 celle. Sotto T leggi 1.
 
+Correggi la scala usando i centri dei riferimenti angolari anche se le dimensioni variano. Cerca ogni intestazione separatamente in pixel nominali. Prova (0,0), poi le altre coppie fino al primo esito positivo di RS e CRC. Basta una copia valida. Se entrambe sono valide, i 202 byte devono coincidere.
+
+```text
+dy = [0,-1,1,-2,2,-3,3,-6,6,-9,9]   dx = [0,-3,3,-6,6]
+for y in dy: for x in dx: sample H0 or H1 at (X+x, Y+y)
+```
+
+In Simple (§9) campiona una verticale per tacca con peso max(0,128−grigio). Limita lo spostamento a ±12 pixel nominali. Parti da zero e mantieni il valore precedente se manca la tacca. Interpola lungo la larghezza della tabella.
+
 ---
 
 ## 09 / Correzione delle distorsioni
@@ -268,17 +277,29 @@ radius = max(9,2*m)
 score = mean(white) - mean(black)
 accept if score >= 70
 span = max(32,floor(176/m))
+n = gridHeightInCells    # transpose for X
 r = max(4, floor(24/m))
 z[k] = sum(E[k*m+j] * exp(2*pi*i*j/m) for j = 0 .. m-1)
-phase[k] = arg(sum(z[t] for valid t in k-r .. k+r))
+phase[k] = arg(sum(z[t] for t in max(0,k-r) .. min(n-1,k+r)))
 path = unwrap(phase) * m / (2*pi)
-path += m * round(median((markerShift - path[markerRow])/m))
+a = sort((markerShift - path[markerRow])/m)   # reliable only
+q = a[floor(count(a)/2)]                     # if nonempty
+path += m * sign(q) * floor(abs(q)+0.5)
 X = 236+(c+0.5)*m+dx     Y = 472+(row+0.5)*m+dy
-V = (2*center+4*meanCross(0.18*m))/6 - 0.42*(meanCross(0.85*m)-100)
-V = clamp(V,0,255)
 ```
 
-Rendi continua la fase con multipli di 2π. Ancora ai centri (inizio+3). Interpola tra strisce e trasponi per x. Media quattro punti a croce. Fra soglie con 1/3 a 2/3 di nero minimizza i campioni a ±6, altrimenti usa 128.
+Rendi continua la fase con multipli di 2π. Ancora ai centri (inizio+3). Interpola tra strisce e trasponi per x. Media quattro punti a croce.
+
+Limita le strisce e le finestre di fase alla griglia. Senza riferimenti usa il percorso della striscia più vicina con riferimenti. Se il blocco fallisce, segui entrambi gli assi e ripeti la verifica. A parità di minimo scegli il centro arrotondato per eccesso della prima sequenza consecutiva più lunga.
+
+```text
+V = (2*center+4*meanCross(0.18*m))/6 - 0.42*(meanCross(0.85*m)-100)
+V = floor(clamp(V,0,255))    # first 2040*B bits, excluding markers
+T = 6..250,  1/3 <= count(V < T) / count(V) <= 2/3
+minimize count(T-6 <= V < T+6)
+if no candidate: T = 128     # bit = (V < T) everywhere
+[0,0,60,255,255] -> 158     [0,0,127,128,255,255] -> 64
+```
 
 ---
 
@@ -318,6 +339,8 @@ Scambia righe per ottenere un pivot non nullo. Dividi la riga per il pivot ed el
 ---
 
 ## 11 / Ricostruzione del file
+
+Registra le scansioni illeggibili e prosegui con le altre copie. Conta ogni indice verificato una sola volta. Separa i dati provvisori. Verifica l’intero carico utile prima di consegnare il file.
 
 Per indice scegli il blocco verificato con meno correzioni. Bastano D blocchi distinti. Seleziona una riga di parità per blocco assente e opera sui C byte.
 
@@ -447,4 +470,4 @@ Per errori di intestazione controlla orientamento, ritaglio e contrasto. Per i b
 
 L’hash non identifica il mittente. Limita la memoria, usa una cartella vuota e un nome sicuro. Non eseguire né sovrascrivere file. La procedura di scansione è indicativa.
 
-> PaperBak v1 · CC0 1.0 Universal · §§1–14
+> PaperBak v1 · 02 · CC0 1.0 Universal · §§1–14

@@ -49,7 +49,7 @@ PaperBak 0.1.2 支持十种界面语言。请在侧边栏的“帮助”下方�
 
 请将手册与纸张一起保存。恢复时需要足够的可读页面、归档参数和手册中所列算法的实现。加密归档还需要密码。
 
-**v1 格式规范与离线恢复手册** · [PDF/A-2b](docs/recovery/PaperBak-v1.zh-CN.pdf) · [Markdown](FORMAT.zh-CN.md)
+**v1 格式规范与离线恢复手册** · [PDF/A-2b](docs/recovery/PaperBak-v1.zh-CN.pdf) · [Markdown](FORMAT.zh-CN.md) · [恢复实验 · EN](RECOVERY-EXPERIMENTS.md)
 
 ## 选择模式
 

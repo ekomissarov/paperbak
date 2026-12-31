@@ -251,6 +251,15 @@ u = (a*x + b*y + c)/q     v = (d*x + e*y + f)/q
 
 将各标称点映射到实测中心 (u,v)，同乘 q 解八个方程。在 (u−0.5,v−0.5) 双线性插值。页头取圆整后边界的中点及四个对角偏移 ±0.2 格的平均值。低于 T 判黑。
 
+即使图像尺寸不同，也要用角标中心校正比例。以标称像素为单位分别搜索两份页头。先试 (0,0)，再依次尝试下列其余组合，直到 RS 和 CRC 均通过。一份有效即可。两份都有效时，全部 202 字节必须一致。
+
+```text
+dy = [0,-1,1,-2,2,-3,3,-6,6,-9,9]   dx = [0,-3,3,-6,6]
+for y in dy: for x in dx: sample H0 or H1 at (X+x, Y+y)
+```
+
+在 Simple 模式下（第 9 节），沿每条刻度的垂直线采样，权重为 max(0,128−灰度)。偏移量限制在 ±12 个标称像素内。初值为零，缺少刻度时沿用上次的偏移量。沿表格宽度插值。
+
 ---
 
 ## 09 / 校正打印变形
@@ -268,17 +277,29 @@ radius = max(9,2*m)
 score = mean(white) - mean(black)
 accept if score >= 70
 span = max(32,floor(176/m))
+n = gridHeightInCells    # transpose for X
 r = max(4, floor(24/m))
 z[k] = sum(E[k*m+j] * exp(2*pi*i*j/m) for j = 0 .. m-1)
-phase[k] = arg(sum(z[t] for valid t in k-r .. k+r))
+phase[k] = arg(sum(z[t] for t in max(0,k-r) .. min(n-1,k+r)))
 path = unwrap(phase) * m / (2*pi)
-path += m * round(median((markerShift - path[markerRow])/m))
+a = sort((markerShift - path[markerRow])/m)   # reliable only
+q = a[floor(count(a)/2)]                     # if nonempty
+path += m * sign(q) * floor(abs(q)+0.5)
 X = 236+(c+0.5)*m+dx     Y = 472+(row+0.5)*m+dy
-V = (2*center+4*meanCross(0.18*m))/6 - 0.42*(meanCross(0.85*m)-100)
-V = clamp(V,0,255)
 ```
 
-增减 2π 的整数倍使相位连续，以标记中心（起点加三）定位。条带间线性插值，转置求横向偏移。十字均值取四个轴向点。在黑格占比 1/3 至 2/3 的阈值中选 ±6 范围样本最少者，否则用 128。
+增减 2π 的整数倍使相位连续，以标记中心（起点加三）定位。条带间线性插值，转置求横向偏移。十字均值取四个轴向点。
+
+条带和相位窗口限制在网格内。没有锚点时采用最近的有锚点条带的路径。若块校验失败，跟踪两个轴后重新校验。若多个阈值同为最小值，取最长连续段中最靠前的一段，取其中点并向上取整。
+
+```text
+V = (2*center+4*meanCross(0.18*m))/6 - 0.42*(meanCross(0.85*m)-100)
+V = floor(clamp(V,0,255))    # first 2040*B bits, excluding markers
+T = 6..250,  1/3 <= count(V < T) / count(V) <= 2/3
+minimize count(T-6 <= V < T+6)
+if no candidate: T = 128     # bit = (V < T) everywhere
+[0,0,60,255,255] -> 158     [0,0,127,128,255,255] -> 64
+```
 
 ---
 
@@ -318,6 +339,8 @@ fail
 ---
 
 ## 11 / 重组和校验
+
+记录无法读取的扫描件，继续处理其他副本。每个已验证的索引只计一次。暂存数据应单独保存。输出文件前验证全部载荷。
 
 每个索引保留通过验证且纠正最少的块。需要 D 个不同块。每缺一个数据块选一行恢复数据，对 C 字节同时做行运算。
 
@@ -447,4 +470,4 @@ S.RS.hash = 9965d9ef4ddbf3f863eadea1fcb62c0331bc5ae5028e456f105c173573f97402
 
 摘要不能证明发送者身份。限制内存，使用空目录和安全文件名，不执行或覆盖文件。扫描方法仅供参考。
 
-> PaperBak v1 · CC0 1.0 Universal · §§1–14
+> PaperBak v1 · 02 · CC0 1.0 Universal · §§1–14

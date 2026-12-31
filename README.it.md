@@ -49,7 +49,7 @@ Prova il ripristino dalla copia cartacea e conserva una copia digitale separata.
 
 Conserva la guida insieme ai fogli. Servono abbastanza fogli leggibili, i parametri dell’archivio, le implementazioni degli algoritmi elencati e, per gli archivi cifrati, la password.
 
-**Formato v1 e guida al ripristino offline** · [PDF/A-2b](docs/recovery/PaperBak-v1.it.pdf) · [Markdown](FORMAT.it.md)
+**Formato v1 e guida al ripristino offline** · [PDF/A-2b](docs/recovery/PaperBak-v1.it.pdf) · [Markdown](FORMAT.it.md) · [Prove di recupero · EN](RECOVERY-EXPERIMENTS.md)
 
 ## Scegliere una modalità
 

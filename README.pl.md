@@ -49,7 +49,7 @@ Sprawdź, czy możesz odzyskać plik z wydruku, i zachowaj osobną kopię cyfrow
 
 Zachowaj instrukcję razem z wydrukami. Potrzebujesz wystarczającej liczby czytelnych arkuszy, parametrów archiwum, implementacji opisanych algorytmów i hasła w przypadku zaszyfrowanych archiwów.
 
-**Format v1 i instrukcja odzyskiwania danych offline** · [PDF/A-2b](docs/recovery/PaperBak-v1.pl.pdf) · [Markdown](FORMAT.pl.md)
+**Format v1 i instrukcja odzyskiwania danych offline** · [PDF/A-2b](docs/recovery/PaperBak-v1.pl.pdf) · [Markdown](FORMAT.pl.md) · [Testy odzyskiwania · EN](RECOVERY-EXPERIMENTS.md)
 
 ## Wybór trybu
 

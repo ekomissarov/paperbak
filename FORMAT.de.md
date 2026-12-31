@@ -251,6 +251,15 @@ u = (a*x + b*y + c)/q     v = (d*x + e*y + f)/q
 
 Zu jedem Sollpunkt den gemessenen Mittelpunkt (u,v) einsetzen, mit q multiplizieren und acht Gleichungen lösen. Bei (u−0.5,v−0.5) bilinear interpolieren. Kopfzellen am Mittelpunkt gerundeter Kanten und vier Diagonalen ±0.2 Zellbreiten mitteln. Unter T ist schwarz.
 
+Den Maßstab auch bei abweichenden Bildmaßen anhand der Eckzentren korrigieren. Jeden Kopfstreifen getrennt in Sollpixeln prüfen. Mit (0,0) beginnen, dann die übrigen Paare unten bis zum ersten Erfolg von RS und CRC testen. Eine gültige Kopie genügt. Bei zwei gültigen Kopien müssen alle 202 Bytes übereinstimmen.
+
+```text
+dy = [0,-1,1,-2,2,-3,3,-6,6,-9,9]   dx = [0,-3,3,-6,6]
+for y in dy: for x in dx: sample H0 or H1 at (X+x, Y+y)
+```
+
+Bei Simple (§9) pro Strich eine senkrechte Linie mit Gewicht max(0,128−Grauwert) abtasten. Versatz auf ±12 Sollpixel begrenzen, bei null beginnen und bei fehlendem Strich den letzten Wert behalten. Über die Tabellenbreite interpolieren.
+
 ---
 
 ## 09 / Verzerrungen ausgleichen
@@ -268,17 +277,29 @@ radius = max(9,2*m)
 score = mean(white) - mean(black)
 accept if score >= 70
 span = max(32,floor(176/m))
+n = gridHeightInCells    # transpose for X
 r = max(4, floor(24/m))
 z[k] = sum(E[k*m+j] * exp(2*pi*i*j/m) for j = 0 .. m-1)
-phase[k] = arg(sum(z[t] for valid t in k-r .. k+r))
+phase[k] = arg(sum(z[t] for t in max(0,k-r) .. min(n-1,k+r)))
 path = unwrap(phase) * m / (2*pi)
-path += m * round(median((markerShift - path[markerRow])/m))
+a = sort((markerShift - path[markerRow])/m)   # reliable only
+q = a[floor(count(a)/2)]                     # if nonempty
+path += m * sign(q) * floor(abs(q)+0.5)
 X = 236+(c+0.5)*m+dx     Y = 472+(row+0.5)*m+dy
-V = (2*center+4*meanCross(0.18*m))/6 - 0.42*(meanCross(0.85*m)-100)
-V = clamp(V,0,255)
 ```
 
-Phasen durch Vielfache von 2π stetig machen. Markerzentren bei Start+3 verankern. Zwischen Streifen linear interpolieren und für x transponieren. Vier Achsenproben pro Kreuz. Schwelle mit 1/3 bis 2/3 schwarzen Werten und wenigsten Werten innerhalb ±6 wählen, sonst 128.
+Phasen durch Vielfache von 2π stetig machen. Markerzentren bei Start+3 verankern. Zwischen Streifen linear interpolieren und für x transponieren. Vier Achsenproben pro Kreuz.
+
+Streifen und Phasenfenster am Rasterrand abschneiden. Fehlen Anker, den Pfad des nächsten verankerten Streifens nutzen. Bei Blockfehler beide Achsen verfolgen und erneut prüfen. Bei Gleichstand die aufgerundete Mitte der ersten längsten Folge gleichwertiger Schwellen wählen.
+
+```text
+V = (2*center+4*meanCross(0.18*m))/6 - 0.42*(meanCross(0.85*m)-100)
+V = floor(clamp(V,0,255))    # first 2040*B bits, excluding markers
+T = 6..250,  1/3 <= count(V < T) / count(V) <= 2/3
+minimize count(T-6 <= V < T+6)
+if no candidate: T = 128     # bit = (V < T) everywhere
+[0,0,60,255,255] -> 158     [0,0,127,128,255,255] -> 64
+```
 
 ---
 
@@ -318,6 +339,8 @@ Zeilen tauschen, durch ein von null verschiedenes Pivotelement teilen und skalie
 ---
 
 ## 11 / Datei zusammensetzen
+
+Unlesbare Scans protokollieren und weitere Kopien prüfen. Jeden bestätigten Index nur einmal zählen. Vorläufige Daten getrennt halten. Vor der Ausgabe die gesamte Nutzlast prüfen.
 
 Je Index den bestätigten Block mit den wenigsten Korrekturen wählen. D verschiedene Blöcke genügen. Pro fehlendem Datenblock eine Reservezeile wählen. Zeilenoperationen auf alle C Bytes anwenden.
 
@@ -447,4 +470,4 @@ Bei Kopffehlern Ausrichtung, Beschnitt und Kontrast prüfen. Bei Blockfehlern Mo
 
 Hashwerte belegen keinen Absender. Speicher begrenzen, sichere Namen und leere Ordner verwenden, keine Dateien ausführen oder überschreiben. Die Scanverfahren sind Empfehlungen.
 
-> PaperBak v1 · CC0 1.0 Universal · §§1–14
+> PaperBak v1 · 02 · CC0 1.0 Universal · §§1–14

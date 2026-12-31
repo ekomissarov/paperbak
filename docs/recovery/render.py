@@ -212,7 +212,7 @@ def render(lang, dest):
         fill(c, M, 47, WIDTH, .5, GRAY)
         footer = data.splitlines()[0][2:].split(" · ")[-1]
         label(c, M, 30, footer, 9, "Body", GRAY)
-        label(c, W-M-181, 30, "CC0 1.0    /    PDF/A-2b    /    01", 8, "Mono", GRAY)
+        label(c, W-M-181, 30, "CC0 1.0    /    PDF/A-2b    /    02", 8, "Mono", GRAY)
         c.showPage()
     c.save()
     archival_pdf(buf, data.splitlines()[0][2:], lang, dest)

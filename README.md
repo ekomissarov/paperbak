@@ -43,7 +43,7 @@ Test the printed backup and keep a separate digital copy. If the app is no longe
 
 Keep this manual with the sheets. Recovery requires enough readable pages, the archive parameters, implementations of the listed standard algorithms and, for encrypted archives, the passphrase.
 
-**Offline v1 format and recovery manual** · [PDF/A-2b](docs/recovery/PaperBak-v1.en.pdf) · [Markdown](FORMAT.en.md)
+**Offline v1 format and recovery manual** · [PDF/A-2b](docs/recovery/PaperBak-v1.en.pdf) · [Markdown](FORMAT.en.md) · [Recovery experiments](RECOVERY-EXPERIMENTS.md)
 
 ## Choose a mode
 

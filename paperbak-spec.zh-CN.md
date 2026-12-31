@@ -314,6 +314,7 @@ Ubuntu 年, [build-ubuntu.sh](scripts/build-ubuntu.sh) 年建造了原生的 AMD
 
 ### 13.2. 核实结果
 
+- [恢复实验 · EN](RECOVERY-EXPERIMENTS.md) · 四次实验的恢复结果均与原文件逐字节一致。三次使用爱普生扫描件，一次使用加密存档的数字栅格图。
 - Epson L3210测试在 600 dpi 使用灰度PNG。 在全校准表上,最差的代号在 4 点时有 26 个不正确的字节,在 5 点时有 7 个,在 6 点时有 2 个。 这一系列导致了 5 点和中度修正的选择。 第一个校准系列的有效规模约为: 92 %。 使用(U) 100 用于新打印的%。 归档不再使用 3 - 点简介。 分析器仍然支持更古老的校准表。
 - 扫描产生了 `julia.png` (111,175 字节),包括从 1 页和 3 页中恢复, 2 页缺失, `пример.txt` (64 字节)简单化。 原文和PDF参见 [演示](demo/)。
 - 自动化测试包括格式、从PDF和混合 PDF 中恢复和扫描输入、纸张估计、文件名和大小显示以及正确和不正确的密码。 运行 `cargo test --release --workspace` 为普通套房。 运行 `cargo test --release --workspace -- --include-ignored` 包含 Epson 测试 当 `calibration-4dots.png`, `calibration-5dots.png`, `calibration-6dots.png`, `julia-5dots.png`, `p1.png`, `p3.png` 和 `simple.png` 在 `scans/` 当地可以使用。

@@ -312,6 +312,7 @@ The set contains `calibration.pdf` and four reference PNGs. Analysis produces `r
 
 ### 13.2. Verified results
 
+- [Recovery experiments](RECOVERY-EXPERIMENTS.md) · All four trials reproduced the original bytes. Three used Epson scans and one used an encrypted digital raster.
 - Epson L3210 tests used grayscale PNGs at 600 dpi. On full calibration sheets, the worst codeword had 26 incorrect bytes at 4 dots, 7 at 5 dots and 2 at 6 dots. This series led to the choice of 5 dots and medium correction. The first calibration series had an effective scale of about 92%. Use 100% for new printouts. Archives no longer use the 3-dot profile. The analyzer still supports older calibration sheets.
 - Scans yielded `julia.png` (111,175 bytes), including recovery from sheets 1 and 3 with sheet 2 missing, and `пример.txt` (64 bytes) in simple. See [demo](demo/) for originals and PDFs.
 - Automated tests cover the format, recovery from PDFs and mixed PDF and scan inputs, sheet estimates, filename and size display, and correct and incorrect passwords. Run `cargo test --release --workspace` for the regular suite. Run `cargo test --release --workspace -- --include-ignored` to include Epson tests when `calibration-4dots.png`, `calibration-5dots.png`, `calibration-6dots.png`, `julia-5dots.png`, `p1.png`, `p3.png` and `simple.png` are available locally in `scans/`.

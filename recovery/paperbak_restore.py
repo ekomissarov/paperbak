@@ -644,17 +644,21 @@ def read_header(page):
     copies = []
     for top in (256, 6570):
         x, y = np.meshgrid(1098 + centre_x, top + centre_y)
-        word = np.packbits(page.bits(x, y, 1500 / 127), axis=0)[0]
-        word = np.concatenate([np.zeros(21, np.uint8), word])[None, :]
-        if rs_decode(word, 32) is None or word[0, :21].any():
-            continue
-        try:
-            copies.append(parse_header(word[0, 21:223].tobytes()))
-        except Bad:
-            pass
-    if len(copies) == 2 and copies[0]["raw"] != copies[1]["raw"]:
+        # The scanner feed can shift one strip independently of the other.
+        shifts = ((dx, dy) for dy in (0, -1, 1, -2, 2, -3, 3, -6, 6, -9, 9)
+                  for dx in (0, -3, 3, -6, 6))
+        for dx, dy in shifts:
+            word = np.zeros((1, 255), np.uint8)
+            word[0, 21:] = np.packbits(page.bits(x + dx, y + dy, 1500 / 127), axis=0)[0]
+            if rs_decode(word, 32) is None or word[0, :21].any():
+                continue
+            raw = word[0, 21:223].tobytes()
+            if zlib.crc32(raw[:198]) == int.from_bytes(raw[198:], "big"):
+                copies.append(raw)
+                break
+    if len(copies) == 2 and copies[0] != copies[1]:
         raise Bad("the two header copies disagree")
-    return copies[0] if copies else None
+    return parse_header(copies[0]) if copies else None
 
 
 class Layout:
@@ -717,8 +721,14 @@ class Layout:
             delta = anchors - path[along]
             delta = np.sort(delta[np.isfinite(delta)])
             if len(delta):
-                path += d * round(delta[len(delta)//2] / d)
-            paths.append(path)
+                ratio = delta[len(delta)//2] / d
+                path += d * math.copysign(math.floor(abs(ratio) + .5), ratio)
+            paths.append(path if len(delta) else None)
+        valid = [i for i, path in enumerate(paths) if path is not None]
+        for i, path in enumerate(paths):
+            if path is None:
+                nearest = min(valid, key=lambda j: abs(across[j] - across[i]), default=None)
+                paths[i] = paths[nearest] if nearest is not None else np.zeros(n)
         left = np.clip(np.searchsorted(across, np.arange(image.shape[1] // d)) - 1,
                        0, len(across) - 2)
         t = np.clip((np.arange(len(left)) - across[left]) /
@@ -751,16 +761,20 @@ class Layout:
 
             center = (2*page.sample(x, y) + cross(.18*d)) / 6
             levels[part] = np.clip(center - .42*(cross(.85*d)/4 - 100), 0, 255)
-        # Masked bits are balanced. Choose the least populated central interval.
-        cdf = np.r_[0, np.bincount(levels, minlength=256).cumsum()]
-        cuts = np.arange(6, 251)
-        cuts = cuts[(3*cdf[cuts] >= len(levels)) & (3*cdf[cuts] <= 2*len(levels))]
-        threshold = 128
-        if len(cuts):
-            density = cdf[cuts+6] - cdf[cuts-6]
-            best = cuts[density == density.min()]
-            threshold = best[len(best)//2]
-        return np.packbits(levels < threshold)
+        return np.packbits(levels < valley(levels))
+
+
+def valley(levels):
+    """Choose the upper middle of the first widest minimum, as in FORMAT §9."""
+    cdf = np.r_[0, np.bincount(levels, minlength=256).cumsum()]
+    cuts = np.arange(6, 251)
+    cuts = cuts[(3*cdf[cuts] >= len(levels)) & (3*cdf[cuts] <= 2*len(levels))]
+    if not len(cuts):
+        return 128
+    density = cdf[cuts+6] - cdf[cuts-6]
+    best = cuts[density == density.min()]
+    run = max(np.split(best, np.flatnonzero(np.diff(best) > 1) + 1), key=len)
+    return int(run[len(run)//2])
 
 
 def stride(N):
@@ -785,19 +799,38 @@ def read_protected(page, layout, P, file_id, index, physical=None):
     return words[:, :255 - P].tobytes(), fixes
 
 
-def read_simple(page, header):
+def read_simple(page, header, *, track=True):
     """Preserve raw bytes and mark failed interleaved codewords for partial recovery."""
     mm, W, H, rs_rows = SIMPLE_MODULES[header["module"]]
     C = header["C"]
     B = -(-C // 223)
     px = 600 / 25.4                                        # pixels per millimetre
-    column = 108 - (9 * W + 8) * mm / 2 + 9 * mm * np.arange(W)
+    column = 108 - (9 * W + 8) * mm / 2 + 9 * mm * np.arange(W + 1)
     bit_x = (column[:, None] + mm * (np.arange(8) + .5)).ravel() * px
+
+    width = (9*W + 8)*mm
+    rail_x = (108 + np.array([-1, 1]) * (width/2 + 2.5 - .85)) * px
+    u = (bit_x - (108 - width/2)*px) / (width*px)
+    shifts = np.zeros(2)
+    radius = int(.68 * mm * px)
+    offsets = np.arange(-radius, radius + 1)[:, None]
 
     def table(rows, first_y):
         y = (first_y + 1.5 * mm * np.arange(rows) + mm / 2) * px
         gx, gy = np.meshgrid(bit_x, y)
-        return np.packbits(page.bits(gx, gy, mm * px), axis=1).ravel()
+        if track:
+            for row, center in enumerate(y):
+                dy = offsets + shifts
+                weights = np.maximum(0, 128 - page.sample(rail_x, center + dy))
+                total = weights.sum(axis=0)
+                np.divide((dy * weights).sum(axis=0), total, out=shifts, where=total > 0)
+                np.clip(shifts, -12, 12, out=shifts)
+                gy[row] += shifts[0]*(1-u) + shifts[1]*u
+        values = np.packbits(page.bits(gx, gy, mm * px), axis=1)
+        bad = np.count_nonzero(np.bitwise_xor.reduce(values, axis=1))
+        if bad:
+            print(f"  {bad} row XOR mismatches before RS", file=sys.stderr)
+        return values[:, :W].ravel()
 
     data = table(H, 35)
     parity = table(rs_rows, 35 + 1.5 * H * mm + 4)[:32 * B]
@@ -951,14 +984,17 @@ def collect(paths, hints):
             if header["mode"] == 1:
                 result = read_protected(page, header["layout"], header["P"], header["id"], i)
             else:
-                block, fixes, suspect = read_simple(page, header)
-                if suspect.any() or blake3(block)[:16] != header["block_hash"]:
+                # Preserve the original sampling path for damaged or obscured rails.
+                for track in (True, False):
+                    block, fixes, suspect = read_simple(page, header, track=track)
+                    if not suspect.any() and blake3(block)[:16] == header["block_hash"]:
+                        result = block, fixes
+                        break
+                else:
                     if not suspect.any():
                         suspect[:] = True
                     keep_damaged(archive, i, block, suspect)
                     result = None
-                else:
-                    result = block, fixes
             what = f"sheet {i + 1} of {header['D'] + header['R']}"
             if result is None or blake3(result[0])[:16] != header["block_hash"]:
                 print(f"  {label}: {what}, data too damaged")

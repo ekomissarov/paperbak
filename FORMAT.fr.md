@@ -251,6 +251,15 @@ u = (a*x + b*y + c)/q     v = (d*x + e*y + f)/q
 
 Associez chaque centre nominal au centre mesuré (u,v), multipliez par q et résolvez huit équations. Interpolez bilinéairement en (u−0.5,v−0.5). Pour chaque case d’en-tête, moyenne du milieu des bords arrondis et de quatre points diagonaux à ±0.2 case. Sous T, lire 1.
 
+Corrigez l’échelle à partir des centres des repères d’angle même si les dimensions varient. Cherchez chaque en-tête séparément en pixels nominaux. Essayez (0,0) puis les autres couples jusqu’au premier succès de RS et du CRC. Une copie valide suffit. Si les deux sont valides, leurs 202 octets doivent coïncider.
+
+```text
+dy = [0,-1,1,-2,2,-3,3,-6,6,-9,9]   dx = [0,-3,3,-6,6]
+for y in dy: for x in dx: sample H0 or H1 at (X+x, Y+y)
+```
+
+En mode Simple (§9), échantillonnez une verticale par graduation avec le poids max(0,128−gris). Limitez le décalage à ±12 pixels nominaux. Partez de zéro et gardez la valeur précédente si le trait manque. Interpolez sur la largeur du tableau.
+
 ---
 
 ## 09 / Correction des déformations
@@ -268,17 +277,29 @@ radius = max(9,2*m)
 score = mean(white) - mean(black)
 accept if score >= 70
 span = max(32,floor(176/m))
+n = gridHeightInCells    # transpose for X
 r = max(4, floor(24/m))
 z[k] = sum(E[k*m+j] * exp(2*pi*i*j/m) for j = 0 .. m-1)
-phase[k] = arg(sum(z[t] for valid t in k-r .. k+r))
+phase[k] = arg(sum(z[t] for t in max(0,k-r) .. min(n-1,k+r)))
 path = unwrap(phase) * m / (2*pi)
-path += m * round(median((markerShift - path[markerRow])/m))
+a = sort((markerShift - path[markerRow])/m)   # reliable only
+q = a[floor(count(a)/2)]                     # if nonempty
+path += m * sign(q) * floor(abs(q)+0.5)
 X = 236+(c+0.5)*m+dx     Y = 472+(row+0.5)*m+dy
-V = (2*center+4*meanCross(0.18*m))/6 - 0.42*(meanCross(0.85*m)-100)
-V = clamp(V,0,255)
 ```
 
-Déroulez la phase par multiples de 2π. Ancrez aux centres des mires (départ+3). Interpolez entre bandes et transposez pour x. Moyenne de quatre points en croix. Parmi les seuils donnant 1/3 à 2/3 de noir, minimisez l’effectif à ±6, sinon prenez 128.
+Déroulez la phase par multiples de 2π. Ancrez aux centres des mires (départ+3). Interpolez entre bandes et transposez pour x. Moyenne de quatre points en croix.
+
+Limitez les bandes et les fenêtres de phase à la grille. Sans repère, prenez la trajectoire de la bande la plus proche munie de repères. Si le bloc échoue, suivez les deux axes et vérifiez à nouveau. En cas d’égalité, prenez le milieu arrondi au supérieur de la première suite consécutive de minima de longueur maximale.
+
+```text
+V = (2*center+4*meanCross(0.18*m))/6 - 0.42*(meanCross(0.85*m)-100)
+V = floor(clamp(V,0,255))    # first 2040*B bits, excluding markers
+T = 6..250,  1/3 <= count(V < T) / count(V) <= 2/3
+minimize count(T-6 <= V < T+6)
+if no candidate: T = 128     # bit = (V < T) everywhere
+[0,0,60,255,255] -> 158     [0,0,127,128,255,255] -> 64
+```
 
 ---
 
@@ -318,6 +339,8 @@ Permutez les lignes pour trouver un pivot non nul, divisez sa ligne par ce pivot
 ---
 
 ## 11 / Reconstitution du fichier
+
+Signalez chaque image illisible et poursuivez avec les autres copies. Ne comptez chaque indice vérifié qu’une fois. Isolez les données provisoires. Vérifiez toute la charge utile avant de livrer le fichier.
 
 Gardez par indice le bloc vérifié le moins corrigé. Il faut D blocs distincts. Prenez une ligne de secours par bloc absent et appliquez les opérations aux C octets.
 
@@ -447,4 +470,4 @@ En cas d’échec vérifiez orientation, cadrage et contraste, puis module, ordr
 
 Les empreintes ne prouvent pas l’identité de l’expéditeur. Limitez la mémoire. Utilisez un dossier vide et un nom sûr. Ne lancez ni ne remplacez aucun fichier. La méthode de numérisation est indicative.
 
-> PaperBak v1 · CC0 1.0 Universal · §§1–14
+> PaperBak v1 · 02 · CC0 1.0 Universal · §§1–14

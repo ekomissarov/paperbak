@@ -49,7 +49,7 @@ Prueba la restauración desde el papel y guarda una copia digital aparte. Si la 
 
 Guarda la guía con las hojas. Necesitarás suficientes hojas legibles, los parámetros del archivo, implementaciones de los algoritmos indicados y, si hay cifrado, la contraseña.
 
-**Formato v1 y guía de recuperación sin conexión** · [PDF/A-2b](docs/recovery/PaperBak-v1.es.pdf) · [Markdown](FORMAT.es.md)
+**Formato v1 y guía de recuperación sin conexión** · [PDF/A-2b](docs/recovery/PaperBak-v1.es.pdf) · [Markdown](FORMAT.es.md) · [Pruebas de recuperación · EN](RECOVERY-EXPERIMENTS.md)
 
 ## Elegir un modo
 

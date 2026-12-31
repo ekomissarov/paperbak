@@ -314,6 +314,7 @@ Zestaw zawiera `calibration.pdf` i cztery odniesienia PNG. Analiza daje `report.
 
 ### 13.2. Zweryfikowane wyniki
 
+- [Testy odzyskiwania · EN](RECOVERY-EXPERIMENTS.md) · We wszystkich czterech próbach odzyskano pliki zgodne z oryginałami co do bajtu. W trzech użyto skanów Epson, w jednej obrazu cyfrowego zaszyfrowanego archiwum.
 - Epson L3210 tests used grayscale PNGs at 600 dpi, Na pełnych arkuszach kalibracyjnych najgorzej było 26 Nieprawidłowe bajty na 4 kropki 7 at 5 kropki i 2 at 6 kropki. Seria ta doprowadziła do wyboru 5 punktów i średniej korekcji. Pierwsza seria kalibracji miała efektywną skalę około 92 %. Użyj 100 % dla nowych wydruków. Archiwa nie korzystają już z profilu 3-dot. Analizator nadal obsługuje starsze arkusze kalibracyjne.
 - Skanery wytworzyły `julia.png` (111,175 bajtów, w tym odzysk z arkuszy 1 i 3 z brakującym arkuszem 2 oraz `пример.txt` (64 bajtów w prostych arkuszach). Patrz : [demo](demo/) dla oryginałów i PDF.
 - Automatyczne testy obejmują format odzyskiwania plików PDF i mieszanych wejść PDF oraz skanowania szacunków arkusza danych dotyczących nazwy pliku i wyświetlania rozmiaru oraz poprawnych i nieprawidłowych haseł. Uruchom `cargo test --release --workspace` dla regularnego apartamentu. Uruchom `cargo test --release --workspace -- --include-ignored`, aby włączyć testy Epson, gdy `calibration-4dots.png`, `calibration-5dots.png`, `calibration-6dots.png`, `julia-5dots.png`, `p1.png`, `p3.png` i `simple.png` są dostępne lokalnie w `scans/`.

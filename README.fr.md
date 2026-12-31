@@ -49,7 +49,7 @@ Testez la restauration à partir du papier et gardez une copie numérique sépar
 
 Conservez ce guide avec les feuilles. La restauration exige suffisamment de feuilles lisibles, les paramètres de l’archive, des implémentations des algorithmes indiqués et, en cas de chiffrement, la phrase secrète.
 
-**Format v1 et guide de restauration hors ligne** · [PDF/A-2b](docs/recovery/PaperBak-v1.fr.pdf) · [Markdown](FORMAT.fr.md)
+**Format v1 et guide de restauration hors ligne** · [PDF/A-2b](docs/recovery/PaperBak-v1.fr.pdf) · [Markdown](FORMAT.fr.md) · [Essais de restauration · EN](RECOVERY-EXPERIMENTS.md)
 
 ## Choisir un mode
 

@@ -251,6 +251,15 @@ u = (a*x + b*y + c)/q     v = (d*x + e*y + f)/q
 
 Przypisz środkom nominalnym zmierzone (u,v), pomnóż przez q i rozwiąż osiem równań. Interpoluj dwuliniowo w (u−0.5,v−0.5). Dla nagłówka uśrednij środek zaokrąglonych granic i cztery punkty po przekątnych ±0.2 pola. Poniżej T odczytaj 1.
 
+Skoryguj skalę według środków znaczników narożnych, nawet gdy wymiary obrazu się różnią. Szukaj każdego nagłówka osobno w pikselach nominalnych. Zacznij od (0,0) i sprawdzaj kolejne pary aż do pomyślnej weryfikacji RS i CRC. Wystarczy jedna poprawna kopia. W dwóch poprawnych kopiach muszą się zgadzać wszystkie 202 bajty.
+
+```text
+dy = [0,-1,1,-2,2,-3,3,-6,6,-9,9]   dx = [0,-3,3,-6,6]
+for y in dy: for x in dx: sample H0 or H1 at (X+x, Y+y)
+```
+
+W trybie Simple (§9) próbkuj pionową linię przez każdą kreskę z wagą max(0,128−jasność). Ogranicz przesunięcie do ±12 pikseli nominalnych. Zacznij od zera. Gdy brakuje kreski, zachowaj poprzednią wartość. Interpoluj na szerokości tabeli.
+
 ---
 
 ## 09 / Korekcja zniekształceń
@@ -268,17 +277,29 @@ radius = max(9,2*m)
 score = mean(white) - mean(black)
 accept if score >= 70
 span = max(32,floor(176/m))
+n = gridHeightInCells    # transpose for X
 r = max(4, floor(24/m))
 z[k] = sum(E[k*m+j] * exp(2*pi*i*j/m) for j = 0 .. m-1)
-phase[k] = arg(sum(z[t] for valid t in k-r .. k+r))
+phase[k] = arg(sum(z[t] for t in max(0,k-r) .. min(n-1,k+r)))
 path = unwrap(phase) * m / (2*pi)
-path += m * round(median((markerShift - path[markerRow])/m))
+a = sort((markerShift - path[markerRow])/m)   # reliable only
+q = a[floor(count(a)/2)]                     # if nonempty
+path += m * sign(q) * floor(abs(q)+0.5)
 X = 236+(c+0.5)*m+dx     Y = 472+(row+0.5)*m+dy
-V = (2*center+4*meanCross(0.18*m))/6 - 0.42*(meanCross(0.85*m)-100)
-V = clamp(V,0,255)
 ```
 
-Zachowaj ciągłość fazy przez wielokrotności 2π. Dopasuj do środków (początek+3). Interpoluj między pasami i transponuj dla x. Uśrednij cztery punkty na krzyżu. Dla progów z 1/3 do 2/3 czerni minimalizuj liczbę próbek w ±6, w razie braku użyj 128.
+Zachowaj ciągłość fazy przez wielokrotności 2π. Dopasuj do środków (początek+3). Interpoluj między pasami i transponuj dla x. Uśrednij cztery punkty na krzyżu.
+
+Przytnij pasy i okna fazy do siatki. Przy braku znaczników użyj ścieżki najbliższego pasa ze znacznikami. Po błędzie bloku śledź obie osie i ponów kontrolę. Przy równych minimach wybierz zaokrąglony w górę środek pierwszego najdłuższego ciągu kolejnych minimów.
+
+```text
+V = (2*center+4*meanCross(0.18*m))/6 - 0.42*(meanCross(0.85*m)-100)
+V = floor(clamp(V,0,255))    # first 2040*B bits, excluding markers
+T = 6..250,  1/3 <= count(V < T) / count(V) <= 2/3
+minimize count(T-6 <= V < T+6)
+if no candidate: T = 128     # bit = (V < T) everywhere
+[0,0,60,255,255] -> 158     [0,0,127,128,255,255] -> 64
+```
 
 ---
 
@@ -318,6 +339,8 @@ Zamień wiersze, aby uzyskać niezerowy element główny. Podziel przez niego wi
 ---
 
 ## 11 / Odtwarzanie pliku
+
+Odnotuj nieczytelny skan i sprawdź pozostałe kopie. Każdy zweryfikowany indeks licz tylko raz. Oddziel dane tymczasowe. Przed wydaniem pliku sprawdź całą zawartość ładunku.
 
 Dla każdego indeksu wybierz sprawdzony blok z najmniejszą liczbą poprawek. Wystarczy D różnych bloków. Na każdy brak weź jeden wiersz zapasowy i wykonuj operacje na C bajtach.
 
@@ -447,4 +470,4 @@ Przy błędzie nagłówka sprawdź obrót, kadr i kontrast. Dla bloków sprawdź
 
 Skrót nie potwierdza nadawcy. Ogranicz pamięć, używaj pustego katalogu i bezpiecznej nazwy. Nie uruchamiaj ani nie nadpisuj plików. Metoda skanowania jest przykładowa.
 
-> PaperBak v1 · CC0 1.0 Universal · §§1–14
+> PaperBak v1 · 02 · CC0 1.0 Universal · §§1–14

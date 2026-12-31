@@ -251,6 +251,15 @@ u = (a*x + b*y + c)/q     v = (d*x + e*y + f)/q
 
 Empareje centros nominales y medidos (u,v), multiplique por q y resuelva ocho ecuaciones. Interpole bilinealmente en (u−0.5,v−0.5). En la cabecera promedie el centro entre bordes redondeados y cuatro diagonales a ±0.2 celdas. Por debajo de T lea 1.
 
+Corrija la escala con los centros de las esquinas aunque varíe el tamaño de la imagen. Explore cada cabecera por separado en píxeles nominales. Empiece en (0,0) y pruebe los demás pares hasta que RS y CRC sean válidos. Basta una copia válida. Si hay dos, sus 202 bytes deben coincidir.
+
+```text
+dy = [0,-1,1,-2,2,-3,3,-6,6,-9,9]   dx = [0,-3,3,-6,6]
+for y in dy: for x in dx: sample H0 or H1 at (X+x, Y+y)
+```
+
+En Simple (§9), muestree una vertical por marca con peso max(0,128−gris). Limite el desplazamiento a ±12 píxeles nominales. Empiece en cero y conserve el valor anterior si falta la marca. Interpole a lo ancho de la tabla.
+
 ---
 
 ## 09 / Corrección de distorsiones
@@ -268,17 +277,29 @@ radius = max(9,2*m)
 score = mean(white) - mean(black)
 accept if score >= 70
 span = max(32,floor(176/m))
+n = gridHeightInCells    # transpose for X
 r = max(4, floor(24/m))
 z[k] = sum(E[k*m+j] * exp(2*pi*i*j/m) for j = 0 .. m-1)
-phase[k] = arg(sum(z[t] for valid t in k-r .. k+r))
+phase[k] = arg(sum(z[t] for t in max(0,k-r) .. min(n-1,k+r)))
 path = unwrap(phase) * m / (2*pi)
-path += m * round(median((markerShift - path[markerRow])/m))
+a = sort((markerShift - path[markerRow])/m)   # reliable only
+q = a[floor(count(a)/2)]                     # if nonempty
+path += m * sign(q) * floor(abs(q)+0.5)
 X = 236+(c+0.5)*m+dx     Y = 472+(row+0.5)*m+dy
-V = (2*center+4*meanCross(0.18*m))/6 - 0.42*(meanCross(0.85*m)-100)
-V = clamp(V,0,255)
 ```
 
-Ajuste la fase con múltiplos de 2π para evitar saltos. Ancle en los centros (inicio+3). Interpole entre franjas y transponga para x. Promedie cuatro puntos en cruz. Entre umbrales con 1/3 a 2/3 de negro, minimice las muestras a ±6, en su defecto use 128.
+Ajuste la fase con múltiplos de 2π para evitar saltos. Ancle en los centros (inicio+3). Interpole entre franjas y transponga para x. Promedie cuatro puntos en cruz.
+
+Recorte las franjas y ventanas de fase en los bordes de la cuadrícula. Si faltan referencias, use la trayectoria de la franja más cercana con referencias. Si falla el bloque, siga ambos ejes y repita la comprobación. En caso de empate use el centro redondeado hacia arriba de la primera serie consecutiva más larga de mínimos.
+
+```text
+V = (2*center+4*meanCross(0.18*m))/6 - 0.42*(meanCross(0.85*m)-100)
+V = floor(clamp(V,0,255))    # first 2040*B bits, excluding markers
+T = 6..250,  1/3 <= count(V < T) / count(V) <= 2/3
+minimize count(T-6 <= V < T+6)
+if no candidate: T = 128     # bit = (V < T) everywhere
+[0,0,60,255,255] -> 158     [0,0,127,128,255,255] -> 64
+```
 
 ---
 
@@ -318,6 +339,8 @@ Intercambie filas para hallar pivote no nulo. Divida la fila por el pivote y eli
 ---
 
 ## 11 / Reconstrucción del archivo
+
+Registre cada imagen ilegible y continúe con las demás copias. Cuente cada índice verificado una sola vez. Separe los datos provisionales. Compruebe toda la carga útil antes de entregar el archivo.
 
 Por índice elija el bloque verificado con menos correcciones. Bastan D distintos. Tome una fila de paridad por bloque ausente y opere sobre los C bytes.
 
@@ -447,4 +470,4 @@ Si falla la cabecera revise orientación, recorte y contraste. Para bloques revi
 
 El hash no identifica al remitente. Limite la memoria, use carpeta vacía y nombre seguro. No ejecute ni sobrescriba archivos. El método de escaneo es orientativo.
 
-> PaperBak v1 · CC0 1.0 Universal · §§1–14
+> PaperBak v1 · 02 · CC0 1.0 Universal · §§1–14

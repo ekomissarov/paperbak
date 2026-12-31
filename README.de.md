@@ -49,7 +49,7 @@ Testen Sie die Wiederherstellung vom Papier und bewahren Sie eine separate digit
 
 Bewahren Sie die Anleitung mit den Blättern auf. Sie benötigen genügend lesbare Blätter, die Archivparameter, Implementierungen der aufgeführten Algorithmen und bei verschlüsselten Archiven das Passwort.
 
-**Archivformat v1 und Offline-Anleitung zur Wiederherstellung** · [PDF/A-2b](docs/recovery/PaperBak-v1.de.pdf) · [Markdown](FORMAT.de.md)
+**Archivformat v1 und Offline-Anleitung zur Wiederherstellung** · [PDF/A-2b](docs/recovery/PaperBak-v1.de.pdf) · [Markdown](FORMAT.de.md) · [Wiederherstellungstests · EN](RECOVERY-EXPERIMENTS.md)
 
 ## Modus auswählen
 

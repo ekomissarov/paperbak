@@ -1,4 +1,4 @@
-# PaperBak v1 recovery manual · Edition 1
+# PaperBak v1 recovery manual · Edition 2
 
 | Language | Canonical Markdown | Print · 14 A4 pages |
 |---|---|---|
@@ -15,7 +15,11 @@
 
 Keep one complete edition with the archive. Each root FORMAT file includes the format tables, diagrams, pseudocode and known answers inline. The PDF/A designation applies to the manuals only. The archive version is still v1.
 
-## What was checked in the English and Russian source editions
+## Edition 2
+
+[Four recovery experiments](../../RECOVERY-EXPERIMENTS.md) informed the scan guidance in §§8–9 and the handling of unreadable copies in §11. The archive layout, encoding rules and known answers remain unchanged. Existing v1 sheets need no reprinting.
+
+## Earlier implementation checks for edition 1
 
 - A temporary reader used the algorithms in §§8–11 on 600 dpi grayscale Epson L3210 scans. It used Pillow, NumPy, BLAKE3 and Zstandard without loading the Rust core or the Python decoder. The author had seen both implementations. This was an implementation check, not a blind interoperability trial.
 - The reader reproduced the original bytes from each set below. The correction counts refer to this particular sampling method. Different counts are normal. The physical scans are local test material.
